@@ -1,0 +1,32 @@
+# Exhume project configuration for Vision/2 v0.84 Beta B (1994-04-17).
+
+[project]
+name = "vision2-84"
+root = "."
+src = "src"
+matched = "matched.txt"
+build = "build"
+
+[binary]
+exe = "original/VISION.EXE"
+ovr = "original/VISION.OVR"
+dgroup_para = 0x1c24
+
+[toolchain]
+profile = "turbo-pascal"
+home = "${TP6_HOME:-<toolchains>/tp60-1990}"
+dos = "emu2"
+opts = "/B /GS /GP /L /$A- /$F+ /$O+ /$V- /$R- /$S- /$I- /$B+"
+
+[pascal]
+program = "VISION"
+globals_unit = "GENTYPES"
+units_file = "re/units.toml"
+symbols_file = "re/symbols.toml"
+dseg_file = "re/dseg.toml"
+rtl_units = ["SYSTEM", "CRT", "DOS", "OVERLAY", "PRINTER"]
+data_pad = 64
+code_pad_procs = 1
+
+[pascal.gate]
+exact_rebuild = true

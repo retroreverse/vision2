@@ -1,0 +1,4721 @@
+# Turbo Pascal routine symbol registry (offset & size within unit code segment)
+
+[[symbol]]
+unit = "ACS"
+name = "CHECK_ACS"
+offset = 0x06BC
+size = 0x456
+level = "L0"
+
+[[symbol]]
+unit = "ACS"
+name = "ACSPASS"
+offset = 0x0B12
+size = 0x3A
+level = "L0"
+
+[[symbol]]
+unit = "ACS"
+name = "acs_init"
+offset = 0x0B4C
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "ANSIEDIT"
+name = "ANSIREEDIT"
+offset = 0x185B
+size = 0x55E
+level = "L0"
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "ARCHIVE"
+name = "TYPEFILE"
+offset = 0x00AA
+size = 0x2059
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "ARCHIVE"
+name = "VIEWARCHIVE"
+offset = 0x2103
+size = 0x10D
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "ARCHIVE"
+name = "archive_init"
+offset = 0x2210
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "BBSLIST"
+name = "LISTBBS"
+offset = 0x00AF
+size = 0x2A2
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "BBSLIST"
+name = "ADDBBS"
+offset = 0x0351
+size = 0x474
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "BBSLIST"
+name = "CHANGEBBS"
+offset = 0x07C5
+size = 0x30F
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "BBSLIST"
+name = "VIEWANSI"
+offset = 0x0AD4
+size = 0x1D8
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "BBSLIST"
+name = "DELETEBBS"
+offset = 0x0CAC
+size = 0x218
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "BBSLIST"
+name = "INIT_BBSLIST"
+offset = 0x0EC4
+size = 0x91
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "BBSLIST"
+name = "bbslist_init"
+offset = 0x0F55
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "BULLETIN"
+name = "GETHEADERTYPE"
+offset = 0x0932
+size = 0x2EA
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "BULLETIN"
+name = "POSTBUL"
+offset = 0x0C1C
+size = 0x2694
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "BULLETIN"
+name = "NEWSCANALL"
+offset = 0x32B0
+size = 0x5CC
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "BULLETIN"
+name = "INIT_MESSAGE"
+offset = 0x387C
+size = 0xEC
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "BULLETIN"
+name = "bulletin_init"
+offset = 0x3968
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "CHAT"
+name = "FAKE_CHAT"
+offset = 0x1350
+size = 0x3A
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "CHAT"
+name = "chat_init"
+offset = 0x138A
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "CHATSTUF"
+name = "GOTODOS"
+offset = 0x01E2
+size = 0x164D
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "CHATSTUF"
+name = "SYSOPCOMMANDS"
+offset = 0x182F
+size = 0x26EA
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "CHATSTUF"
+name = "CONFIGCHAT"
+offset = 0x3F19
+size = 0x3EF
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "CHATSTUF"
+name = "ONELINECHAT"
+offset = 0x4308
+size = 0x69B
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "CHATSTUF"
+name = "chatstuf_init"
+offset = 0x49A3
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "CONFIGRT"
+name = "READCFG"
+offset = 0x0244
+size = 0xF4
+level = "L0"
+
+[[symbol]]
+unit = "CONFIGRT"
+name = "READSTRINGS"
+offset = 0x0338
+size = 0x88
+level = "L0"
+
+[[symbol]]
+unit = "CONFIGUR"
+name = "WRITECOLORSTR"
+offset = 0x0067
+size = 0x21B
+level = "L0"
+
+[[symbol]]
+unit = "CONFIGUR"
+name = "GETPROMPT"
+offset = 0x0282
+size = 0x28D
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "CONFIGUR"
+name = "NEWCOLOR"
+offset = 0x050F
+size = 0x7EF
+level = "L0"
+
+[[symbol]]
+unit = "CONFIGUR"
+name = "DOITYERSELFCONFIG"
+offset = 0x0CFE
+size = 0x8B9
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "CONFIGUR"
+name = "configur_init"
+offset = 0x15B7
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "CRC32"
+name = "CRCSTR"
+offset = 0x0400
+size = 0xA3
+level = "L0"
+
+[[symbol]]
+unit = "DOORS"
+name = "WRITE_ALL_DOOR_FILES"
+offset = 0x0D7A
+size = 0x46C
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "DOORS"
+name = "MAYBEMAKEDOOR"
+offset = 0x11E6
+size = 0x29F
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "DOORS"
+name = "LISTDOORS"
+offset = 0x1485
+size = 0x37C
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "DOORS"
+name = "OPENDOOR"
+offset = 0x1801
+size = 0x440
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "DOORS"
+name = "GETINFO"
+offset = 0x1C41
+size = 0x13F
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "DOORS"
+name = "CHANGEDOOR"
+offset = 0x1D80
+size = 0x2BF
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "DOORS"
+name = "DELETEDOOR"
+offset = 0x203F
+size = 0x1F8
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "DOORS"
+name = "INIT_DOORS"
+offset = 0x2237
+size = 0x7D
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "DOORS"
+name = "doors_init"
+offset = 0x22B4
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "DOSMEM"
+name = "DOS_MAXAVAIL"
+offset = 0x0000
+size = 0x5C
+level = "L0"
+
+[[symbol]]
+unit = "DOSMEM"
+name = "DOS_GETMEM"
+offset = 0x005C
+size = 0x9B
+level = "L0"
+
+[[symbol]]
+unit = "DOSMEM"
+name = "DOS_FREEMEM"
+offset = 0x00F7
+size = 0x73
+level = "L0"
+
+[[symbol]]
+unit = "EMAIL"
+name = "LISTMAIL"
+offset = 0x041F
+size = 0x4AA
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "EMAIL"
+name = "QUERYDELETE"
+offset = 0x08C9
+size = 0x14A
+level = "L0"
+stub_offset = 0x0075
+
+[[symbol]]
+unit = "EMAIL"
+name = "NEXTMAIL"
+offset = 0x0A13
+size = 0x81
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "EMAIL"
+name = "READNUM"
+offset = 0x0A94
+size = 0x6A
+level = "L0"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "EMAIL"
+name = "DELETEINCOMING"
+offset = 0x0AFE
+size = 0x53
+level = "L0"
+stub_offset = 0x0061
+
+[[symbol]]
+unit = "EMAIL"
+name = "KILLOUTGOING"
+offset = 0x0B51
+size = 0x1AE
+level = "L0"
+stub_offset = 0x007A
+
+[[symbol]]
+unit = "EMAIL"
+name = "WRITE_TO_FILE"
+offset = 0x0CFF
+size = 0xC3
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "EMAIL"
+name = "VIEWOUTGOING"
+offset = 0x0DC2
+size = 0x78
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "EMAIL"
+name = "EDITMAILUSER"
+offset = 0x0E3A
+size = 0x3A5
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "EMAIL"
+name = "COPYMAIL"
+offset = 0x11DF
+size = 0xAF
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "EMAIL"
+name = "FORWARDMAIL"
+offset = 0x128E
+size = 0x536
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "EMAIL"
+name = "SENDMAIL"
+offset = 0x17C4
+size = 0x64
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "EMAIL"
+name = "ZIPPYMAIL"
+offset = 0x1828
+size = 0x4E6
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "EMAIL"
+name = "MAILREAD"
+offset = 0x1D0E
+size = 0x5AD
+level = "L0"
+stub_offset = 0x0057
+
+[[symbol]]
+unit = "EMAIL"
+name = "SOMEONEELSE"
+offset = 0x22BB
+size = 0x14B
+level = "L0"
+stub_offset = 0x005C
+
+[[symbol]]
+unit = "EMAIL"
+name = "SCANALL"
+offset = 0x2406
+size = 0x172
+level = "L0"
+stub_offset = 0x0066
+
+[[symbol]]
+unit = "EMAIL"
+name = "DELETERANGE"
+offset = 0x2578
+size = 0x332
+level = "L0"
+stub_offset = 0x006B
+
+[[symbol]]
+unit = "EMAIL"
+name = "ANNOUNCEMENT"
+offset = 0x28AA
+size = 0x73
+level = "L0"
+stub_offset = 0x0070
+
+[[symbol]]
+unit = "EMAIL"
+name = "email_init"
+offset = 0x291D
+size = 0x15
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "EMAIL0"
+name = "READCATALOGS"
+offset = 0x00FE
+size = 0xD3
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "EMAIL0"
+name = "email0_init"
+offset = 0x01D1
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "WRITECURFEEDBACK"
+offset = 0x033C
+size = 0xBC
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "DELFEEDBACK"
+offset = 0x03F8
+size = 0xD1
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "EDITFEEDBACKUSER"
+offset = 0x04C9
+size = 0x6A
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "FEEDBACKINFOFORM"
+offset = 0x0533
+size = 0x77
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "NEXTFEEDBACK"
+offset = 0x05AA
+size = 0x37
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "READAGAIN"
+offset = 0x05E1
+size = 0x39
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "REPLYFEEDBACK"
+offset = 0x061A
+size = 0xFC
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "LISTFEEDBACK"
+offset = 0x0716
+size = 0x5EB
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "QUICKFEEDBACKREAD"
+offset = 0x0D01
+size = 0x257
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "INIT_FEEDBACK"
+offset = 0x0F58
+size = 0xA3
+level = "L0"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "FEEDBACK"
+name = "feedback_init"
+offset = 0x0FFB
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILE0"
+name = "SEEKAFILE"
+offset = 0x0000
+size = 0x18
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILE0"
+name = "NUMAREAS"
+offset = 0x0018
+size = 0x1A
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILE0"
+name = "SEEKUDFILE"
+offset = 0x0032
+size = 0x18
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FILE0"
+name = "NUMUDS"
+offset = 0x004A
+size = 0x1A
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "FILE0"
+name = "LOADUDREC"
+offset = 0x0064
+size = 0x44
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "FILE0"
+name = "ASSIGNUD"
+offset = 0x00A8
+size = 0xBD
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "FILE0"
+name = "SPONSORON"
+offset = 0x0165
+size = 0x54
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "FILE0"
+name = "GETFNAME"
+offset = 0x01B9
+size = 0xCF
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "FILE0"
+name = "GETPATHNAME"
+offset = 0x0288
+size = 0x61
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "FILE0"
+name = "CLEAR_BATCHDOWN"
+offset = 0x02E9
+size = 0xDC
+level = "L0"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "FILE0"
+name = "DODESCRIP"
+offset = 0x03C5
+size = 0x28A
+level = "L0"
+stub_offset = 0x0057
+
+[[symbol]]
+unit = "FILE0"
+name = "ADDFILE"
+offset = 0x064F
+size = 0xAE
+level = "L0"
+stub_offset = 0x005C
+
+[[symbol]]
+unit = "FILE0"
+name = "file0_init"
+offset = 0x06FD
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILE1"
+name = "ALLOWED_IN_AREA"
+offset = 0x0003
+size = 0xD8F
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILE1"
+name = "SETAREA"
+offset = 0x0D92
+size = 0x286
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILE1"
+name = "GETAREA"
+offset = 0x1018
+size = 0x38
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FILE1"
+name = "SCROLLFORWARD"
+offset = 0x1050
+size = 0xA1
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "FILE1"
+name = "SCROLLBACKWARD"
+offset = 0x10F1
+size = 0xD4
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "FILE1"
+name = "INIT_FILEXFER"
+offset = 0x11C5
+size = 0x39E
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "FILE1"
+name = "file1_init"
+offset = 0x1563
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILE2"
+name = "FIXNEWSCAN"
+offset = 0x079C
+size = 0xD3
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILE2"
+name = "file2_init"
+offset = 0x086F
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILE3"
+name = "UPLOAD"
+offset = 0x1B74
+size = 0xE6
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILE3"
+name = "file3_init"
+offset = 0x1C5A
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILESORT"
+name = "SORTAREA"
+offset = 0x0AA5
+size = 0x11C
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILESORT"
+name = "filesort_init"
+offset = 0x0BC1
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILESYS0"
+name = "LISTAREAS"
+offset = 0x003E
+size = 0x4DF
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILESYS0"
+name = "REMOVEFILE"
+offset = 0x051D
+size = 0x2D6
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILESYS0"
+name = "filesys0_init"
+offset = 0x07F3
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILESYS1"
+name = "MODAREA"
+offset = 0x01E5
+size = 0x632
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILESYS1"
+name = "KILLAREA"
+offset = 0x0817
+size = 0x32B
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILESYS1"
+name = "REORDERAREAS"
+offset = 0x0B42
+size = 0x34E
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FILESYS1"
+name = "filesys1_init"
+offset = 0x0E90
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILESYS2"
+name = "DIRECTORY"
+offset = 0x0B73
+size = 0x938
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FILESYS2"
+name = "SYSOPADD"
+offset = 0x14AB
+size = 0x27B
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILESYS2"
+name = "ADDMULTIPLEFILES"
+offset = 0x1726
+size = 0x378
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILESYS2"
+name = "filesys2_init"
+offset = 0x1A9E
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FILEXFER"
+name = "LISTBATCH"
+offset = 0x093A
+size = 0x15D9
+level = "L0"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "FILEXFER"
+name = "LISTFILES"
+offset = 0x1F13
+size = 0xAE1
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "FILEXFER"
+name = "FILEINFO"
+offset = 0x29F4
+size = 0xB7
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "FILEXFER"
+name = "REMOVEFROMBATCH"
+offset = 0x2AAB
+size = 0x291
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "FILEXFER"
+name = "LISTARCHIVE"
+offset = 0x2D3C
+size = 0x181
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "FILEXFER"
+name = "TYPEFILE"
+offset = 0x2EBD
+size = 0xD96
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "FILEXFER"
+name = "DOWNLOAD"
+offset = 0x3C53
+size = 0x31C
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "FILEXFER"
+name = "ADD_TO_BATCH"
+offset = 0x3F6F
+size = 0x7C5
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "FILEXFER"
+name = "NEWSCANALL"
+offset = 0x4734
+size = 0x48D
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "FILEXFER"
+name = "EDITUPLOAD"
+offset = 0x4BC1
+size = 0x806
+level = "L0"
+stub_offset = 0x0057
+
+[[symbol]]
+unit = "FILEXFER"
+name = "SEARCHFILE"
+offset = 0x53C7
+size = 0x423
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "FILEXFER"
+name = "filexfer_init"
+offset = 0x57EA
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "FLAGS"
+name = "GETSCANREC"
+offset = 0x002A
+size = 0x10F
+level = "L0"
+
+[[symbol]]
+unit = "FLAGS"
+name = "WRITESCANREC"
+offset = 0x0139
+size = 0x16F
+level = "L0"
+
+[[symbol]]
+unit = "FLAGS"
+name = "SETUSERACCFLAG"
+offset = 0x02A8
+size = 0x126
+level = "L0"
+
+[[symbol]]
+unit = "FLAGS"
+name = "GETUSERACCFLAG"
+offset = 0x03CE
+size = 0x54
+level = "L0"
+
+[[symbol]]
+unit = "FLAGS"
+name = "SETALLFLAGS"
+offset = 0x0422
+size = 0x10F
+level = "L0"
+
+[[symbol]]
+unit = "FLAGS"
+name = "PROMPTFLAG"
+offset = 0x0531
+size = 0x112
+level = "L0"
+
+[[symbol]]
+unit = "FLAGS"
+name = "CHECKFLAGS"
+offset = 0x0643
+size = 0xFA
+level = "L0"
+
+[[symbol]]
+unit = "FLAGS"
+name = "flags_init"
+offset = 0x073D
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "FOSSIL"
+name = "SET_FOSSIL"
+offset = 0x0000
+size = 0x119
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "SENDSTRING"
+offset = 0x0119
+size = 0x36
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "RING"
+offset = 0x014F
+size = 0x3A
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "HANGUP"
+offset = 0x0189
+size = 0x54
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "fossil_init"
+offset = 0x01DD
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "FOSSIL"
+name = "INSTALL_FOSSIL"
+offset = 0x01E2
+size = 0x2E
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "CLOSE_FOSSIL"
+offset = 0x0210
+size = 0x15
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "SENDCHAR"
+offset = 0x0225
+size = 0x12
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "GETCHAR"
+offset = 0x0237
+size = 0xB
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "FOSSIL_CHARS"
+offset = 0x0242
+size = 0x15
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "FOSSIL_CARRIER"
+offset = 0x0257
+size = 0x14
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "FOSSIL_DTR"
+offset = 0x026B
+size = 0x13
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "FOSSIL_HANGUP"
+offset = 0x027E
+size = 0x38
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "FOSSIL_NUKE_OUTPUT"
+offset = 0x02B6
+size = 0x10
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "FOSSIL_NUKE_INPUT"
+offset = 0x02C6
+size = 0x24
+level = "L0"
+
+[[symbol]]
+unit = "FOSSIL"
+name = "FOSSIL_PEEK"
+offset = 0x02EA
+size = 0x13A
+level = "L0"
+
+[[symbol]]
+unit = "F_MODEM"
+name = "SETPARAM"
+offset = 0x0000
+size = 0x42
+level = "L0"
+
+[[symbol]]
+unit = "F_MODEM"
+name = "CLOSEPORT"
+offset = 0x0042
+size = 0xE
+level = "L0"
+
+[[symbol]]
+unit = "F_MODEM"
+name = "NUMCHARS"
+offset = 0x0050
+size = 0x16
+level = "L0"
+
+[[symbol]]
+unit = "F_MODEM"
+name = "DONTANSWER"
+offset = 0x0066
+size = 0x11
+level = "L0"
+
+[[symbol]]
+unit = "F_MODEM"
+name = "DOANSWER"
+offset = 0x0077
+size = 0x11
+level = "L0"
+
+[[symbol]]
+unit = "F_MODEM"
+name = "NUKEINPUT"
+offset = 0x0088
+size = 0xE
+level = "L0"
+
+[[symbol]]
+unit = "F_MODEM"
+name = "NUKEOUTPUT"
+offset = 0x0096
+size = 0xE
+level = "L0"
+
+[[symbol]]
+unit = "F_MODEM"
+name = "f_modem_init"
+offset = 0x00A4
+size = 0x46
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "GENERAL"
+name = "STRR"
+offset = 0x0000
+size = 0x36
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "STREAL"
+offset = 0x0036
+size = 0x5C
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "VALU"
+offset = 0x0092
+size = 0xB9
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "PACKTIME"
+offset = 0x014B
+size = 0x2D
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "NOW"
+offset = 0x0178
+size = 0x63
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "TIMESTR"
+offset = 0x01DB
+size = 0xE0
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "DATESTR"
+offset = 0x02BB
+size = 0x74
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "UPSTRING"
+offset = 0x032F
+size = 0x72
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "MATCH"
+offset = 0x03A1
+size = 0x97
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "EXIST"
+offset = 0x0438
+size = 0x30
+level = "L0"
+
+[[symbol]]
+unit = "GENERAL"
+name = "general_init"
+offset = 0x0468
+size = 0xA
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "GENSUBS"
+name = "STRR"
+offset = 0x0000
+size = 0x36
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "STREAL"
+offset = 0x0036
+size = 0x3C
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "STRLONG"
+offset = 0x0072
+size = 0x56
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "VALU"
+offset = 0x00C8
+size = 0xF3
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "REALVALU"
+offset = 0x01BB
+size = 0xFC
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "LONGVALU"
+offset = 0x02B7
+size = 0x96
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "RATIO"
+offset = 0x034D
+size = 0x1B7
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "PARSE3"
+offset = 0x0504
+size = 0x3F
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "PACKTIME"
+offset = 0x0543
+size = 0x2D
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "NOW"
+offset = 0x0570
+size = 0x63
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "TIMESTR"
+offset = 0x05D3
+size = 0xE2
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "TIMESTR_24"
+offset = 0x06B5
+size = 0x115
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "DATESTR"
+offset = 0x07CA
+size = 0x78
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "TDATESTR"
+offset = 0x0842
+size = 0x19E
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "TIMEPART"
+offset = 0x09E0
+size = 0x25
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "DATEPART"
+offset = 0x0A05
+size = 0x5C
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "TIMEVAL"
+offset = 0x0A61
+size = 0xA3
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "DATEVAL"
+offset = 0x0B04
+size = 0x69
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "UPSTRING"
+offset = 0x0B6D
+size = 0x72
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "MATCH"
+offset = 0x0BDF
+size = 0x97
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "DEVICENAME"
+offset = 0x0C76
+size = 0x8A
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "EXIST"
+offset = 0x0D00
+size = 0x2F
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "APPENDFILE"
+offset = 0x0D2F
+size = 0xB0
+level = "L0"
+
+[[symbol]]
+unit = "GENSUBS"
+name = "gensubs_init"
+offset = 0x0DDF
+size = 0xA
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "GENTYPES"
+name = "gentypes_init"
+offset = 0x0000
+size = 0xD
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "GETLOGIN"
+name = "GETLOGINPROC"
+offset = 0x54C6
+size = 0x2B1
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "GETLOGIN"
+name = "RETURNFROMDOOR"
+offset = 0x5777
+size = 0x14C
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "GETLOGIN"
+name = "getlogin_init"
+offset = 0x58C3
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "GROUP"
+name = "SEEKGFILE"
+offset = 0x0065
+size = 0x18
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "GROUP"
+name = "ISMEMBER"
+offset = 0x007D
+size = 0x4E
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "GROUP"
+name = "GROUPACCESS"
+offset = 0x00CB
+size = 0x60
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "GROUP"
+name = "LOOKUPGROUP"
+offset = 0x012B
+size = 0xBF
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "GROUP"
+name = "LISTGROUPS"
+offset = 0x01EA
+size = 0x108
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "GROUP"
+name = "GETGROUPCLASS"
+offset = 0x02F2
+size = 0xA7
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "GROUP"
+name = "ADDMEMBER"
+offset = 0x0399
+size = 0x37B
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "GROUP"
+name = "GETGROUPNUM"
+offset = 0x0714
+size = 0x133
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "GROUP"
+name = "INIT_EMAIL"
+offset = 0x0847
+size = 0x3B
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "GROUP"
+name = "group_init"
+offset = 0x0882
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "GROUP1"
+name = "SELECTGROUP"
+offset = 0x004B
+size = 0x1F7
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "GROUP1"
+name = "DELETEGROUP"
+offset = 0x0242
+size = 0x11A
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "GROUP1"
+name = "LISTMEMBERS"
+offset = 0x035C
+size = 0x137
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "GROUP1"
+name = "READDMEMBER"
+offset = 0x0493
+size = 0x130
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "GROUP1"
+name = "REMOVEMEMBER"
+offset = 0x05C3
+size = 0xDC
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "GROUP1"
+name = "SETCLASS"
+offset = 0x069F
+size = 0x8C
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "GROUP1"
+name = "SETCREATOR"
+offset = 0x072B
+size = 0xED
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "GROUP1"
+name = "ADDBYLEVEL"
+offset = 0x0818
+size = 0xBD
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "GROUP1"
+name = "group1_init"
+offset = 0x08D5
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "INIT"
+name = "VALIDCONFIGURATION"
+offset = 0x0A90
+size = 0x172D
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "INIT"
+name = "INITVISION"
+offset = 0x21BD
+size = 0x3D8
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "INIT"
+name = "init_init"
+offset = 0x2595
+size = 0x1EC
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "LATER"
+name = "DISCONNECT"
+offset = 0x01BE
+size = 0x67
+level = "L0"
+
+[[symbol]]
+unit = "LATER"
+name = "later_init"
+offset = 0x0225
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "LINEEDIT"
+name = "LINEREEDIT"
+offset = 0x14B8
+size = 0x38
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "LINEEDIT"
+name = "lineedit_init"
+offset = 0x14F0
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "LOGIN2"
+name = "RANDOMWELCOME"
+offset = 0x0009
+size = 0x54
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "LOGIN2"
+name = "RANDOMSTAT"
+offset = 0x005D
+size = 0x4D
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "LOGIN2"
+name = "CHECK_WAITING_MAIL"
+offset = 0x00AA
+size = 0xD5
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "LOGIN2"
+name = "CHECK_FEEDBACK"
+offset = 0x017F
+size = 0xED
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "LOGIN2"
+name = "CHECK_NOTICES"
+offset = 0x026C
+size = 0x1E5
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "LOGIN2"
+name = "SHOW_AUTOMESSAGE"
+offset = 0x0451
+size = 0x273
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "LOGIN2"
+name = "SHOWNEWUSERS"
+offset = 0x06C4
+size = 0x281
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "LOGIN2"
+name = "SHOWLASTFIVE"
+offset = 0x0945
+size = 0x3BC
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "LOGIN2"
+name = "ONE_LINERS"
+offset = 0x0D01
+size = 0x38E
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "LOGIN2"
+name = "CHECK_NEWNUV"
+offset = 0x108F
+size = 0xEB
+level = "L0"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "LOGIN2"
+name = "login2_init"
+offset = 0x117A
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MAILRET"
+name = "SEARCHMAIL"
+offset = 0x0000
+size = 0xB7
+level = "L0"
+
+[[symbol]]
+unit = "MAILRET"
+name = "DELMAIL"
+offset = 0x00B7
+size = 0x120
+level = "L0"
+
+[[symbol]]
+unit = "MAILRET"
+name = "ADDMAIL"
+offset = 0x01D7
+size = 0xC9
+level = "L0"
+
+[[symbol]]
+unit = "MAILRET"
+name = "GETNUMMAIL"
+offset = 0x02A0
+size = 0x69
+level = "L0"
+
+[[symbol]]
+unit = "MAILRET"
+name = "mailret_init"
+offset = 0x0309
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "MAINMENU"
+name = "EDITSTATUS"
+offset = 0x0302
+size = 0x6D9
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MAINMENU"
+name = "BLACKLIST"
+offset = 0x09DB
+size = 0xAA1
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MAINMENU"
+name = "EDITUSERS"
+offset = 0x147C
+size = 0x148
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MAINMENU"
+name = "SUMMONSYSOP"
+offset = 0x15C4
+size = 0x356
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "MAINMENU"
+name = "AUTO_MESSAGE"
+offset = 0x191A
+size = 0x13A
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "MAINMENU"
+name = "LOGOFF"
+offset = 0x1A54
+size = 0x1E0
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "MAINMENU"
+name = "TRANSFERNAME"
+offset = 0x1C34
+size = 0xD5A
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "MAINMENU"
+name = "EDITNEWS"
+offset = 0x298E
+size = 0x29E
+level = "L0"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "MAINMENU"
+name = "SHOWDAILYLOG"
+offset = 0x2C2C
+size = 0x389
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "MAINMENU"
+name = "DELERRLOG"
+offset = 0x2FB5
+size = 0x355
+level = "L0"
+stub_offset = 0x0057
+
+[[symbol]]
+unit = "MAINMENU"
+name = "FEEDBACK"
+offset = 0x330A
+size = 0x1BB
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "MAINMENU"
+name = "SETTIME"
+offset = 0x34C5
+size = 0x213
+level = "L0"
+stub_offset = 0x005C
+
+[[symbol]]
+unit = "MAINMENU"
+name = "CHANGEPWD"
+offset = 0x36D8
+size = 0x186
+level = "L0"
+stub_offset = 0x0061
+
+[[symbol]]
+unit = "MAINMENU"
+name = "MAKEUSER"
+offset = 0x385E
+size = 0x30D
+level = "L0"
+stub_offset = 0x0066
+
+[[symbol]]
+unit = "MAINMENU"
+name = "INFOFORMHUNT"
+offset = 0x3B6B
+size = 0x479
+level = "L0"
+stub_offset = 0x006B
+
+[[symbol]]
+unit = "MAINMENU"
+name = "VIEWSYSLOG"
+offset = 0x3FE4
+size = 0x24C
+level = "L0"
+stub_offset = 0x0070
+
+[[symbol]]
+unit = "MAINMENU"
+name = "DELSYSLOG"
+offset = 0x4230
+size = 0x8F7
+level = "L0"
+stub_offset = 0x0075
+
+[[symbol]]
+unit = "MAINMENU"
+name = "SHOWSYSTEMSTATUS"
+offset = 0x4B27
+size = 0x332
+level = "L0"
+stub_offset = 0x007A
+
+[[symbol]]
+unit = "MAINMENU"
+name = "SHOWALLSYSOPS"
+offset = 0x4E59
+size = 0x120
+level = "L0"
+stub_offset = 0x007F
+
+[[symbol]]
+unit = "MAINMENU"
+name = "READERRLOG"
+offset = 0x4F79
+size = 0x3B0
+level = "L0"
+stub_offset = 0x0084
+
+[[symbol]]
+unit = "MAINMENU"
+name = "SETLASTCALL"
+offset = 0x5329
+size = 0x1A9
+level = "L0"
+stub_offset = 0x0089
+
+[[symbol]]
+unit = "MAINMENU"
+name = "REMOVEALLFORMS"
+offset = 0x54D2
+size = 0x21D
+level = "L0"
+stub_offset = 0x008E
+
+[[symbol]]
+unit = "MAINMENU"
+name = "REMOTEDOSSHELL"
+offset = 0x56EF
+size = 0x14A
+level = "L0"
+stub_offset = 0x0093
+
+[[symbol]]
+unit = "MAINMENU"
+name = "mainmenu_init"
+offset = 0x5839
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MAINR1"
+name = "SENDMODEMSTR"
+offset = 0x0020
+size = 0x169
+level = "L0"
+
+[[symbol]]
+unit = "MAINR1"
+name = "VALIDFNAME"
+offset = 0x0189
+size = 0xB4
+level = "L0"
+
+[[symbol]]
+unit = "MAINR1"
+name = "SEARCHBOARD"
+offset = 0x023D
+size = 0x94
+level = "L0"
+
+[[symbol]]
+unit = "MAINR1"
+name = "NUMFEEDBACK"
+offset = 0x02D1
+size = 0x7A
+level = "L0"
+
+[[symbol]]
+unit = "MAINR1"
+name = "TRIMMESSAGE"
+offset = 0x034B
+size = 0xAF
+level = "L0"
+
+[[symbol]]
+unit = "MAINR1"
+name = "mainr1_init"
+offset = 0x03FA
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "MAINR2"
+name = "REEDIT"
+offset = 0x0000
+size = 0x7AD
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "EDITOR"
+offset = 0x07AD
+size = 0x161
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "SEEKBDFILE"
+offset = 0x090E
+size = 0x2C
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "WRITEBDFILE"
+offset = 0x093A
+size = 0x2F
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "WRITECURBOARD"
+offset = 0x0969
+size = 0xB2
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "SENDMAILTO"
+offset = 0x0A1B
+size = 0x1CF
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "ADDFEEDBACK"
+offset = 0x0BEA
+size = 0xA8
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "ADDLASTCALLER"
+offset = 0x0C92
+size = 0x26D
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "HANGUPMODEM"
+offset = 0x0EFF
+size = 0xB5
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "SETUPMODEM"
+offset = 0x0FB4
+size = 0xA6
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "DISCONNECT"
+offset = 0x105A
+size = 0x289
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "RANDOMRUMOR"
+offset = 0x12E3
+size = 0x23C
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "ADDNEWS"
+offset = 0x151F
+size = 0x371
+level = "L0"
+
+[[symbol]]
+unit = "MAINR2"
+name = "mainr2_init"
+offset = 0x1890
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_CHECK_ERROR"
+offset = 0x0065
+size = 0x116
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_CALL"
+offset = 0x017B
+size = 0x98
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_OPEN"
+offset = 0x0213
+size = 0x94
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_CREATE"
+offset = 0x02A7
+size = 0x43
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_READ"
+offset = 0x02EA
+size = 0x3E
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_WRITE"
+offset = 0x0328
+size = 0x45
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_LSEEK"
+offset = 0x036D
+size = 0x2A
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_TELL"
+offset = 0x0397
+size = 0x28
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_FIND_EOF"
+offset = 0x03BF
+size = 0xA8
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_CLOSE"
+offset = 0x0467
+size = 0x1D
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_EXISTS"
+offset = 0x0484
+size = 0x4B
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_TIME"
+offset = 0x04CF
+size = 0x3A
+level = "L0"
+
+[[symbol]]
+unit = "MDOSIO"
+name = "DOS_DELAY"
+offset = 0x0509
+size = 0x48
+level = "L0"
+
+[[symbol]]
+unit = "MESS0"
+name = "SPONSORON"
+offset = 0x0000
+size = 0x30
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MESS0"
+name = "CLEARORDER"
+offset = 0x0030
+size = 0x1EA
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MESS0"
+name = "CARRYOUT"
+offset = 0x021A
+size = 0xA8
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "MESS0"
+name = "SEEKBFILE"
+offset = 0x02C2
+size = 0x1D
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MESS0"
+name = "NUMBULS"
+offset = 0x02DF
+size = 0x30
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "MESS0"
+name = "GETLASTREADNUM"
+offset = 0x030F
+size = 0x7B
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "MESS0"
+name = "ASSIGNBFILE"
+offset = 0x038A
+size = 0x11A
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "MESS0"
+name = "FORMATBFILE"
+offset = 0x04A4
+size = 0x46D
+level = "L0"
+
+[[symbol]]
+unit = "MESS0"
+name = "MAKEBOARD"
+offset = 0x0911
+size = 0x516
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "MESS0"
+name = "OPENBFILE"
+offset = 0x0E27
+size = 0xBB
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "MESS0"
+name = "BOARDEXIST"
+offset = 0x0EE2
+size = 0x37
+level = "L0"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "MESS0"
+name = "ADDBUL"
+offset = 0x0F19
+size = 0x7A
+level = "L0"
+stub_offset = 0x0057
+
+[[symbol]]
+unit = "MESS0"
+name = "CHECKCURBUL"
+offset = 0x0F93
+size = 0x2D
+level = "L0"
+stub_offset = 0x005C
+
+[[symbol]]
+unit = "MESS0"
+name = "GETBREC"
+offset = 0x0FC0
+size = 0x29
+level = "L0"
+stub_offset = 0x0061
+
+[[symbol]]
+unit = "MESS0"
+name = "HAVEACCESS"
+offset = 0x0FE9
+size = 0xA0
+level = "L0"
+stub_offset = 0x0066
+
+[[symbol]]
+unit = "MESS0"
+name = "VALIDBNAME"
+offset = 0x1089
+size = 0x73
+level = "L0"
+stub_offset = 0x006B
+
+[[symbol]]
+unit = "MESS0"
+name = "mess0_init"
+offset = 0x10FC
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MESS1"
+name = "DELBUL"
+offset = 0x0000
+size = 0xC9
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MESS1"
+name = "DELBOARD"
+offset = 0x00C9
+size = 0x183
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MESS1"
+name = "LISTBULS"
+offset = 0x024C
+size = 0x2D6
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MESS1"
+name = "GETBNUM"
+offset = 0x0522
+size = 0x15C
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "MESS1"
+name = "KILLBUL"
+offset = 0x067E
+size = 0x250
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "MESS1"
+name = "EDITBUL"
+offset = 0x08CE
+size = 0x173
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "MESS1"
+name = "mess1_init"
+offset = 0x0A41
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MESS2"
+name = "LISTBOARDS"
+offset = 0x0040
+size = 0x61E
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MESS2"
+name = "SETACTIVE"
+offset = 0x065E
+size = 0x114
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MESS2"
+name = "ACTIVEBOARD"
+offset = 0x0772
+size = 0x106
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "MESS2"
+name = "SETFIRSTBOARD"
+offset = 0x0878
+size = 0x9C
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MESS2"
+name = "NEXTSUBBOARD"
+offset = 0x0914
+size = 0x103
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "MESS2"
+name = "mess2_init"
+offset = 0x0A17
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MESS3"
+name = "FIXNEWSCAN"
+offset = 0x067A
+size = 0xEF
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MESS3"
+name = "TOGGLENEWSCAN"
+offset = 0x0769
+size = 0xD3
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MESS3"
+name = "mess3_init"
+offset = 0x083C
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MESS4"
+name = "PROCESSREP"
+offset = 0x0F69
+size = 0x17C6
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MESS4"
+name = "MAKEQWK"
+offset = 0x272F
+size = 0x36C
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MESS4"
+name = "GETMAXQWK"
+offset = 0x2A9B
+size = 0xCE
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MESS4"
+name = "mess4_init"
+offset = 0x2B69
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MESSSYS0"
+name = "SETNAMEACCESS"
+offset = 0x0176
+size = 0x125
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MESSSYS0"
+name = "SETALLACCESS"
+offset = 0x029B
+size = 0x207
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MESSSYS0"
+name = "LISTACCESS"
+offset = 0x04A2
+size = 0xC3
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MESSSYS0"
+name = "MOVEBULLETIN"
+offset = 0x0565
+size = 0x243
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "MESSSYS0"
+name = "BUL_TO_TEXT"
+offset = 0x07A8
+size = 0x79B
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "MESSSYS0"
+name = "EDITBOARD"
+offset = 0x0F43
+size = 0x59E
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "MESSSYS0"
+name = "KILLBOARD"
+offset = 0x14E1
+size = 0x1EF
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "MESSSYS0"
+name = "ORDERBOARDS"
+offset = 0x16D0
+size = 0x158
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "MESSSYS0"
+name = "messsys0_init"
+offset = 0x1828
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "MNET"
+name = "SHARE_ACTIVE"
+offset = 0x0000
+size = 0x24
+level = "L0"
+
+[[symbol]]
+unit = "MNET"
+name = "DOS_LOCKRETRY"
+offset = 0x0024
+size = 0x1E
+level = "L0"
+
+[[symbol]]
+unit = "MNET"
+name = "LOCKFILE"
+offset = 0x0042
+size = 0x37
+level = "L0"
+
+[[symbol]]
+unit = "MNET"
+name = "NWRITE"
+offset = 0x0079
+size = 0x3E
+level = "L0"
+
+[[symbol]]
+unit = "MNET"
+name = "NREAD"
+offset = 0x00B7
+size = 0x3E
+level = "L0"
+
+[[symbol]]
+unit = "MNET"
+name = "NBLOCKWRITE"
+offset = 0x00F5
+size = 0x41
+level = "L0"
+
+[[symbol]]
+unit = "MNET"
+name = "NBLOCKREAD"
+offset = 0x0136
+size = 0x41
+level = "L0"
+
+[[symbol]]
+unit = "MNET"
+name = "mnet_init"
+offset = 0x0177
+size = 0x14
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "MODEM"
+name = "NULL_MODEM"
+offset = 0x0043
+size = 0xAE
+level = "L0"
+
+[[symbol]]
+unit = "MODEM"
+name = "modem_init"
+offset = 0x00F1
+size = 0xB3
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "MULAWARE"
+name = "MULVERSION"
+offset = 0x01A0
+size = 0x58
+level = "L0"
+
+[[symbol]]
+unit = "MULAWARE"
+name = "mulaware_init"
+offset = 0x01F8
+size = 0x97
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "MYCOMMAN"
+name = "TEXTTOFILE"
+offset = 0x00D2
+size = 0x92E
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "MYCOMMAN"
+name = "CHANGECONF"
+offset = 0x0A00
+size = 0x577
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "MYCOMMAN"
+name = "OPENNODEREC"
+offset = 0x0F77
+size = 0xA6A
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "MYCOMMAN"
+name = "CONFIGFILELISTINGS"
+offset = 0x19E1
+size = 0x4A5
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "MYCOMMAN"
+name = "ADD_AUTO_SIG"
+offset = 0x1E86
+size = 0x212
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "MYCOMMAN"
+name = "PICK_EMULATION"
+offset = 0x2098
+size = 0x174
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "MYCOMMAN"
+name = "mycomman_init"
+offset = 0x220C
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "NEWMAIN"
+name = "DO_MENU_SYSTEM"
+offset = 0x19E4
+size = 0x258
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "NEWMAIN"
+name = "newmain_init"
+offset = 0x1C3C
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "NEW_FS"
+name = "ADDBATCH"
+offset = 0x19E0
+size = 0x1046
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "NEW_FS"
+name = "MOVEFILES"
+offset = 0x2A26
+size = 0xAEF
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "NEW_FS"
+name = "DELETE_ALL"
+offset = 0x3515
+size = 0x74
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "NEW_FS"
+name = "EDIT_ALL"
+offset = 0x3589
+size = 0x7F
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "NEW_FS"
+name = "VIEW_ALL"
+offset = 0x3608
+size = 0x162
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "NEW_FS"
+name = "LISTFILES"
+offset = 0x376A
+size = 0x947
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "NEW_FS"
+name = "RENAMEFILE"
+offset = 0x40B1
+size = 0x8F6
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "NEW_FS"
+name = "NEWFILES"
+offset = 0x49A7
+size = 0xD9
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "NEW_FS"
+name = "new_fs_init"
+offset = 0x4A80
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "NODECHAT"
+name = "MULTINODE_CHAT"
+offset = 0x0B59
+size = 0xA7
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "NODECHAT"
+name = "nodechat_init"
+offset = 0x0C00
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "NUV"
+name = "ADDTONUV"
+offset = 0x0046
+size = 0x36B
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "NUV"
+name = "LISTACCOUNTS"
+offset = 0x03B1
+size = 0xB72
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "NUV"
+name = "VOTEON"
+offset = 0x0F23
+size = 0x468
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "NUV"
+name = "NEWSCAN"
+offset = 0x138B
+size = 0xD1
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "NUV"
+name = "INIT_NUV"
+offset = 0x145C
+size = 0x89
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "NUV"
+name = "nuv_init"
+offset = 0x14E5
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "OPEN"
+name = "open_init"
+offset = 0x011D
+size = 0xCF
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "OPENSHAR"
+name = "ASSIGNTEXT"
+offset = 0x020D
+size = 0xCB
+level = "L0"
+
+[[symbol]]
+unit = "OVERRET1"
+name = "PASSWORD"
+offset = 0x0003
+size = 0x8D
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "OVERRET1"
+name = "CLOSEWINDOW"
+offset = 0x0090
+size = 0x44
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "OVERRET1"
+name = "GETSTRING"
+offset = 0x00D4
+size = 0x112
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "OVERRET1"
+name = "GETINT"
+offset = 0x01E6
+size = 0x5D
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "OVERRET1"
+name = "GETREAL"
+offset = 0x0243
+size = 0x6F
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "OVERRET1"
+name = "GETBOO"
+offset = 0x02B2
+size = 0x4C8
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "OVERRET1"
+name = "QUOTEMESSAGE"
+offset = 0x077A
+size = 0x19EC
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "OVERRET1"
+name = "EDITUSER"
+offset = 0x2166
+size = 0x27C
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "OVERRET1"
+name = "PRINTNEWS"
+offset = 0x23E2
+size = 0x1E8
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "OVERRET1"
+name = "SHOWLASTCALLERS"
+offset = 0x25CA
+size = 0x3C9
+level = "L0"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "OVERRET1"
+name = "INFOFORM"
+offset = 0x2993
+size = 0x641
+level = "L0"
+stub_offset = 0x0057
+
+[[symbol]]
+unit = "OVERRET1"
+name = "NOTICE"
+offset = 0x2FD4
+size = 0x285
+level = "L0"
+stub_offset = 0x005C
+
+[[symbol]]
+unit = "OVERRET1"
+name = "VALIDPHONE"
+offset = 0x3259
+size = 0x10F
+level = "L0"
+stub_offset = 0x0061
+
+[[symbol]]
+unit = "OVERRET1"
+name = "GETPHONENUM"
+offset = 0x3368
+size = 0x14
+level = "L0"
+stub_offset = 0x0066
+
+[[symbol]]
+unit = "OVERRET1"
+name = "overret1_init"
+offset = 0x337C
+size = 0xD
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "OVRCALL"
+name = "ovrcall_init"
+offset = 0x00A5
+size = 0x184
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "PAVT150"
+name = "IN_COMMAND"
+offset = 0x2270
+size = 0x2F
+level = "L0"
+
+[[symbol]]
+unit = "PAVT150"
+name = "SETSCREENSIZE"
+offset = 0x229F
+size = 0x5E
+level = "L0"
+
+[[symbol]]
+unit = "PAVT150"
+name = "RESETTERMINAL"
+offset = 0x22FD
+size = 0xA4
+level = "L0"
+
+[[symbol]]
+unit = "PAVT150"
+name = "SETTERMINAL"
+offset = 0x23A1
+size = 0x95
+level = "L0"
+
+[[symbol]]
+unit = "PAVT150"
+name = "AVTTTY"
+offset = 0x2436
+size = 0x1A01
+level = "L0"
+
+[[symbol]]
+unit = "PAVT150"
+name = "PARSE_AVT1"
+offset = 0x3E37
+size = 0xB6
+level = "L0"
+
+[[symbol]]
+unit = "PAVT150"
+name = "ANSI_ONLY"
+offset = 0x3EED
+size = 0x21
+level = "L0"
+
+[[symbol]]
+unit = "PAVT150"
+name = "LEVEL0_SIMULATION"
+offset = 0x3F0E
+size = 0x80
+level = "L0"
+
+[[symbol]]
+unit = "PAVT150"
+name = "INITUNIT"
+offset = 0x3F8E
+size = 0x92
+level = "L0"
+
+[[symbol]]
+unit = "PAVTIO"
+name = "DESQVIEW_VERSION"
+offset = 0x0123
+size = 0x1B
+level = "L0"
+
+[[symbol]]
+unit = "PAVTIO"
+name = "DV_SOUND"
+offset = 0x013E
+size = 0x12
+level = "L0"
+
+[[symbol]]
+unit = "PAVTIO"
+name = "DESQVIEW_INIT"
+offset = 0x0150
+size = 0x9
+level = "L0"
+
+[[symbol]]
+unit = "PAVTIO"
+name = "IDLEPAUSE"
+offset = 0x0159
+size = 0x15
+level = "L0"
+
+[[symbol]]
+unit = "PAVTIO"
+name = "READKEY"
+offset = 0x016E
+size = 0x24
+level = "L0"
+
+[[symbol]]
+unit = "PAVTIO"
+name = "DELAYTICKS"
+offset = 0x0192
+size = 0x95
+level = "L0"
+
+[[symbol]]
+unit = "PAVTIO"
+name = "pavtio_init"
+offset = 0x0227
+size = 0x8
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "PAVTSND"
+name = "STUFFSOUND"
+offset = 0x0000
+size = 0x10B
+level = "L0"
+
+[[symbol]]
+unit = "PAVTSND"
+name = "ANSISOUND"
+offset = 0x010B
+size = 0x83
+level = "L0"
+
+[[symbol]]
+unit = "PAVTSND"
+name = "AVTSOUND"
+offset = 0x018E
+size = 0x179
+level = "L0"
+
+[[symbol]]
+unit = "PAVTSND"
+name = "FMSOUND"
+offset = 0x0307
+size = 0x231
+level = "L0"
+
+[[symbol]]
+unit = "PAVTSND"
+name = "FMNOSOUND"
+offset = 0x0538
+size = 0x1D
+level = "L0"
+
+[[symbol]]
+unit = "PAVTSND"
+name = "SOUND2"
+offset = 0x0555
+size = 0x2D
+level = "L0"
+
+[[symbol]]
+unit = "PAVTSND"
+name = "NOSOUND2"
+offset = 0x0582
+size = 0x1E
+level = "L0"
+
+[[symbol]]
+unit = "PAVTSND"
+name = "SOUNDBELL"
+offset = 0x05A0
+size = 0x28
+level = "L0"
+
+[[symbol]]
+unit = "PAVTSND"
+name = "pavtsnd_init"
+offset = 0x05C8
+size = 0x26
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "PROTOCOL"
+name = "EXECPROTO"
+offset = 0x086A
+size = 0x10D
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "PROTOCOL"
+name = "protocol_init"
+offset = 0x0977
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "RUMORS"
+name = "THISDAY"
+offset = 0x0083
+size = 0x96D
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "RUMORS"
+name = "INFOFORMS"
+offset = 0x09F0
+size = 0x398
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "RUMORS"
+name = "LISTRUMORS"
+offset = 0x0D88
+size = 0x5A0
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "RUMORS"
+name = "ADDRUMOR"
+offset = 0x1328
+size = 0x29D
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "RUMORS"
+name = "DELETERUMOR"
+offset = 0x15C5
+size = 0x182
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "RUMORS"
+name = "RUMORSNEWSCAN"
+offset = 0x1747
+size = 0x207
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "RUMORS"
+name = "SEARCHFORTEXT"
+offset = 0x194E
+size = 0x270
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "RUMORS"
+name = "INIT_RUMORS"
+offset = 0x1BBE
+size = 0x25
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "RUMORS"
+name = "rumors_init"
+offset = 0x1BE3
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "STATRET"
+name = "TIMER"
+offset = 0x0000
+size = 0x39
+level = "L0"
+
+[[symbol]]
+unit = "STATRET"
+name = "STARTTIMER"
+offset = 0x0039
+size = 0x24
+level = "L0"
+
+[[symbol]]
+unit = "STATRET"
+name = "ELAPSEDTIME"
+offset = 0x005D
+size = 0x4D
+level = "L0"
+
+[[symbol]]
+unit = "STATRET"
+name = "STOPTIMER"
+offset = 0x00AA
+size = 0x6D
+level = "L0"
+
+[[symbol]]
+unit = "STATRET"
+name = "WRITESTATUS"
+offset = 0x0117
+size = 0x64
+level = "L0"
+
+[[symbol]]
+unit = "STATRET"
+name = "READSTATUS"
+offset = 0x017B
+size = 0xA1
+level = "L0"
+
+[[symbol]]
+unit = "STATRET"
+name = "WRITEDAILYLOG"
+offset = 0x021C
+size = 0x1F0
+level = "L0"
+
+[[symbol]]
+unit = "STATRET"
+name = "READDAILYLOG"
+offset = 0x040C
+size = 0xD7
+level = "L0"
+
+[[symbol]]
+unit = "STATRET"
+name = "statret_init"
+offset = 0x04E3
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "SUBS1"
+name = "UNREG"
+offset = 0x0012
+size = 0x202
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "UNCRUNCH"
+offset = 0x0214
+size = 0x74
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "B_"
+offset = 0x0288
+size = 0xA6
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "DISKSPACE"
+offset = 0x032E
+size = 0x107
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "ANSICOLOR"
+offset = 0x0435
+size = 0x1F4
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "COLOR"
+offset = 0x0629
+size = 0x13A
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "BAD_USER"
+offset = 0x0763
+size = 0x68
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "TRUELENGTH"
+offset = 0x07CB
+size = 0x1A7
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "MULTICOLOR"
+offset = 0x0972
+size = 0x7B9
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "WRITELOG"
+offset = 0x112B
+size = 0x12B
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "FILES30"
+offset = 0x1256
+size = 0x4F
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "IOERRORSTR"
+offset = 0x12A5
+size = 0x159
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "ERROR"
+offset = 0x13FE
+size = 0x283
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "FILEERROR"
+offset = 0x1681
+size = 0x50
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "CHE"
+offset = 0x16D1
+size = 0x5E
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "TIMELEFT"
+offset = 0x172F
+size = 0x31
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "TIMETILLEVENT"
+offset = 0x1760
+size = 0x71
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "TIMETILLNET"
+offset = 0x17D1
+size = 0x14
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "SETTIMELEFT"
+offset = 0x17E5
+size = 0x16
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "TAB"
+offset = 0x17FB
+size = 0x76
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "YES"
+offset = 0x1871
+size = 0x35
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "YESNO"
+offset = 0x18A6
+size = 0x35
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "TIMEONTODAY"
+offset = 0x18DB
+size = 0x2E
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "ISOPEN"
+offset = 0x1909
+size = 0x1E
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "TEXTCLOSE"
+offset = 0x1927
+size = 0x33
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "CLOSE"
+offset = 0x195A
+size = 0x33
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "WITHINTIME"
+offset = 0x198D
+size = 0xA5
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "HUNGUPON"
+offset = 0x1A32
+size = 0x3A
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "SYSOPISAVAIL"
+offset = 0x1A6C
+size = 0x39
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "SYSOPAVAILSTR"
+offset = 0x1AA5
+size = 0xAA
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "THEREISARE"
+offset = 0x1B4F
+size = 0xBB
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "THEREARE"
+offset = 0x1C0A
+size = 0x97
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "ASSIGNBDFILE"
+offset = 0x1CA1
+size = 0x7D
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "OPENBDFILE"
+offset = 0x1D1E
+size = 0x4B
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "FORMATBDFILE"
+offset = 0x1D69
+size = 0x37
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "CLOSEBDFILE"
+offset = 0x1DA0
+size = 0x17
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "KEYHIT"
+offset = 0x1DB7
+size = 0x15
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "BIOSKEY"
+offset = 0x1DCC
+size = 0x10A
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "READLINE"
+offset = 0x1ED6
+size = 0xB6
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "WRITERETURNBAT"
+offset = 0x1F8C
+size = 0x130
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "ENSURECLOSED"
+offset = 0x20BC
+size = 0x5D
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "CLOSE_THEM_ALL"
+offset = 0x2119
+size = 0x61
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "CLEARBREAK"
+offset = 0x217A
+size = 0x1E
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "ANSIRESET"
+offset = 0x2198
+size = 0x75
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "SPECIALMSG"
+offset = 0x220D
+size = 0x4B
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "READDATAAREA"
+offset = 0x2258
+size = 0x83
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "WRITEDATAAREA"
+offset = 0x22DB
+size = 0x65
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "BARS_OK"
+offset = 0x2340
+size = 0x3A
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "PERCENTAGE"
+offset = 0x237A
+size = 0xF5
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "EXECUTEWITHSWAP"
+offset = 0x246F
+size = 0x25C
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "GIVE_UP_TIME"
+offset = 0x26CB
+size = 0x48
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "LGET_MS"
+offset = 0x2713
+size = 0x84
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "DELAY"
+offset = 0x2797
+size = 0x5A
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "TOTAL_VALU"
+offset = 0x27F1
+size = 0x7B
+level = "L0"
+
+[[symbol]]
+unit = "SUBS1"
+name = "subs1_init"
+offset = 0x286C
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "SUBS2"
+name = "SETSCRPTR"
+offset = 0x001E
+size = 0x691
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "SETHOOKS"
+offset = 0x06AF
+size = 0x6D
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "BEEPBEEP"
+offset = 0x071C
+size = 0x24
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "SUMMONBEEP"
+offset = 0x0740
+size = 0x39
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "CHARREADY"
+offset = 0x0779
+size = 0xAC
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "READCHAR"
+offset = 0x0825
+size = 0x4DB
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "WAITFORCHAR"
+offset = 0x0D00
+size = 0x142
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "WRITECON"
+offset = 0x0E42
+size = 0x19
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "CLEARCHAIN"
+offset = 0x0E5B
+size = 0xC
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "ADDTOCHAIN"
+offset = 0x0E67
+size = 0x77
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "DIRECTOUTCHAR"
+offset = 0x0EDE
+size = 0x8F
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "HANDLEINCOMING"
+offset = 0x0F6D
+size = 0x207
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "WRITECHAR"
+offset = 0x1174
+size = 0x12F
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "ARROWKEY"
+offset = 0x12A3
+size = 0xC6
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "GETINPUTCHAR"
+offset = 0x1369
+size = 0x4F
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "OPENDEVICE"
+offset = 0x13B8
+size = 0x37
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "CLOSEDEVICE"
+offset = 0x13EF
+size = 0x37
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "IGNORECOMMAND"
+offset = 0x1426
+size = 0x14
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "DIRECTOUTCHARS"
+offset = 0x143A
+size = 0x61
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "WRITECHARS"
+offset = 0x149B
+size = 0x61
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "DIRECTINCHARS"
+offset = 0x14FC
+size = 0x40
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "READCHARFUNC"
+offset = 0x153C
+size = 0x92F
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "GETSTR"
+offset = 0x1E6B
+size = 0x230
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "WRITESTR"
+offset = 0x209B
+size = 0x3A7
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "NODE_LISTING"
+offset = 0x2442
+size = 0x1D3
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "INPUTBOX"
+offset = 0x2615
+size = 0xCA
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "CLS"
+offset = 0x26DF
+size = 0x17
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "HEADER"
+offset = 0x26F6
+size = 0x84
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "CORRECT_DIR"
+offset = 0x277A
+size = 0x114
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "WRITEHDR"
+offset = 0x288E
+size = 0x262
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "ISSYSOP"
+offset = 0x2AF0
+size = 0x68
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "REQLEVEL"
+offset = 0x2B58
+size = 0xCD
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "LISTINGFILE"
+offset = 0x2C25
+size = 0x368
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "DATAFILE"
+offset = 0x2F8D
+size = 0x437
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "PRINTFILE"
+offset = 0x33C4
+size = 0x134C
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "INPUTFILE"
+offset = 0x4710
+size = 0x3B4
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "MINSTR"
+offset = 0x4AC4
+size = 0x1FE
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "PARSERANGE"
+offset = 0x4CC2
+size = 0x2B5
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "CHECK_INCOMING_MESSAGES"
+offset = 0x4F77
+size = 0x283
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "LOAD_EMULATION"
+offset = 0x51FA
+size = 0x4B7
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "SEND_NODE_MESSAGE"
+offset = 0x56B1
+size = 0x204
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "GETPASSWORD"
+offset = 0x58B5
+size = 0xDB
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "CHECKPASSWORD"
+offset = 0x5990
+size = 0x2DF
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "GETACFLAG"
+offset = 0x5C6F
+size = 0x82
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "GOXY"
+offset = 0x5CF1
+size = 0x10E
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "PRINTXY"
+offset = 0x5DFF
+size = 0x49
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "HOLDSCREEN"
+offset = 0x5E48
+size = 0x53
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "TABUL"
+offset = 0x5E9B
+size = 0x1B6
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "MULTICOLOR"
+offset = 0x6051
+size = 0x880
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "NOCRINPUT"
+offset = 0x68D1
+size = 0x36E
+level = "L0"
+
+[[symbol]]
+unit = "SUBS2"
+name = "subs2_init"
+offset = 0x6C3F
+size = 0xA
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "PERCENTBAR"
+offset = 0x000A
+size = 0x238
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "UPDATENODE"
+offset = 0x0242
+size = 0x169
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "ABORTTTFILE"
+offset = 0x03AB
+size = 0x5F
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "OPENTTFILE"
+offset = 0x040A
+size = 0x3F
+level = "L0"
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "TOGGLEAVAIL"
+offset = 0x0449
+size = 0x1B
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "TOGGLETEMPSYSOP"
+offset = 0x0464
+size = 0x2E
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "LINE_NOISE"
+offset = 0x0492
+size = 0x91
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "TOGGLETEXTTRAP"
+offset = 0x0523
+size = 0x3B
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "TOGGLE_BOTTOMLINE"
+offset = 0x055E
+size = 0x458
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "SHOWINFOFORMS"
+offset = 0x09B6
+size = 0x144
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "SUBSOVR"
+name = "subsovr_init"
+offset = 0x0AFA
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "SWAPUNIT"
+name = "swapunit_init"
+offset = 0x00E4
+size = 0x674
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "SWAPUNIT"
+name = "SWAPEXEC"
+offset = 0x0758
+size = 0x4C8
+level = "L0"
+
+[[symbol]]
+unit = "TEXTRET"
+name = "RETURN_AUTOSIG"
+offset = 0x0175
+size = 0x11E
+level = "L0"
+
+[[symbol]]
+unit = "TEXTRET"
+name = "MAKETEXT"
+offset = 0x0293
+size = 0x267
+level = "L0"
+
+[[symbol]]
+unit = "TEXTRET"
+name = "RELOADTEXT"
+offset = 0x04FA
+size = 0x19B
+level = "L0"
+
+[[symbol]]
+unit = "TEXTRET"
+name = "PRINTTEXT"
+offset = 0x0695
+size = 0x18F
+level = "L0"
+
+[[symbol]]
+unit = "TEXTRET"
+name = "DELETETEXT"
+offset = 0x0824
+size = 0xA0
+level = "L0"
+
+[[symbol]]
+unit = "TEXTRET"
+name = "textret_init"
+offset = 0x08C4
+size = 0x5
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "TOPUSER"
+name = "VIEWTOPTEN"
+offset = 0x0E9C
+size = 0x2A3
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "TOPUSER"
+name = "topuser_init"
+offset = 0x113F
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "USERLIST"
+name = "USERLISTUTILS"
+offset = 0x093E
+size = 0x56C
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "USERLIST"
+name = "userlist_init"
+offset = 0x0EAA
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "USERRET"
+name = "WRITEUFILE"
+offset = 0x0000
+size = 0x77
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "WRITEUREC"
+offset = 0x0077
+size = 0x44
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "READUREC"
+offset = 0x00BB
+size = 0x59
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "VALIDUNAME"
+offset = 0x0114
+size = 0xE2
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "LOOKUPUNAME"
+offset = 0x01F6
+size = 0xB5
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "LOOKUPUSER"
+offset = 0x02AB
+size = 0x27A
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "ADDUSER"
+offset = 0x0525
+size = 0x20C
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "REMOVEFROMNUV"
+offset = 0x0731
+size = 0x1DC
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "DELALLMAIL"
+offset = 0x090D
+size = 0x18D
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "DELETEUSER"
+offset = 0x0A9A
+size = 0x9D
+level = "L0"
+
+[[symbol]]
+unit = "USERRET"
+name = "UPDATEUSERSTATS"
+offset = 0x0B37
+size = 0xED
+level = "L0"
+
+[[symbol]]
+unit = "VIDEO"
+name = "SHOWSCREEN"
+offset = 0x0000
+size = 0x58
+level = "L0"
+
+[[symbol]]
+unit = "VIDEO"
+name = "GETSCREEN"
+offset = 0x0058
+size = 0x4E
+level = "L0"
+
+[[symbol]]
+unit = "VIDEO"
+name = "XYSTRING"
+offset = 0x00A6
+size = 0x110
+level = "L0"
+
+[[symbol]]
+unit = "VIDEO"
+name = "READSCR"
+offset = 0x01B6
+size = 0x27
+level = "L0"
+
+[[symbol]]
+unit = "VIDEO"
+name = "WRITESCR"
+offset = 0x01DD
+size = 0x27
+level = "L0"
+
+[[symbol]]
+unit = "VIDEO"
+name = "video_init"
+offset = 0x0204
+size = 0x47
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "VIEWER"
+name = "LISTHELP"
+offset = 0x02C3
+size = 0x1F9
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "VIEWER"
+name = "VIEWTRANSLOG"
+offset = 0x04BC
+size = 0x3B2
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "VIEWER"
+name = "ADDSZLOG"
+offset = 0x086E
+size = 0x457
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "VIEWER"
+name = "viewer_init"
+offset = 0x0CC5
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "VISION"
+name = "vision_init"
+offset = 0x00D4
+size = 0x453
+level = "L0"
+is_init = true
+
+[[symbol]]
+unit = "VOTING"
+name = "LISTCHOICES"
+offset = 0x01EF
+size = 0x191
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "VOTING"
+name = "ADDCHOICE"
+offset = 0x0380
+size = 0x128
+level = "L0"
+stub_offset = 0x0039
+
+[[symbol]]
+unit = "VOTING"
+name = "GETVOTE"
+offset = 0x04A8
+size = 0x21E
+level = "L0"
+stub_offset = 0x002A
+
+[[symbol]]
+unit = "VOTING"
+name = "SHOWRESULTS"
+offset = 0x06C6
+size = 0x211
+level = "L0"
+stub_offset = 0x002F
+
+[[symbol]]
+unit = "VOTING"
+name = "LISTTOPICS"
+offset = 0x08D7
+size = 0x23F
+level = "L0"
+stub_offset = 0x0034
+
+[[symbol]]
+unit = "VOTING"
+name = "ADDTOPIC"
+offset = 0x0B16
+size = 0x2F1
+level = "L0"
+stub_offset = 0x003E
+
+[[symbol]]
+unit = "VOTING"
+name = "SELECTTOPIC"
+offset = 0x0E07
+size = 0x11A
+level = "L0"
+stub_offset = 0x0043
+
+[[symbol]]
+unit = "VOTING"
+name = "DELTOPIC"
+offset = 0x0F21
+size = 0x2C1
+level = "L0"
+stub_offset = 0x0048
+
+[[symbol]]
+unit = "VOTING"
+name = "REMOVECHOICE"
+offset = 0x11E2
+size = 0x1FF
+level = "L0"
+stub_offset = 0x004D
+
+[[symbol]]
+unit = "VOTING"
+name = "NEXTTOPIC"
+offset = 0x13E1
+size = 0x52
+level = "L0"
+stub_offset = 0x0052
+
+[[symbol]]
+unit = "VOTING"
+name = "VOTEONMANDATORY"
+offset = 0x1433
+size = 0xED
+level = "L0"
+stub_offset = 0x0057
+
+[[symbol]]
+unit = "VOTING"
+name = "INIT_VOTING"
+offset = 0x1520
+size = 0x96
+level = "L0"
+stub_offset = 0x005C
+
+[[symbol]]
+unit = "VOTING"
+name = "voting_init"
+offset = 0x15B6
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "WAITCALL"
+name = "WAITFORACALL"
+offset = 0x2B49
+size = 0x652
+level = "L0"
+stub_offset = 0x0025
+
+[[symbol]]
+unit = "WAITCALL"
+name = "waitcall_init"
+offset = 0x319B
+size = 0x5
+level = "L0"
+is_init = true
+stub_offset = 0x0020
+
+[[symbol]]
+unit = "WINDOWS"
+name = "TOP"
+offset = 0x001B
+size = 0x5
+level = "L0"
+
+[[symbol]]
+unit = "WINDOWS"
+name = "BOTTOM"
+offset = 0x0020
+size = 0x5
+level = "L0"
+
+[[symbol]]
+unit = "WINDOWS"
+name = "INITWINDS"
+offset = 0x0025
+size = 0x3E
+level = "L0"
+
+[[symbol]]
+unit = "WINDOWS"
+name = "UNSPLIT"
+offset = 0x0063
+size = 0xF
+level = "L0"
+
+[[symbol]]
+unit = "WINDOWS"
+name = "SPLITSCREEN"
+offset = 0x0072
+size = 0xC
+level = "L0"
+
+[[symbol]]
+unit = "WINDOWS"
+name = "SETOUTLOCK"
+offset = 0x007E
+size = 0x1F
+level = "L0"
+
+[[symbol]]
+unit = "WINDOWS"
+name = "SETUPBOTTOM"
+offset = 0x009D
+size = 0x245
+level = "L0"
+
+[[symbol]]
+unit = "WINDOWS"
+name = "BOTTOMLINE"
+offset = 0x02E2
+size = 0xBD7
+level = "L0"
+
+[[symbol]]
+unit = "WINDOWS"
+name = "ANSICLS"
+offset = 0x0EB9
+size = 0xBB
+level = "L0"
+
+[[symbol]]
+unit = "WINDOWS"
+name = "windows_init"
+offset = 0x0F74
+size = 0x5
+level = "L0"
+is_init = true

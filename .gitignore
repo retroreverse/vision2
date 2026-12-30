@@ -1,0 +1,14 @@
+BUILD/
+build/
+original/
+*.TPU
+*.tpu
+*.EXE
+*.exe
+*.OVR
+*.ovr
+*.MAP
+*.map
+*.BAK
+*.bak
+__pycache__/
