@@ -1,3 +1,4 @@
+{ Menu editor state and display. }
 {$M 40555,0,10024}
 
 Uses Dos,
@@ -39,17 +40,18 @@ Const  LArrow = #203;
        CommOpen : Boolean = FALSE;
        WhereHelp: Integer = 1;
 
-Var MenuFile : FILE of MenuRec;
-    CommFile : FILE of CommandRec;
-    Command  : CommandRec;
-    Menu     : MenuRec;
-    Menus    : ^Menu_Array;
-    Commands : ^Comm_Array;
-    Total_Menus,
-    Total_Comms : Byte;
-    Saved    : Screens;
-    SaveProc : Pointer;
+Var MenuFile : FILE of MenuRec;  { File of MenuRec records }
+    CommFile : FILE of CommandRec;  { File of CommandRec records }
+    Command  : CommandRec;  { Command being processed }
+    Menu     : MenuRec;  { Working MenuRec record }
+    Menus    : ^Menu_Array;  { Pointer to menus storage }
+    Commands : ^Comm_Array;  { Pointer to commands storage }
+    Total_Menus,  { Total menus for MENUEDIT }
+    Total_Comms : Byte;  { Total comms in MENUEDIT }
+    Saved    : Screens;  { Saved in MENUEDIT }
+    SaveProc : Pointer;  { Pointer to save proc storage }
 
+{ Initialize memory using Dos_GetMem. }
 Procedure Init_Memory;
 BEGIN
   Dos_GetMem(Menus,SizeOf(Menu_Array));
@@ -58,12 +60,14 @@ BEGIN
   fillchar(commands^,sizeof(comm_array),0);
 END;
 
+{ Release the editor's allocated storage. }
 Procedure De_Init_Memory;
 BEGIN
   Dos_FreeMem(Menus);
   Dos_FreeMem(Commands);
 END;
 
+{ Update PColor and NormColor during Def_Colors. }
 Procedure Def_Colors;
 Begin
   PColor    := $1F;
@@ -72,6 +76,7 @@ Begin
   Def_Fill  := #32;
 End;
 
+{ Prompt for colors and update PColor. }
 Procedure Ask_Colors;
 Begin
   PColor    := $5E;
@@ -80,6 +85,7 @@ Begin
   Def_Fill  := #32;
 End;
 
+{ Update PColor and NormColor during White_Colors. }
 Procedure White_Colors;
 BEGIN
   PColor    := $F1;
@@ -88,6 +94,7 @@ BEGIN
   Def_Fill  := #32;
 END;
 
+{ Call ReadScr and Ask_Colors from Ask. }
 Procedure Ask(X1,Y1,X2,Y2 : Byte;     { Where }
               Title       : Lstr;     { Title of Box }
               Question    : Lstr;     { Da Question }
@@ -119,11 +126,13 @@ Begin
   Def_Colors;
 End;
 
+{ Call WriteScr from Un_Message. }
 Procedure Un_Message;
 Begin
   WriteScr(Saved);
 End;
 
+{ Call ReadScr and Color from Message. }
 Procedure Message(M : Lstr; Beep : Boolean);
 
 Var X : Word;
@@ -149,13 +158,15 @@ Begin
     Delay(2000);
 End;
 
+{ Access MENUEDIT.DAT. }
 Procedure Do_Help_File;
 Type AStr = String[50];
-Var Total : Integer;
-    Line : Array[1..300] of AStr;
+Var Total : Integer;  { Total for Do_Help_File }
+    Line : Array[1..300] of AStr;  { Line table for Do_Help_File }
 
+    { Load stuff using MENUEDIT.DAT. }
     Procedure LoadStuff;
-    Var T : Text; S : String;
+    Var T : Text; S : String;  { Text stream for LoadStuff }
     Begin
       Assign(T,'MENUEDIT.DAT');
       Reset(T);
@@ -170,8 +181,9 @@ Var Total : Integer;
       While Line[total] = '' Do Dec(total);
     End;
 
+    { Draw some and update START. }
     Procedure Draw_Some (Current:Word);
-    VAR X, Y, L, Start, Finish : Word;
+    VAR X, Y, L, Start, Finish : Word;  { X, y, l, start and finish for Draw_Some }
         S : String;
     BEGIN
       START    := Current;
@@ -186,6 +198,7 @@ Var Total : Integer;
       END;
     END;
 
+    { Dispatch a key from the waiting screen. }
     Procedure DO_KEYS;
     VAR K : CHAR;
     BEGIN
@@ -250,6 +263,7 @@ Begin
   Un_Message;
 End;
 
+{ Update Menu.HelpMenu and Menu.Prompt1 during New_Menu_File. }
 Procedure New_Menu_File(Name:SSTR; Title:MSTR);
 Begin
   Assign(MenuFile,Cfg.MenuDir + Name +'.MNU');
@@ -272,12 +286,13 @@ Begin
   Close(MenuFile);
 End;
 
+{ Read menus using *.MNU. }
 Procedure Read_Menus;
 Var X : Byte;
     S : SearchRec;
-    F : File;
+    F : File;  { File opened using Cfg.MenuDir }
     N : Word;
-    M : MenuRec;
+    M : MenuRec;  { Working MenuRec record }
 Begin
   Message('Loading Configurable Menus...',False);
   Total_Menus := 0;
@@ -305,6 +320,7 @@ Begin
   Un_Message;
 End;
 
+{ Read comms and update Command.Descrip. }
 Procedure Read_Comms(Name : SSTR);
 Var X : Byte;
 Begin
@@ -332,6 +348,7 @@ Begin
   End
 End;
 
+{ Insert command and update Command.Descrip. }
 Procedure Insert_Command(Where:Byte; Name:Mstr);
 Var X : Byte;
 BEGIN
@@ -352,11 +369,13 @@ BEGIN
     Do NWrite(CommFile,Commands^[x]);
 END;
 
+{ Delete menu using Message. }
 Procedure Delete_Menu(X:BYTE);
 Var Ok : Mstr;
 
+      { Call Erase for Delete_Menu. }
       Procedure Nuke(S:STRING);
-      VAR F:FILE;
+      VAR F:FILE;  { File opened using S }
       Begin
         If Not Exist(S)
           Then EXIT;
@@ -386,6 +405,7 @@ BEGIN
   Un_Message;
 END;
 
+{ Add menu using ASK. }
 Function Add_MENU : Boolean;
 Var OK : Mstr;
 BEGIN
@@ -408,6 +428,7 @@ BEGIN
   Add_Menu := TRUE;
 END;
 
+{ Delete command using Message. }
 Procedure Delete_Command(x:byte);
 Var Y : byte;
     OK : SSTR;
@@ -433,9 +454,10 @@ BEGIN
   truncate(commfile);
 END;
 
+{ Return Where after calling ASK. }
 Function Add_Command(Name:Mstr) : Byte;
-Var OK    : Mstr;
-    Where : Integer;
+Var OK    : Mstr;  { Result of Strr }
+    Where : Integer;  { Where from Valu }
 BEGIN
   OK :='';
   Add_Command := 0;
@@ -453,6 +475,7 @@ BEGIN
   Add_Command := Where;
 END;
 
+{ Evaluate Fill for MENUEDIT. }
 Function Fill(S:Mstr; X:Byte) : MSTR;
 BEGIN
   For X := Length(S) to X
@@ -461,19 +484,21 @@ BEGIN
   Fill := S;
 END;
 
+{ Edit command and update Current. }
 Procedure Edit_Command(X,CurMenu:BYTE);
 Label
    Start;
 Const
    MaxEnt = 13;
 Var
-   PEntry  : Integer;
-   Entry   : Integer;
-   Current : Word;
+   PEntry  : Integer;  { P entry for Edit_Command }
+   Entry   : Integer;  { Entry for Edit_Command }
+   Current : Word;  { Current from Add_Command }
    K       : Char;
-   Work    : CommandRec;
+   Work    : CommandRec;  { Working CommandRec record }
    S       : Screens;
 
+   { Process the selected editor entry. }
    Procedure Proc_Entry(Func : Edit_Functions);
    Begin
      Case Entry Of
@@ -486,6 +511,7 @@ Var
      Select_Next_Entry(Func,Entry,MaxEnt,K);
    End;
 
+   { Write file using NWrite. }
    Procedure Write_File;
    BEGIN
      Commands^[Current] := Work;
@@ -563,12 +589,14 @@ Begin
   WriteScr(S);
 End;
 
+{ Select command and update Current. }
 Procedure Select_Command(CurMenu:Byte);
-VAR Current : Integer;
+VAR Current : Integer;  { Current for Select_Command }
     S       : Screens;
 
+  { Display group and update Start. }
   Procedure Display_Group;
-  Var X, Start, Finish, Where : Integer;
+  Var X, Start, Finish, Where : Integer;  { X, start, finish and where for Display_Group }
   Begin
     Cursor_Off;
     Start  := Current - 6;
@@ -593,6 +621,7 @@ VAR Current : Integer;
     Cursor_On;
   End;
 
+  { Dispatch a key from the waiting screen. }
   Procedure Do_Keys;
   Var K : Char;
   Begin
@@ -670,18 +699,20 @@ Begin
   WriteScr(S);
 End;
 
+{ Edit menu and update Current. }
 Procedure EditMenu(X:BYTE);
 Label
    Start;
 Const
    MaxEnt = 13;
 Var
-   PEntry  : Integer;
-   Entry   : Integer;
-   Current : Word;
+   PEntry  : Integer;  { P entry for EditMenu }
+   Entry   : Integer;  { Entry for EditMenu }
+   Current : Word;  { Current for EditMenu }
    K       : Char;
-   Work    : MenuRec;
+   Work    : MenuRec;  { Working MenuRec record }
 
+   { Process the selected editor entry. }
    Procedure Proc_Entry(Func : Edit_Functions);
    Begin
 
@@ -703,8 +734,9 @@ Var
      Select_Next_Entry(Func,Entry,MaxEnt,K);
    End;
 
+   { Write file using NBlockWrite. }
    Procedure Write_File;
-   Var F : File; O : Word;
+   Var F : File; O : Word;  { File opened using Cfg.MenuDir }
    BEGIN
      Menus^[Current] := Work;
      Assign(F,Cfg.MenuDir + Work.File_Name + '.MNU');
@@ -764,6 +796,7 @@ Begin
   UNTIL K IN [#27,DispEdit.F8];
 End;
 
+{ Edit menu using ReadScr. }
 Procedure Edit_Menu(Who : Word);
 Var K : Char;
     S : Screens;
@@ -778,11 +811,13 @@ Begin
   WriteScr(S);
 End;
 
+{ Select menu and update Current. }
 Procedure Select_Menu;
-VAR Current : Integer;
+VAR Current : Integer;  { Current for Select_Menu }
 
+  { Display group and update Start. }
   Procedure Display_Group;
-  Var X, Start, Finish, Where : Integer;
+  Var X, Start, Finish, Where : Integer;  { X, start, finish and where for Display_Group }
   Begin
     Cursor_Off;
     Start  := Current - 6;
@@ -809,6 +844,7 @@ VAR Current : Integer;
     Cursor_On;
   End;
 
+  { Dispatch a key from the waiting screen. }
   Procedure Do_Keys;
   Var K : Char;
   Begin
@@ -876,11 +912,13 @@ Begin
   Do_Keys;
 End;
 
+{ Call Fill_Screen from Back_Ground. }
 Procedure Back_Ground;
 Begin
   Fill_Screen('²',7,1);
 End;
 
+{ Open screen using Back_Ground. }
 Procedure Open_Screen;
 BEGIN
   Back_Ground;
@@ -895,6 +933,7 @@ BEGIN
   Center_Write(' Menu Title           File Names                 ',6);
 END;
 
+{ Update ExitProc during Done. }
 Procedure Done;
 Const Bye = 'V/2 MENU EDITOR v1.0á  Written By Crimson Blade  All Rights Reserved Buddy!';
 BEGIN
@@ -910,6 +949,7 @@ BEGIN
   Writeln(#10#13);
 END;
 
+{ Update DirectVideo and SaveProc during Start_Up. }
 Procedure Start_Up;
 Begin
   DirectVideo := TRUE;

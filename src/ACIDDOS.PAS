@@ -1,13 +1,15 @@
+{ DOS screen effects. }
 {$M 2048,0,0 }
 {$N-,S-}
 
 Uses Dos;
 
 {$F+}
+{ Handle Drip using Scroll and Port. }
 Procedure Drip(Flags,CS,IP,AX,BX,CX,DX,SI,DI,DS,ES,BP : Word);
 Interrupt;
 Var A : Word;
-    Scroll : Byte Absolute $0040:$0017;
+    Scroll : Byte Absolute $0040:$0017;  { Scroll for Drip }
 Begin
   If Scroll And $10 = 0
     Then Exit;
@@ -17,8 +19,9 @@ Begin
 End;
 {$F-}
 
+{ Update Msg during Show. }
 Procedure Show(Msg:String);
-Var Regs : Registers;
+Var Regs : Registers;  { Regs for Show }
 Begin
   Msg := Msg + #13 + #10 + '$';
   Regs.Ah := 9;

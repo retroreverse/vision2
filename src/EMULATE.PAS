@@ -1,3 +1,4 @@
+{ Terminal emulation and color settings. }
 {$M 15000,0,1024}
 
 Program Emulate;
@@ -14,11 +15,12 @@ Uses Dos,
 
 {$I-,V-,B-,S-,R-}
 
-Var EFile  : File of EmulationRec;
-    Emul   : EmulationRec;
-    EArray : Array[1..20] of EmulationRec;
-    Total  : Byte;
+Var EFile  : File of EmulationRec;  { File of EmulationRec records }
+    Emul   : EmulationRec;  { Working EmulationRec record }
+    EArray : Array[1..20] of EmulationRec;  { Working Array[1..20] of EmulationRec record }
+    Total  : Byte;  { Total in EMULATE }
 
+{ Update PColor and NormColor during Def_Colors. }
 Procedure Def_Colors;
 Begin
   PColor := 31;
@@ -27,6 +29,7 @@ Begin
   Def_Fill := #32;
 End;
 
+{ Prompt for colors and update PColor. }
 Procedure Ask_Colors;
 Begin
   PColor := 5 * 16 + 14;
@@ -35,6 +38,7 @@ Begin
   Def_Fill := #32;
 End;
 
+{ Call ReadScr and Ask_Colors from Ask. }
 Procedure Ask(X1,Y1,X2,Y2 : Byte;     { Where }
               Title       : Lstr;     { Title of Box }
               Question    : Lstr;     { Da Question }
@@ -61,6 +65,7 @@ Begin
   Def_Colors;
 End;
 
+{ Call ReadScr and Color from Message. }
 Procedure Message(M : Lstr; Beep : Boolean);
 Var S : Screens;
     X : Word;
@@ -86,6 +91,7 @@ Begin
   WriteScr(S);
 End;
 
+{ Access EMULATE.DAT. }
 Procedure New_File;
 Begin
   Assign(EFile,Cfg.DataDir + 'EMULATE.DAT');
@@ -100,6 +106,7 @@ Begin
   Close(EFile);
 End;
 
+{ Read all using EMULATE.DAT. }
 Procedure Read_All;
 Var X : Byte;
 Begin
@@ -116,15 +123,17 @@ Begin
   End
 End;
 
+{ Edit all and update Total. }
 Procedure Edit_All;
 Label Start;
 Const MaxEnt = 7;
 Var
-   PEntry : Integer;
-   Entry : Integer;
-   Current : Word;
+   PEntry : Integer;  { P entry for Edit_All }
+   Entry : Integer;  { Entry for Edit_All }
+   Current : Word;  { Record position for EFile }
    K : Char;
 
+   { Process the selected editor entry. }
    Procedure Proc_Entry(Func : Edit_Functions);
    Begin
      Case Entry Of
@@ -139,8 +148,8 @@ Var
      Select_Next_Entry(Func,Entry,MaxEnt,K);
    End;
 
-Var Total,X : Word;
-    Result  : String[3];
+Var Total,X : Word;  { Total and x for Proc_Entry }
+    Result  : String[3];  { Result for Proc_Entry }
 Begin
   Color(1,9);
   GrowBOX(15,8,65,19);
@@ -202,6 +211,7 @@ Begin
   End;
 End;
 
+{ Open screen using Fill_Screen. }
 Procedure Open_Screen;
 Begin
   Fill_Screen('²',7,1);

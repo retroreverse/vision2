@@ -1,3 +1,4 @@
+{ Session timer and elapsed time. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+ }
 
 unit statret;
@@ -7,42 +8,42 @@ interface
 uses gentypes,ConfigRt,General,dos;
 
 Type StatRec = Record
-      NumCallers : Real;
-      ToNext : Longint;
-      SysopAvail : Availtype;
-      LastDayUp : Sstr;
-      NumDaysUp,
-      CallsToday : Integer;
-      numminsidle,
-      numminsused,
-      numminsxfer:minuterec;
-      timedeventdate:sstr;
-      newfeedback,
-      newuploads,
-      newdownloads,
-      newcalls,
-      newposts,
-      newmail:integer;
-      totalfiles,
-      totalmsgs:word;
-      LastUser,
-      AMAuthor : Mstr;
-      LastNetTime : Longint;
+      NumCallers : Real;  { +0x00 Number callers in StatRec }
+      ToNext : Longint;  { To next in StatRec }
+      SysopAvail : Availtype;  { Sysop avail in StatRec }
+      LastDayUp : Sstr;  { Last day up in StatRec }
+      NumDaysUp,  { Number days up in StatRec }
+      CallsToday : Integer;  { Calls today in StatRec }
+      numminsidle,  { Numminsidle in StatRec }
+      numminsused,  { Numminsused in StatRec }
+      numminsxfer:minuterec;  { Numminsxfer in StatRec }
+      timedeventdate:sstr;  { Timedeventdate in StatRec }
+      newfeedback,  { Newfeedback in StatRec }
+      newuploads,  { Newuploads in StatRec }
+      newdownloads,  { Newdownloads in StatRec }
+      newcalls,  { Newcalls in StatRec }
+      newposts,  { Newposts in StatRec }
+      newmail:integer;  { Newmail in StatRec }
+      totalfiles,  { Totalfiles in StatRec }
+      totalmsgs:word;  { Totalmsgs in StatRec }
+      LastUser,  { Last user in StatRec }
+      AMAuthor : Mstr;  { Am author in StatRec }
+      LastNetTime : Longint;  { Last net time in StatRec }
     End;
 
     DailyLogRec=Record
-      Day:Sstr;
-      Calls,
-      DLoads,
-      ULoads,
-      Posts,
-      Feedback,
-      NewUsers,
-      MinsUsed:Integer;
+      Day:Sstr;  { +0x00 Day in DailyLogRec }
+      Calls,  { Calls in DailyLogRec }
+      DLoads,  { D loads in DailyLogRec }
+      ULoads,  { U loads in DailyLogRec }
+      Posts,  { Posts in DailyLogRec }
+      Feedback,  { Feedback in DailyLogRec }
+      NewUsers,  { New users in DailyLogRec }
+      MinsUsed:Integer;  { Mins used in DailyLogRec }
     End;
 
-VAR Status : StatRec;
-    Log : DailyLogRec;
+VAR Status : StatRec;  { Working StatRec record }
+    Log : DailyLogRec;  { Working DailyLogRec record }
 
 function timer:integer;
 procedure starttimer (var m:minuterec);
@@ -55,14 +56,16 @@ procedure readdailylog;
 
 implementation
 
+{ Call intr from timer. }
 function timer:integer;
-var r:registers;
+var r:registers;  { R for timer }
 begin
   r.ax:=$2c00;
   intr ($21,r);
   timer:=(r.cx shr 8) * 60 + (r.cx and 255)
 end;
 
+{ Update m.startedat and m.started during starttimer. }
 procedure starttimer (var m:minuterec);
 begin
   if m.started then exit;
@@ -70,6 +73,7 @@ begin
   m.started:=true
 end;
 
+{ Update m.startedat during elapsedtime. }
 function elapsedtime (var m:minuterec):integer;
 var n:integer;
 begin
@@ -83,6 +87,7 @@ begin
   elapsedtime:=n
 end;
 
+{ Update m.startedat and m.total during stoptimer. }
 procedure stoptimer (var m:minuterec);
 begin
   if not m.started then begin
@@ -94,8 +99,9 @@ begin
   m.started:=false
 end;
 
+{ Write status using STATUS.DAT. }
 procedure writestatus;
-var f:file of statrec;
+var f:file of statrec;  { File opened using Cfg.VisionDir }
 begin
   assign (f,Cfg.VisionDir+'STATUS.DAT');
   rewrite (f);
@@ -103,8 +109,9 @@ begin
   close (f);
 end;
 
+{ Read status using STATUS.DAT. }
 procedure readstatus;
-var f:file of StatRec;
+var f:file of StatRec;  { File opened using Cfg.VisionDir }
 begin
   assign (f,Cfg.VisionDir+'STATUS.DAT');
   reset (f);
@@ -120,8 +127,9 @@ begin
   close (f);
 End;
 
+{ Write daily log using DAILYLOG.DAT. }
 Procedure WriteDailyLog;
-Var DFile : File Of DailyLogRec;
+Var DFile : File Of DailyLogRec;  { File opened using Cfg.VisionDir }
     Cnt : Integer;
 Begin
   Assign(DFile,Cfg.VisionDir+'DAILYLOG.DAT');
@@ -156,8 +164,9 @@ Begin
   Close(DFile);
 End;
 
+{ Read daily log using DAILYLOG.DAT. }
 Procedure ReadDailyLog;
-Var DFile : File Of DailyLogRec;
+Var DFile : File Of DailyLogRec;  { File opened using Cfg.VisionDir }
 Begin
   Assign(DFile,Cfg.VisionDir+'DAILYLOG.DAT');
   Reset(DFile);

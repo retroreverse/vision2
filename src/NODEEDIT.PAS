@@ -1,16 +1,18 @@
+{ Node information editor. }
 Program NodeLists;
 
 Uses Crt,Dos,Gentypes,Configrt,GenSubs,PullTTT5;
 
-Var Node:Node_Net_Rec;
-    Fn:File of Node_Net_Rec;
-    Input:String;
-    I,J,Cnt:Integer;
-    C:Char;
-    TheMenu:Pull_Array;
-    Major,Minor:Byte;
-    New : Boolean;
+Var Node:Node_Net_Rec;  { Working Node_Net_Rec record }
+    Fn:File of Node_Net_Rec;  { File of Node_Net_Rec records }
+    Input:String;  { Input in NODEEDIT }
+    I,J,Cnt:Integer;  { I, j and count }
+    C:Char;  { C in NODEEDIT }
+    TheMenu:Pull_Array;  { The menu in NODEEDIT }
+    Major,Minor:Byte;  { Major and minor }
+    New : Boolean;  { New flag }
 
+{ Show node. }
 Procedure ShowNode;
 Begin
   ClrScr;
@@ -40,6 +42,7 @@ Begin
   C:=ReadKey;
   End;  (* End ShowNode *)
 
+{ Display node information using ShowNode. }
 Procedure DisplayNodeInformation;
 Begin
   ClrScr;
@@ -53,6 +56,7 @@ Begin
   End; (* End If then Begin *)
 End; (* End DisplayNodeInformation *)
 
+{ Initialize this stuff using NODELIST.BBS. }
 Procedure InitializeThisStuff;
 Begin
   ReadCfg;
@@ -80,6 +84,7 @@ Begin
   Minor:=1;
 End;         (* End InitializeThisStuff *)
 
+{ Write a line for AboutNodeEdit. }
 Procedure AboutNodeEdit;
 Begin
   TextAttr:=9;
@@ -94,6 +99,7 @@ Begin
   C:=ReadKey;
 End;               (* End AboutNodeEdit *)
 
+  { Retrieve phone number and update Node.Phone. }
   Procedure GetPhoneNum;
   Begin
     TextAttr:=9;
@@ -106,6 +112,7 @@ End;               (* End AboutNodeEdit *)
     If Input<>'' Then Node.Phone := Input;
   End;  (* End GetPhoneNum *)
 
+  { Retrieve name and update Node.Name. }
   Procedure GetName;
   Begin
     TextAttr:=9;
@@ -118,6 +125,7 @@ End;               (* End AboutNodeEdit *)
     If Input<>'' then Node.Name:=Input;
   End; (* End GetName *)
 
+  { Obtain the current port speed. }
   Procedure GetBaud;
   Begin
     TextAttr:=9;
@@ -140,6 +148,7 @@ End;               (* End AboutNodeEdit *)
     If Input='38400' then Node.Baud:=38400;
   End; (* End GetBaud *)
 
+  { Update Node.Pass during NodePassword. }
   Procedure NodePassword;
   Begin
     TextAttr:=9;
@@ -152,6 +161,7 @@ End;               (* End AboutNodeEdit *)
     If Input<>'' then Node.Pass:=Input;
   End; (* End NodePassword *)
 
+  { Update Node.Node during NodeIDNumber. }
   Procedure NodeIDNumber;
   Begin
     TextAttr:=9;
@@ -164,6 +174,7 @@ End;               (* End AboutNodeEdit *)
     If Input <> '' Then Node.Node:=Input;
   End; (* End NodeIDNumber *)
 
+  { Update Node.Conference during Conference. }
   Procedure Conference;
   Begin
     TextAttr:=9;
@@ -177,6 +188,7 @@ End;               (* End AboutNodeEdit *)
       Node.Conference := Valu(Input);
   End;
 
+  { Retrieve dial tries and update Node.Dial_Tries. }
   Procedure Get_Dial_Tries;
   Begin
     TextAttr := 9;
@@ -191,6 +203,7 @@ End;               (* End AboutNodeEdit *)
       Else Node.Dial_Tries := 10;
   End;
 
+  { Retrieve second delay and update Node.Second_Delay. }
   Procedure Get_Second_Delay;
   Begin
     TextAttr := 9;
@@ -205,6 +218,7 @@ End;               (* End AboutNodeEdit *)
       Else Node.Second_Delay := 60;
   End;
 
+  { Call this node and update Node.Send. }
   Procedure Call_This_Node;
   Begin
     TextAttr := 9;
@@ -215,6 +229,7 @@ End;               (* End AboutNodeEdit *)
     Node.Send := Upcase(Input[1]) <> 'N';
   End;
 
+  { Retrieve delay before send and update Node.Delay_Before_Send. }
   Procedure Get_Delay_Before_Send;
   Begin
     TextAttr := 9;
@@ -229,6 +244,7 @@ End;               (* End AboutNodeEdit *)
       Else Node.Delay_Before_Send := 5;
   End;
 
+  { Retrieve last date and update Node.LastDate. }
   Procedure Get_Last_Date;
   Begin
     TextAttr := 9;
@@ -247,6 +263,7 @@ End;               (* End AboutNodeEdit *)
   End;
 
 
+{ Add node using GetName. }
 Procedure AddNode;
 Begin
   ClrScr;
@@ -306,6 +323,7 @@ Begin
    New := False;
   End;               (* End AddNode *)
 
+{ Delete node using NodeList.BBS. }
 Procedure DeleteNode;
 Begin
   ClrScr;
@@ -332,11 +350,13 @@ Begin
   C:=ReadKey;
 End; (* End DeleteNode *)
 
+{ Edit node and update NodeNum. }
 Procedure EditNode;
-Var EditMenu:Pull_Array;
-    EMajor,EMinor:Byte;
-    NodeNum:Integer;
+Var EditMenu:Pull_Array;  { Edit menu for EditNode }
+    EMajor,EMinor:Byte;  { E major and e minor for EditNode }
+    NodeNum:Integer;  { Record position for Fn }
 
+  { Initialize editor and update EMajor. }
   Procedure InitEditor;
   Begin
     FillChar(EditMenu,SizeOf(EditMenu),0);
@@ -360,6 +380,7 @@ Var EditMenu:Pull_Array;
     EditMenu[16]:='\\';
   End; (* End InitEditor *)
 
+  { Write a line for EditNode. }
   Procedure NetBases;
   Begin
     TextAttr:=9;

@@ -1,3 +1,4 @@
+{ Protocol file loading and storage. }
 {$V-,I-,B-,R-}
 
 Program Prot_Edit;
@@ -5,10 +6,10 @@ Program Prot_Edit;
 Uses Dos,Crt,ConfigRt,IoTTT5,KeyTTT5;
 
 Type ProtoRec=Record
-       Letter : Char;
-       Desc : String[30];
-       Progname : String[12];
-       Commfmt : String[60];
+       Letter : Char;  { +0x00 Letter in ProtoRec }
+       Desc : String[30];  { Description in ProtoRec }
+       Progname : String[12];  { Progname in ProtoRec }
+       Commfmt : String[60];  { Commfmt in ProtoRec }
      End;
 
      ScreenType = Array[0..3999] of Byte;
@@ -16,11 +17,12 @@ Type ProtoRec=Record
 Const Files : Array[1..4] Of String[12]
       = ('PROT_S.DAT','PROT_R.DAT','PROT_D.DAT','PROT_U.DAT');
 
-Var CurFile : File Of ProtoRec;
-    Total : Byte;
-    Prot : Array[1..15] Of ProtoRec;
-    ScreenAddr:ScreenType Absolute $B800:$0000;
+Var CurFile : File Of ProtoRec;  { File of ProtoRec records }
+    Total : Byte;  { Total in PROTS }
+    Prot : Array[1..15] Of ProtoRec;  { Working Array[1..15] Of ProtoRec record }
+    ScreenAddr:ScreenType Absolute $B800:$0000;  { Screen address in PROTS }
 
+  { Expand the compressed screen data. }
   Procedure UnCrunch (var Addr1,Addr2; BlkLen:Integer);
   Begin
     InLine
@@ -36,8 +38,9 @@ Var CurFile : File Of ProtoRec;
 
   {$I PROTO.INC}
 
+  { Load file and update Total. }
   Procedure LoadFile( X : Byte );
-  Var A : Byte;
+  Var A : Byte;  { Index into Prot }
   Begin
     Assign(CurFile,Cfg.DataDir+Files[x]);
     Reset(CurFile);
@@ -55,8 +58,9 @@ Var CurFile : File Of ProtoRec;
     Total := A;
   End;
 
+  { Write file. }
   Procedure WriteFile(X : Byte);
-  Var A : Byte;
+  Var A : Byte;  { Index into Prot }
   Begin
     Assign(CurFile,Cfg.DataDir+Files[x]);
     Rewrite(CurFile);
@@ -65,9 +69,10 @@ Var CurFile : File Of ProtoRec;
     Close(CurFile);
   End;
 
+  { Update Cur during Edit. }
   Procedure Edit(X : Byte);
-  Var Cur,A : Byte;
-      Let : String[1];
+  Var Cur,A : Byte;  { Current and a for Edit }
+      Let : String[1];  { Let for Edit }
   Begin
     LoadFile(X);
     Cur := 1;
@@ -115,13 +120,15 @@ Var CurFile : File Of ProtoRec;
     End;
   End;
 
+  { Update Finished during Pick. }
   Procedure Pick;
   Const Bars : Array[1..4] Of String[30]
                = (' Upload Protocols         ',' Download Protocols       ',
                   ' Batch Upload Protocols   ',' Batch Download Protocols ');
   Var X : Byte;
-      Finished : Boolean;
+      Finished : Boolean;  { Finished flag for Pick }
 
+    { Draw the selection bar. }
     Procedure PlaceBar(Hi:Boolean);
     Begin
       If Hi

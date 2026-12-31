@@ -1,3 +1,4 @@
+{ New user voting records. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 Unit Nuv;
@@ -17,8 +18,9 @@ Implementation
 Uses Dos, MNET, Crt, ConfigRT, GenSubs, Windows, Subs1, UserRet, SubsOvr,
      Subs2, OverRet1, Mainr1;
 
+{ Access NUV.DAT. }
 Procedure AddToNUV(Name:Mstr);
-VAR N:NUVRec;
+VAR N:NUVRec;  { Working NUVRec record }
     I,X,T:Integer;
 Begin
     If IsOpen(NuvFile) Then Close(NuvFile);
@@ -50,6 +52,7 @@ Begin
     Close(NuvFile);
 End;
 
+{ Open nuv file using NUV.DAT. }
 Procedure OpenNUVFile;
 BEGIN
   ASSIGN(NUVFile,Cfg.DataDir+'NUV.DAT');
@@ -58,11 +61,13 @@ BEGIN
     Else ReWrite(NUVFile);
 END;
 
+{ Count new user voting entries. }
 Function TotalNUV : Integer;
 BEGIN
   TotalNUV := FileSize(NuvFile);
 END;
 
+{ Check for an existing vote by this user. }
 Function AlreadyVoted(N:NuvRec):Byte;
 Var X : Byte;
 Begin
@@ -75,6 +80,7 @@ Begin
   End
 End;
 
+{ Advance the counter for YesVotes. }
 Function YesVotes(N:NuvRec):Byte;
 Var X,
     T,
@@ -90,10 +96,11 @@ Begin
   YesVotes := Y;
 End;
 
+{ List accounts using NUVLIST.TOP and NUVLIST.MID. }
 Procedure ListAccounts;
 VAR X,A:Byte;
-    N:NuvRec;
-    U:UserRec;
+    N:NuvRec;  { Working NuvRec record }
+    U:UserRec;  { Working UserRec record }
 Begin
   ListingFile(Cfg.TextFileDir + 'NUVLIST.TOP',True);
 
@@ -122,9 +129,11 @@ Begin
   ListingFile(Cfg.TextFileDir + 'NUVLIST.BOT',False);
 End;
 
+{ Display stats using AnsiCls. }
 Procedure DisplayStats(N : NuvRec);
 VAR X,T,Y:Byte;
 
+  { Handle Update using Strr. }
   Procedure Update;
   Begin
     Sr.C[1] := 'NA'; Sr.S[1] := N.Who;
@@ -158,8 +167,9 @@ Begin
   Writeln;
 End;
 
+{ Update U.Level and U.UDLevel during Validate. }
 Procedure Validate(N:NuvRec);
-VAR U:UserRec;
+VAR U:UserRec;  { Working UserRec record }
     I:Integer;
 BEGIN
   IF Cfg.NuvValidate then Begin
@@ -182,9 +192,10 @@ BEGIN
   End Else Notice(Cfg.SysopName,N.Who+' has enough NUV YES Votes; Validate Him!!');
 End;
 
+{ Call DeleteUser and OpenNUVFile from AutoDelete. }
 Procedure AutoDelete(N:NUVRec);
 VAR I:Integer;
-    U:UserRec;
+    U:UserRec;  { Working UserRec record }
 BEGIN
   If Cfg.NUVKill then Begin
     I := LookUpUser(N.Who);
@@ -200,6 +211,7 @@ BEGIN
   End;
 End;
 
+{ Record a comment on the new user ballot. }
 Function NUVComment : Lstr;
 Begin
   NuvComment:='';
@@ -208,12 +220,14 @@ Begin
   NuvComment := Inpt;
 End;
 
+{ Call nRead and DisplayStats from VoteOn. }
 Procedure VoteOn(Which:Byte; NewScan,UseBars:Boolean);
 Label Done;
-VAR N:NuvRec;
+VAR N:NuvRec;  { Working NuvRec record }
     A,T:Byte;
     K:Char;
 
+    { Call WriteHdr for VoteOn. }
     Procedure Help;
     Begin
       WriteHdr('New User Voting Help');
@@ -226,6 +240,7 @@ VAR N:NuvRec;
       Writeln(^R'['^A'Q'^R'] - Quit'^M);
    End;
 
+   { Update Inpt for VoteOn. }
    Procedure BarMenu;
 
    Const Bars : Array[1..6] of Sstr =
@@ -239,6 +254,7 @@ VAR N:NuvRec;
    Var K:Char;
        X,Y,A:Byte;
 
+      { Draw the selection bar. }
       Procedure PlaceBar(Hi:Boolean);
       Var Go:Byte;
       Begin
@@ -370,9 +386,10 @@ Begin
   nWrite(NuvFile,N);
 End;
 
+{ Call WriteHdr and nRead from NewScan. }
 Procedure NewScan(UseBars:Boolean);
 VAR X,A,T:Byte;
-    N:NuvRec;
+    N:NuvRec;  { Working NuvRec record }
 Begin
   WriteHdr('Scanning New Users...');
   T := 0;
@@ -396,6 +413,7 @@ Begin
     Then Writeln(^S'No New Users Found!');
 End;
 
+{ Initialize nuv using Close_Them_All. }
 Function Init_NUV : Boolean;
 Begin
   Init_Nuv := True;

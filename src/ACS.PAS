@@ -1,3 +1,4 @@
+{ Access condition evaluation. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+}
 
 unit ACS;
@@ -11,13 +12,15 @@ function ACSPass(s:string) : boolean;
 
 implementation
 
+{ Check access using getrest. }
 Function Check_ACS(u:userrec; un:integer; s:string) : Boolean;
 
-VAR s1,s2     : String;
-    p1,p2,i,j : Integer;
-    c,c1,c2   : Char;
-    B         : Boolean;
+VAR s1,s2     : String;  { S1 and s2 for Check_ACS }
+    p1,p2,i,j : Integer;  { P1, p2, i and j for Check_ACS }
+    c,c1,c2   : Char;  { C, c1 and c2 for Check_ACS }
+    B         : Boolean;  { Result of argstat }
 
+  { Retrieve rest. }
   Procedure GetRest;
   BEGIN
     s1 := c;
@@ -45,6 +48,7 @@ VAR s1,s2     : String;
     p2 := i;
   END;
 
+  { Evaluate pcr_pass using issysop and ulvl. }
   function pcr_pass(pcr:integer) : boolean;
   var x    : integer;
   begin
@@ -54,12 +58,13 @@ VAR s1,s2     : String;
    if x < pcr then pcr_pass := false;
   End;
 
+  { Update BoolState and vsi for Check_ACS. }
   Function ArgStat(S:String) : Boolean;
   Var Vs   : String;
-      T1,T2:Sstr;
-      year,month,day,dayofweek,hour,minute,second,sec100 : Word;
-      vsi  : integer;
-      boolstate,res:boolean;
+      T1,T2:Sstr;  { T1 and t2 for ArgStat }
+      year,month,day,dayofweek,hour,minute,second,sec100 : Word;  { Year through sec100 for ArgStat }
+      vsi  : integer;  { Vsi from valu }
+      boolstate,res:boolean;  { Boolstate and res flag for ArgStat }
   BEGIN
     BoolState := (s[1] <> '!');
     If (not boolstate)
@@ -149,6 +154,7 @@ begin
   check_acs:=(not (pos('%',s)<>0));
 end;
 
+{ Return the result of check_acs. }
 function acspass(s:string):boolean;
 begin
   acspass:=check_acs(urec,unum,s);

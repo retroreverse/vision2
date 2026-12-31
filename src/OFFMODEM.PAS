@@ -1,8 +1,9 @@
+{ FOSSIL modem control utility. }
 Program OffModem;
 
 Uses Fossil;
 
-Var K : Char;
+Var K : Char;  { K in OFFMODEM }
 Begin
   If Not Install_Fossil(2)
   Then Begin

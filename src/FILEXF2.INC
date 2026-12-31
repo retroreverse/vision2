@@ -144,12 +144,13 @@
     End;
     *)
 
+    { List archive using EXTRACT.ZIP. }
     Procedure Listarchive(List:Boolean);
     Label Done;
-    Var N,F,L,Rot:Integer;
-        Ud:Udrec;
-        FName:Lstr;
-        T:Text;
+    Var N,F,L,Rot:Integer;  { N, f, l and rot for Listarchive }
+        Ud:Udrec;  { Data read from udfile }
+        FName:Lstr;  { F name from GetFName }
+        T:Text;  { Text stream for Listarchive }
         Temp:String;
     Begin
       If nofiles Then exit;
@@ -230,9 +231,10 @@
     End; }
 
 *)
+    { Call getfilenum and Seekudfile from Typefile. }
     Procedure Typefile(list:Boolean);
     var n,f,l:integer;
-        ud:udrec;
+        ud:udrec;  { Data read from udfile }
     Begin
       if nofiles then exit;
       getfilenum('type',list,f,l);

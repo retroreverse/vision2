@@ -1,3 +1,4 @@
+{ File renaming and line conversion. }
 {$I-}
 {$M 65520,0,0}
 
@@ -7,10 +8,11 @@ Uses Dos,Crt,MDosIO;
 
 Type Mstr = String[30];
 
-Var Name : NameStr;
-    WorkFile : String;
-    Return : Byte;
+Var Name : NameStr;  { Name in FIXLINES }
+    WorkFile : String;  { Work file in FIXLINES }
+    Return : Byte;  { Return in FIXLINES }
 
+  { Convert an integer to display text. }
   Function Strr (N : Integer) : Mstr;
   Var Q : Mstr;
   Begin
@@ -18,6 +20,7 @@ Var Name : NameStr;
     Strr := Q
   End;
 
+  { Set up the file name for subsequent I/O. }
   Procedure AssignName;
   Var Temp : ExtStr;
       Temp1: String;
@@ -28,8 +31,9 @@ Var Name : NameStr;
 
   End;
 
+  { Rename file. }
   Function RenameFile : Boolean;
-  Var F : File;
+  Var F : File;  { Binary file handle for RenameFile }
   Begin
     RenameFile := True;
     Exit; {Temp}
@@ -60,18 +64,20 @@ Var Name : NameStr;
   End;
   *)
 
+  { Update Find and Blank during TruncateTextFile. }
   Procedure TruncateTextFile;
-  Var T : Text;
-      X,Where,MaxLines : Byte;
-      B : Array[1..200] of String;
-      Total : Word;
+  Var T : Text;  { File opened using WorkFile }
+      X,Where,MaxLines : Byte;  { X, where and maximum lines for TruncateTextFile }
+      B : Array[1..200] of String;  { B table for TruncateTextFile }
+      Total : Word;  { Index into B }
       K : Char;
-      Find : String[7];
-      Blank : String[4];
+      Find : String[7];  { Find for TruncateTextFile }
+      Blank : String[4];  { Blank for TruncateTextFile }
 
+      { Retrieve maximum lines. }
       Procedure GetMaxLines;
       Var Temp  : String;
-          Error : Word;
+          Error : Word;  { Error status }
       Begin
         TextAttr := 3;
         Write('Total Lines in (');
@@ -152,6 +158,7 @@ Var Name : NameStr;
     Close(T);
   End;
 
+  { Retrieve input. }
   Procedure GetInput;
   Begin
   Repeat
@@ -173,10 +180,11 @@ Var Name : NameStr;
   Until WorkFile <> '';
   End;
 
+  { Update Str and WildCard during Do_It. }
   Procedure Do_It;
-  Var Index : SearchRec;
-      Str : String;
-      WildCard, Ok : Boolean;
+  Var Index : SearchRec;  { Working SearchRec record }
+      Str : String;  { String for Do_It }
+      WildCard, Ok : Boolean;  { Wild card and ok flag for Do_It }
       K : Char;
 
   Begin
@@ -228,6 +236,7 @@ Var Name : NameStr;
       Until True = False;
   End;
 
+  { Write output for CB_Write. }
   Procedure CB_Write(S : String);
   Begin
     TextAttr := 3;

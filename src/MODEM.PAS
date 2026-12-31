@@ -1,53 +1,61 @@
+{ Modem callbacks and port operations. }
 Unit Modem;
 
 Interface
 
 Uses ConfigRt, F_Modem;
 
-Var SendChar   : Procedure (K:Char);
-    GetChar    : Function : Char;
-    Carrier    : Function : Boolean;
-    NumChars   : Function : Word;
-    ClosePort  : Procedure;
-    Ring       : Function : Boolean;
-    HangUp     : Procedure;
-    DoAnswer   : Procedure;
-    DontAnswer : Procedure;
-    NukeInput  : Procedure;
-    NukeOutput : Procedure;
-    SetParam   : Procedure (ComPort:Byte; BaudRate:Longint; Parity:Boolean);
-    OpenComPort: Procedure;
+Var SendChar   : Procedure (K:Char);  { Send character in MODEM }
+    GetChar    : Function : Char;  { Get character in MODEM }
+    Carrier    : Function : Boolean;  { Carrier in MODEM }
+    NumChars   : Function : Word;  { Number chars in MODEM }
+    ClosePort  : Procedure;  { Close port in MODEM }
+    Ring       : Function : Boolean;  { Ring in MODEM }
+    HangUp     : Procedure;  { Hang up in MODEM }
+    DoAnswer   : Procedure;  { Do answer in MODEM }
+    DontAnswer : Procedure;  { Dont answer in MODEM }
+    NukeInput  : Procedure;  { Nuke input in MODEM }
+    NukeOutput : Procedure;  { Nuke output in MODEM }
+    SetParam   : Procedure (ComPort:Byte; BaudRate:Longint; Parity:Boolean);  { Set param in MODEM }
+    OpenComPort: Procedure;  { Open serial port in MODEM }
 
 Procedure Null_Modem;
 
 Implementation
 
+{ Provide a placeholder entry point for MODEM. }
 Procedure Null_Proc;
 Begin
 End;
 
+{ Evaluate Null_NumChars for MODEM. }
 Function Null_NumChars : Word;
 Begin
   Null_NumChars := 0;
 End;
 
+{ Evaluate Null_Boolean_Func for MODEM. }
 Function Null_Boolean_Func : Boolean;
 Begin
   Null_Boolean_Func := False;
 End;
 
+{ Leave the caller state unchanged in this empty hook. }
 Function Null_Char_Func : Char;
 Begin
 End;
 
+{ Leave the caller state unchanged in this empty hook. }
 Procedure Null_SendChar (K : Char);
 Begin
 End;
 
+{ Leave the caller state unchanged in this empty hook. }
 Procedure Null_SetParam (ComPort:Byte; BaudRate:Longint; Parity:Boolean);
 Begin
 End;
 
+{ Update GetChar and SendChar during Null_Modem. }
 Procedure Null_Modem;
 Begin
   GetChar    := Null_Char_Func;

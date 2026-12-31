@@ -1,3 +1,4 @@
+{ Direct screen writes and attributes. }
 Unit Little;
 
 Interface
@@ -19,8 +20,9 @@ Implementation
 
 Uses Dos, Crt, Video;
 
+{ Update where during fastwrite. }
 procedure fastwrite(col,row,attrib:byte; str:string);
-var x,where : word;
+var x,where : word;  { X and where for fastwrite }
 begin
   for x := 1 to length(str) do
     begin
@@ -30,6 +32,7 @@ begin
     end;
 end;
 
+{ Fill screen using FillScreenC. }
 Procedure Fill_Screen(C:Char; F,B : Byte);
 Var S : Screens;
 Begin
@@ -37,6 +40,7 @@ Begin
   WriteScr(S);
 End;
 
+{ Handle Hi_Back_On for LITTLE. }
 Procedure Hi_Back_On;
 Begin
   ASM
@@ -48,6 +52,7 @@ Begin
   END
 End;
 
+{ Handle Hi_Back_Off for LITTLE. }
 Procedure Hi_Back_Off;
 Begin
   ASM
@@ -59,6 +64,7 @@ Begin
   END
 End;
 
+{ Show the cursor. }
 Procedure Cursor_On;
 Begin
   ASM
@@ -69,6 +75,7 @@ Begin
   END
 End;
 
+{ Hide the cursor. }
 Procedure Cursor_Off;
 Begin
   ASM
@@ -79,8 +86,9 @@ Begin
   END;
 End;
 
+{ Read the next input key. }
 Function Getkey : Char;
-Var R : Registers;
+Var R : Registers;  { R for Getkey }
 Begin
   R.Ah := 0;
   Intr ($16,R);
@@ -89,11 +97,13 @@ Begin
     Else GetKey := Chr(R.Al)
 End;
 
+{ Handle Color using TextAttr. }
 Procedure Color(B,F : Byte);
 Begin
   TextAttr := B * 16 + F;
 End;
 
+{ Update Len during Box. }
 Procedure Box(X1,Y1,X2,Y2 : Byte);
 Var S : String; X,Len : Byte;
 Begin
@@ -124,8 +134,9 @@ Begin
   End;
 End;
 
+{ Update Ratio and TX2 during GrowBox. }
 Procedure GrowBox(X1,Y1,X2,Y2 : Integer);
-Var I,TX1,TY1,TX2,TY2,Ratio : Integer;
+Var I,TX1,TY1,TX2,TY2,Ratio : Integer;  { I through ratio for GrowBox }
 Begin
   If 2*(Y2 -Y1 +1) > X2 - X1 + 1 then
     Ratio :=   2
@@ -155,11 +166,13 @@ Begin
   Box(TX1,TY1,TX2,TY2);
 End;
 
+{ Call fastwrite from Center_Write. }
 Procedure Center_Write(S : String; Y : Byte);
 Begin
   fastwrite( (80-length(s)) div 2 + 1,y,textattr,s);
 End;
 
+{ Evaluate Tab using Spaces. }
 Function Tab(S:String; Spaces:Byte) : String;
 Var X : Byte;
 Begin

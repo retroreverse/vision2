@@ -1,3 +1,4 @@
+{ External door setup and DOS handoff. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+,O+ }
 
 unit doors;
@@ -18,8 +19,9 @@ implementation
 uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
      userret,textret,overret1,mainr1,mainr2,windows,fossil;
 
+  { Prepare CHAIN.TXT for the external door. }
   Procedure MakeChainTxt;
-  VAR T:Text;
+  VAR T:Text;  { File opened using CFG.ViSiONDir }
   BEGIN
     ASSIGN(T,CFG.ViSiONDir+'CHAIN.TXT');
     Rewrite(T);
@@ -57,9 +59,10 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     TextClose(T);
   End;
 
+  { Prepare DORINFO1.DEF for the external door. }
   procedure write_dorinfo1_def(rname:boolean);  (* RBBS-PC's DORINFO1.DEF *)
-  var fp:text;
-      first,last:mstr;
+  var fp:text;  { Text stream for write_dorinfo1_def }
+      first,last:mstr;  { First and last for write_dorinfo1_def }
       s:mstr;
   begin
     assign(fp,'DORINFO1.DEF');
@@ -104,8 +107,9 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     textclose(fp);
   end;
 
+  { Write door sys using DOOR.SYS. }
   procedure write_door_sys(rname:boolean);    (* GAP's DOOR.SYS *)
-  var fp:text;
+  var fp:text;  { Text stream for write_door_sys }
       i:integer;
       s:sstr;
   begin
@@ -149,6 +153,7 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     textclose(fp);
   end;
 
+  { Write all door files using makechaintxt. }
   procedure write_all_door_files;
   begin
     makechaintxt;
@@ -156,16 +161,19 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     write_door_sys(false);
   end;
 
+  { Count configured external doors. }
   function numdoors:integer;
   begin
     numdoors:=filesize (dofile)
   end;
 
+  { Position the door file at the selected entry. }
   procedure seekdofile (n:integer);
   begin
     seek (dofile,n-1)
   end;
 
+  { Open dofile using DOOR.DAT. }
   procedure opendofile;
   var i:integer;
   begin
@@ -177,8 +185,9 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     end
   end;
 
+  { Call writehdr and writelog from maybemakebatch. }
   procedure maybemakebatch (fn:lstr);
-  var tf:text;
+  var tf:text;  { File opened using fn }
       d:boolean;
   begin
     if not issysop then exit;
@@ -203,14 +212,16 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     writelog (10,4,fn)
   end;
 
+  { Retrieve doorinfo and update D.Info. }
   procedure getdoorinfo (var d:doorrec);
-  var m:message;
+  var m:message;  { M for getdoorinfo }
   begin
     writehdr ('Please enter a description of this door now.');
     holdscreen;
     D.Info := Editor (m,false,false,'0','0','DOOR.TXT','DOOR.MAP')
   end;
 
+  { Return the result of validfname. }
   function checkbatchname (var qq):boolean;
   var i:lstr absolute qq;
       p:integer;
@@ -221,9 +232,10 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     checkbatchname:=validfname(i)
   end;
 
+  { Update DefYes and d.name during maybemakedoor. }
   procedure maybemakedoor;
   var n:integer;
-      d:doorrec;
+      d:doorrec;  { Working doorrec record }
   begin
     if not issysop then begin
        close(dofile);
@@ -267,8 +279,9 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     writelog (10,3,d.name)
   end;
 
+  { Call seekdofile and nread from haveaccess. }
   function haveaccess (n:integer):boolean;
-  var d:doorrec;
+  var d:doorrec;  { Working doorrec record }
   begin
     haveaccess:=false;
     seekdofile (n);
@@ -278,8 +291,9 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
       else reqlevel (d.level)
   end;
 
+  { List doors using seekdofile. }
   procedure listdoors;
-  var d:doorrec;
+  var d:doorrec;  { Working doorrec record }
       cnt:integer;
   begin
     seekdofile (1);
@@ -299,9 +313,10 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     writeln
   end;
 
+  { Retrieve doornum. }
   function getdoornum (txt:mstr):integer;
   var g:boolean;
-      n:integer;
+      n:integer;  { Result of valu }
   begin
     getdoornum:=0;
     g:=false;
@@ -318,12 +333,13 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
         then getdoornum:=n
   end;
 
+  { Open door using DOOR.TXT and DOOR.MAP. }
   procedure opendoor(n:byte);
-  var bd,p:integer;
-      d:doorrec;
-      batchf,outf:text;
-      q:boolean;
-      tmp,params:lstr;
+  var bd,p:integer;  { Bd and p for opendoor }
+      d:doorrec;  { Working doorrec record }
+      batchf,outf:text;  { Text stream for opendoor }
+      q:boolean;  { Result of Install_Fossil }
+      tmp,params:lstr;  { Tmp and params for opendoor }
   begin
     if n < 1 then
       n:=getdoornum ('open');
@@ -411,9 +427,10 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     halt (e_door)
   end;
 
+  { Retrieve info using seekdofile. }
   procedure getinfo;
-  var n:integer;
-      d:doorrec;
+  var n:integer;  { Result of getdoornum }
+      d:doorrec;  { Working doorrec record }
   begin
     n:=getdoornum ('Get information on');
     if n=0 then exit;
@@ -423,9 +440,10 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     printtext ('DOOR.TXT','DOOR.MAP',d.info)
   end;
 
+  { Change door and update d.name. }
   procedure changedoor;
-  var n:integer;
-      d:doorrec;
+  var n:integer;  { Result of getdoornum }
+      d:doorrec;  { Working doorrec record }
   begin
     n:=getdoornum ('Change');
     if n=0 then exit;
@@ -460,10 +478,11 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     writelog (10,1,d.name)
   end;
 
+  { Delete door using DOOR.TXT and DOOR.MAP. }
   procedure deletedoor;
-  var n,cnt:integer;
-      td,d:doorrec;
-      f:file;
+  var n,cnt:integer;  { N and count for deletedoor }
+      td,d:doorrec;  { Working doorrec record }
+      f:file;  { File opened using d.batchname }
   begin
     n:=getdoornum ('delete');
     if n=0 then exit;
@@ -490,6 +509,7 @@ uses MNeT,gentypes,modem,configrt,statret,gensubs,subs1,subs2,
     writelog (10,2,d.name)
   end;
 
+  { Initialize doors and update fromdoor. }
   function init_doors : boolean;
   begin
     init_doors := false;

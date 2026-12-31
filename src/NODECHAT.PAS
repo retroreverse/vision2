@@ -20,14 +20,15 @@ Const Max_Nodes        = 5;
       Active           : Word = 0;
       Non_Active       : Word = 1;
 
-Var  FileMarker   : Array[1..Max_Nodes] Of Word;
-     ChatFile     : Array[1..Max_Nodes] Of File;
-     Node_In_Chat : Array[1..Max_Nodes] Of Boolean;
-     Names        : Array[1..Max_Nodes] Of Mstr;
-     BufStr       : Lstr;
+Var  FileMarker   : Array[1..Max_Nodes] Of Word;  { File marker table }
+     ChatFile     : Array[1..Max_Nodes] Of File;  { Chat file table }
+     Node_In_Chat : Array[1..Max_Nodes] Of Boolean;  { Node in chat table }
+     Names        : Array[1..Max_Nodes] Of Mstr;  { Names table }
+     BufStr       : Lstr;  { Buffer string in NODECHAT }
 
+  { Set node names using MULTNODE.DAT. }
   Procedure Set_Node_Names; { (X:Byte); }
-  Var M : MultiNodeRec; X : Byte;
+  Var M : MultiNodeRec; X : Byte;  { Working MultiNodeRec record }
   Begin
     If Not IsOpen(MNFile) Then Begin
       Assign(MNFile,Cfg.DataDir + 'MULTNODE.DAT');
@@ -41,10 +42,11 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
       End
   End;
 
+  { Call nblockwrite from reformat_file. }
   procedure reformat_file(x:byte);
-  var filler : array[1..512] of byte;
+  var filler : array[1..512] of byte;  { Filler table for reformat_file }
       xx : byte;
-      result : word;
+      result : word;  { Result for reformat_file }
   begin
     fillchar(filler,sizeof(filler),0);
     seek(chatfile[x],0);
@@ -52,15 +54,17 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
       nblockwrite(chatfile[x],filler,sizeof(filler),result);
   end;
 
+  { Mark the node inactive in the shared node data. }
   Procedure DeActivate_Node(X:Byte);
-  Var Result : Word;
+  Var Result : Word;  { Result for DeActivate_Node }
   Begin
     Seek(ChatFile[x],0);
     NBlockWrite(ChatFile[X],Non_Active,2,Result);
   End;
 
+  { Mark the node active in the shared node data. }
   Procedure Activate_Node(X:Byte);
-  Var Result : Word;
+  Var Result : Word;  { Result for Activate_Node }
   Begin
     Seek(ChatFile[x],0);
     NBlockWrite(ChatFile[X],Active,2,Result);
@@ -68,8 +72,9 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     FileMarker[X] := 2;
   End;
 
+  { Return TwoBytes after calling NBlockRead. }
   Function Find_Seek(X : Byte) : Word;
-  Var TwoBytes, Temp : Word;
+  Var TwoBytes, Temp : Word;  { Two bytes and temporary for Find_Seek }
   Begin
     Find_Seek := 0;
     If FileSize(ChatFile[x]) < Max_ChatFileSize
@@ -79,6 +84,7 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     Find_Seek := TwoBytes;
   End;
 
+  { Open file. }
   Procedure Open_File(X : Byte);
   Begin
     Assign(ChatFile[x],Cfg.DataDir + NodeFile + Strr(X));
@@ -87,9 +93,10 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     Node_In_Chat[X] := FileMarker[X] <> 1;
   End;
 
+  { Open rewrite node using NBlockWrite. }
   Procedure Open_Rewrite_Node(X : Byte);
-  Var Null   : Array[1..Max_ChatFileSize] Of Byte;
-      Result : Word;
+  Var Null   : Array[1..Max_ChatFileSize] Of Byte;  { Null table for Open_Rewrite_Node }
+      Result : Word;  { Result for Open_Rewrite_Node }
       I      : Integer;
   Begin
     FillChar(Null,SizeOf(Null),0);
@@ -102,6 +109,7 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     DeActivate_Node(X);
   End;
 
+  { Open existing nodes using Exist. }
   Procedure Open_Existing_Nodes;
   Var X : Byte;
   Begin
@@ -112,6 +120,7 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
       Open_File(X);
   End;
 
+  { Close existing nodes. }
   Procedure Close_Existing_Nodes;
   Var X : Byte;
   Begin
@@ -119,6 +128,7 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
       Close(ChatFile[x]);
   End;
 
+  { Initialize things using Set_Node_Names. }
   Procedure Init_Things;
   Begin
     FillChar(FileMarker,SizeOf(FileMarker),0);
@@ -128,8 +138,9 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     BufStr[0] := #0;
   End;
 
+  { Write character and update Where. }
   Procedure Write_Char(K:Char);
-  Var Where, Result : Word;
+  Var Where, Result : Word;  { Where and result for Write_Char }
   Begin
     Where := Find_Seek(Cfg.NodeNum) + 1;
     If (Where > (Max_ChatFileSize - 2)) Or (Where < 2)
@@ -140,8 +151,9 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     NBlockWrite(ChatFile[Cfg.NodeNum],Where,2,Result);
   End;
 
+  { Retrieve character and update Where. }
   Function Get_Char(X:Byte) : Char;
-  Var Where, Result : Word;
+  Var Where, Result : Word;  { Where and result for Get_Char }
       Temp : Char;
   Begin
     Get_Char := #0;
@@ -163,6 +175,7 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     Get_Char := Temp;
   End;
 
+  { Call Set_Node_Names and Activate_Node from Check_For_New. }
   Procedure Check_For_New;
   Var X : Byte;
   Begin
@@ -177,6 +190,7 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
       End
   End;
 
+  { Update Last_Color during Right_Color. }
   Procedure Right_Color(X:Byte);
   Const Colors : Array[1..5] of byte = (15,11,9,12,13);
   Begin
@@ -190,6 +204,7 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     AnsiColor(Colors[x]);
   End;
 
+  { Write a line for Node_Help. }
   Procedure Node_Help;
   Begin
     Writeln(^M^R'['^S'^L'^R'] - List Nodes');
@@ -198,6 +213,7 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     Writeln(^R'['^S'^Z'^R'] - EXIT Node Chat');
   End;
 
+  { Update Last_Color and BufStr during Perform_NodeChat. }
   Procedure Perform_NodeChat;
   Var K : Char; X : Byte;
   Begin
@@ -260,6 +276,7 @@ Var  FileMarker   : Array[1..Max_Nodes] Of Word;
     Deactivate_Node(Cfg.NodeNum);
   End;
 
+{ Update NoBreak during MultiNode_Chat. }
 Procedure MultiNode_Chat;
 Begin
   Open_Rewrite_Node(Cfg.NodeNum);

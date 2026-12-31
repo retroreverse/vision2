@@ -1,3 +1,4 @@
+{ Opening screen initialization. }
 Unit Open;
 
 Interface

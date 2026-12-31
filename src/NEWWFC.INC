@@ -1,3 +1,5 @@
+{ Show new wfc using Uncrunch. }
+{ Waiting for calls display. }
 Procedure ShowNewWFC;
 
 Const

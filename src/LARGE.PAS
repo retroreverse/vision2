@@ -1,3 +1,4 @@
+{ Fixed-length string file utility. }
 {$I-}
 {$M 10000,0,0}
 
@@ -5,8 +6,8 @@ Program Large;
 
 Type LStr = String[80];
 
-Var F : File Of Lstr;
-    L : Lstr;
+Var F : File Of Lstr;  { File of Lstr records }
+    L : Lstr;  { L in LARGE }
 
 Begin
   Assign(F,'STRINGS.DAT');

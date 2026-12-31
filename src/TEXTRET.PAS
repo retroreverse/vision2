@@ -1,3 +1,4 @@
+{ Text file and signature retrieval. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+ }
 
 Unit TextRet;
@@ -13,18 +14,19 @@ Function MakeText (Txt,MailName : SStr; VAR Q : Message; OverRide : Lstr) : Long
 Function CopyText (Txt,MailName : SStr; Sector : LongInt) : LongInt;
 Procedure PrintText (Txt,MailName : SStr; Sector : LongInt);
 
-Var LastTextFile,
-    LastMailFile : Lstr;
+Var LastTextFile,  { Last text file for TEXTRET }
+    LastMailFile : Lstr;  { Last mail file in TEXTRET }
 
 Implementation
 
 Uses Dos, MNet, ConfigRt, GenSubs, Modem, Subs1;
 
-Var Mail : MailPtrRec;
+Var Mail : MailPtrRec;  { Working MailPtrRec record }
 
+{ Set up the file name for subsequent I/O. }
 Procedure AssignName(Txt,MailName : Sstr);
-Var CurTextFile,
-    CurMailFile : Lstr;
+Var CurTextFile,  { Current text file for AssignName }
+    CurMailFile : Lstr;  { Current mail file for AssignName }
 Begin
   CurTextFile := Cfg.TextDir + Txt;
   CurMailFile := Cfg.Textdir + MailName;
@@ -45,8 +47,9 @@ Begin
   LastMailFile := CurMailFile;
 End;
 
+{ Return auto sig using AssignName. }
 Procedure Return_AutoSig(Var A : AutoSig);
-Var M : MailPtrRec;
+Var M : MailPtrRec;  { Record position for TextFile }
     X : Byte;
 Begin
   FillChar(A,SizeOf(A),0);
@@ -65,14 +68,15 @@ Begin
     Do NRead(TextFile,A[x]);
 End;
 
+{ Return Size after calling AssignName. }
 Function MakeText (Txt,MailName : SStr; VAR Q : Message; OverRide : Lstr) : LongInt;
-Var Size : Longint;
-    X,Line : Byte;
+Var Size : Longint;  { Record position for TextFile }
+    X,Line : Byte;  { X and line for MakeText }
     Temp : Word;
-    T : Text;
+    T : Text;  { File opened using OverRide }
     S : String;
     L : LStr;
-    TooLong,Lock : Boolean;
+    TooLong,Lock : Boolean;  { Too long and lock flag for MakeText }
 Begin
 
   AssignName(Txt,MailName);
@@ -124,8 +128,9 @@ Begin
   MakeText := Size;
 End;
 
+{ Update Q.NumLines during ReloadText. }
 Procedure ReloadText (Txt,MailName : SStr; Sector : LongInt; VAR Q : Message);
-Var X,Loop : Byte;
+Var X,Loop : Byte;  { X and loop for ReloadText }
     Temp : Word;
 Begin
   AssignName(Txt,MailName);
@@ -154,6 +159,7 @@ Begin
 
 End;
 
+{ Print text using AssignName. }
 Procedure PrintText (Txt,MailName : SStr; Sector: LongInt);
 Var X : Integer;
     S : Lstr;
@@ -203,10 +209,12 @@ Begin
   Writeln;
 End;
 
+{ Leave the caller state unchanged in this empty hook. }
 Function CopyText (Txt,MailName : SStr; Sector : LongInt) : LongInt;
 Begin
 End;
 
+{ Delete text and update Mail.Deleted. }
 Procedure DeleteText (Txt,MailName : SStr; Sector : LongInt);
 Begin
   AssignName(Txt,MailName);

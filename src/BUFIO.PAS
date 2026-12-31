@@ -92,6 +92,7 @@ interface
 implementation
 
 (* -------------------------------------------------------- *)
+   { Call dos_close from bcreate. }
    procedure bcreate(name:    dos_filename);
       {create an empty file}
    begin
@@ -100,13 +101,14 @@ implementation
 
 
 (* -------------------------------------------------------- *)
+   { Update limrec and maxrecn during bopen. }
    procedure bopen(var bfd:   buffered_file;
                    name:      dos_filename;
                    maxrecn:   word;
                    recsize:   word);
       {open a buffered file}
    var
-      limrec:  word;
+      limrec:  word;  { Limrec for bopen }
    begin
       {reduce buffer records if needed to avoid exceeding buffer size limit}
       limrec := maxbufsiz div recsize;
@@ -142,6 +144,7 @@ implementation
 
 
 (* -------------------------------------------------------- *)
+   { Update bfd.dirty and berr during bflush. }
    procedure bflush(var bfd:  buffered_file);
       {save changes in buffer, force re-read on next access}
    begin
@@ -166,6 +169,7 @@ implementation
 
 
 (* -------------------------------------------------------- *)
+   { Update bfd.fnext and bfd.reverse during bseek. }
    procedure bseek(var bfd:   buffered_file;
                    recn:      word);
       {set position of buffered file}
@@ -191,6 +195,7 @@ implementation
    
 
 (* -------------------------------------------------------- *)
+   { Update bfd.fptr and bfd.fnext during bseekeof. }
    procedure bseekeof(var bfd:   buffered_file);
       {set position of buffered file to end-of-file}
    begin
@@ -206,6 +211,7 @@ implementation
    
 
 (* -------------------------------------------------------- *)
+   { Compute bfd.fptr+bfd.fnext for the caller. }
    function btell(var bfd:    buffered_file): word;
       {tell current record number in buffered file}
    begin
@@ -214,6 +220,7 @@ implementation
 
 
 (* -------------------------------------------------------- *)
+   { Test whether bfd.fcount = 0. }
    function beof(var bfd: buffered_file): boolean;
       {check for eof on buffered file}
    var
@@ -259,6 +266,7 @@ implementation
          
 
 (* -------------------------------------------------------- *)
+   { Update berr during bread. }
    procedure bread(var bfd:   buffered_file;
                    var dest);
       {buffered read}
@@ -275,6 +283,7 @@ implementation
    
 
 (* -------------------------------------------------------- *)
+   { Update dos_write_err and berr during bwrite. }
    procedure bwrite(var bfd:   buffered_file;
                     var src);
       {buffered write (call dos_write_err to check status)}
@@ -297,6 +306,7 @@ implementation
 
 
 (* -------------------------------------------------------- *)
+   { Call bflush and dos_close from bclose. }
    procedure bclose(var bfd:  buffered_file);
       {close a buffered file}
    begin

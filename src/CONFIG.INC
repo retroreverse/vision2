@@ -1,3 +1,5 @@
+{ Draw config screen using UnCrunch. }
+{ Configuration screens and defaults. }
 Procedure DrawConfigScreen;
 
 const ImageData : array [1..307] of Char = (

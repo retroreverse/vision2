@@ -1,3 +1,4 @@
+{ Window coordinates and selection. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+ }
 
 unit windows;
@@ -6,8 +7,8 @@ interface
 
 uses PAVT150,gensubs,gentypes,crt,subs1,configrt,modem,statret,Video;
 
-var winds:array [0..2] of windowrec;
-    split,inuse:integer;
+var winds:array [0..2] of windowrec;  { Working array [0..2] of windowrec record }
+    split,inuse:integer;  { Split and inuse }
 
 procedure getcoor;
 procedure usewind (n:byte);
@@ -29,10 +30,11 @@ implementation
 
 TYPE ScreenType = array [0..7999] of Byte;
 
-VAR ScreenAddr:ScreenType Absolute $B800:$0000;
+VAR ScreenAddr:ScreenType Absolute $B800:$0000;  { Screen address in WINDOWS }
 
 {$I STATUS.PAS}
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure getcoor;
 begin
 {  with winds[inuse] do begin
@@ -43,6 +45,7 @@ begin
   end }
 end;
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure usewind (n:byte);
 begin
 {  getcoor;
@@ -55,6 +58,7 @@ begin
   end }
 end;
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure setwind (n:byte; nx1,ny1,nx2,ny2:byte);
 var i:integer;
 begin
@@ -70,6 +74,7 @@ begin
   if n<>i then usewind(i) }
 end;
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure initwind (n,nx1,ny1,nx2,ny2,ncolor:byte);
 begin
 {  with winds[n] do begin
@@ -83,22 +88,26 @@ begin
   end }
 end;
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure top;
 begin
   {usewind (1)}
 end;
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure bottom;
 begin
   {usewind (2)}
 end;
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure wholescreen;
 begin
   {usewind (0);
   inuse:=0;}
 end;
 
+{ Draw split using usewind. }
 procedure drawsplit;
 var cnt:integer;
 begin
@@ -109,6 +118,7 @@ begin
   bottom
 end;
 
+{ Initialize winds and update splitmode. }
 procedure initwinds;
 begin
   splitmode:=false;
@@ -120,6 +130,7 @@ begin
   {bottom}
 end;
 
+{ Update SplitMode during unsplit. }
 procedure unsplit;
 var y:integer;
 begin
@@ -142,6 +153,7 @@ End;
 
 end; }
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure splitscreen (v:byte);
 var x,y:integer;
 begin
@@ -162,6 +174,7 @@ begin
   }
 end;
 
+{ Set outlock and update modemoutlock. }
 procedure setoutlock (b:boolean);
 begin
   modemoutlock:=b;
@@ -171,15 +184,18 @@ begin
   {if inuse=2 then usewind (2)}
 end;
 
+{ Handle SetUpBottom using UseBottom and DrawStatus. }
 Procedure SetUpBottom;
 Begin
   If UseBottom=3 Then DrawStatus;
 End;
 
+{ Update OldX and OldY during bottomline. }
 procedure bottomline;
 var o:integer;
-    A:Real;
+    A:Real;  { Result of percentage }
 
+  { Write output for bottomline. }
   procedure flash (q:anystr);
   begin
     textcolor (31);
@@ -187,6 +203,7 @@ var o:integer;
     textcolor (15)
   end;
 
+  { Write output for bottomline. }
   Procedure dull (q:Sstr);
   Begin
     Textcolor(8);
@@ -194,13 +211,14 @@ var o:integer;
     Textcolor(15);
   End;
 
+  { Display the switch as On or Off at the requested coordinates. }
   Procedure Yes(X,Y:Byte; B:Boolean);
   Begin
     If B Then XYString(X,Y,'On ',14,0) Else
       XYString(X,Y,'Off',14,0);
   End;
 
-Var OldX,OldY:Byte;
+Var OldX,OldY:Byte;  { Old x and old y for Yes }
 begin
 
   If usebottom<=0
@@ -330,6 +348,7 @@ Write(usr,strr(urec.uploads)); Dull('/'); Write(usr,strr(urec.downloads)); Dull(
   {usewind (o);}
 end;
 
+{ Clear the terminal with an ANSI escape sequence. }
 procedure ansicls;
 Var Temp:String[4];
     X:Byte;

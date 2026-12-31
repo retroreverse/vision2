@@ -1,15 +1,16 @@
+{ Registration file utility. }
 Program Reg;
 
 Uses Crt,Dos,Gentypes;
 
 Const RegKey=8682025;
 
-Var RegFile:File Of Byte;
-    SysOp:String[30];
-    BBS:String[80];
-    All:String;
-    Cnt:Byte;
-    K:Byte;
+Var RegFile:File Of Byte;  { File of Byte records }
+    SysOp:String[30];  { Sys op in REG }
+    BBS:String[80];  { BBS in REG }
+    All:String;  { All in REG }
+    Cnt:Byte;  { Count in REG }
+    K:Byte;  { K in REG }
 
 Begin
   ClrScr;

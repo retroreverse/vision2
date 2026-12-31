@@ -13,29 +13,31 @@ Implementation
 Uses DOS, MNET, Gensubs, Windows, ConfigRt, StatRET, UserRET, Subs1,
      SubsOvr, Subs2, File0, Flags, MainR1, Protocol;
 
+{ Update Time during Upload. }
 Procedure Upload;
 
 Type Buff_Rec = Record
-       FileName : String[12];
-       Path     : String[50];
-       Index    : UDIndexRec;
+       FileName : String[12];  { +0x00 File name in Buff_Rec }
+       Path     : String[50];  { Path in Buff_Rec }
+       Index    : UDIndexRec;  { Index in Buff_Rec }
      End;
 
      Type DszRec = Record
-       Code : Char;
-       FileName : String[12];
-       Path : String[50];
-       CompleteByte, Size : Longint;
-       Cps,Errors : String[4];
-       Percent : Real;
+       Code : Char;  { +0x00 Code in DszRec }
+       FileName : String[12];  { File name in DszRec }
+       Path : String[50];  { Path in DszRec }
+       CompleteByte, Size : Longint;  { Complete byte and size in DszRec }
+       Cps,Errors : String[4];  { Cps and errors in DszRec }
+       Percent : Real;  { Percent in DszRec }
      End;
 
      Buff      = Array[1..25] of Buff_Rec;
 
-Var Bu : Buff;
+Var Bu : Buff;  { Bu for Upload }
 
+  { Delete dsz log using Erase. }
   Procedure DeleteDSZLog;
-  Var F : File;
+  Var F : File;  { File opened using Cfg.DSZLog }
   Begin
     If Exist(Cfg.DszLog) Then Begin
       Assign(F,Cfg.DSZLog);
@@ -43,6 +45,7 @@ Var Bu : Buff;
     End;
   End;
 
+  { Retrieve descrip. }
   Function GetDescrip(Filename:Sstr):Byte;
   Var X:Byte;
   Begin
@@ -55,6 +58,7 @@ Var Bu : Buff;
     End;
   End;
 
+  { Update Ud.WhenRated for Upload. }
   Procedure AutoUploadGrant;
   Var Te : Integer;
   Begin
@@ -88,8 +92,9 @@ Var Bu : Buff;
 
   End;
 
+  { Add file and update UD.IndexPtr. }
   Procedure AddFile;
-  Var Lock : Boolean;
+  Var Lock : Boolean;  { Lock from LockFile }
   Begin
     UD.IndexPtr := FileSize(UDIndex);
     Lock := LockFile(UDFile,MNLock);
@@ -103,11 +108,12 @@ Var Bu : Buff;
     Inc(Log.ULoads);
   End;
 
+  { Process line and update D.Code. }
   Procedure ProcessLine (S : String; VAR D : DszRec);
   Var Temp : String[50];
       X,A : Byte;
-      F : File Of Byte;
-      Size : Longint;
+      F : File Of Byte;  { File opened using Temp }
+      Size : Longint;  { Size from FileSize }
   Begin
     FillChar(D,SizeOf(D),0);
     If S[1] <> 'h'
@@ -149,10 +155,11 @@ Var Bu : Buff;
     GetPathName(Temp,D.Path,D.Filename);
   End;
 
+  { Add record using ZIPLAB.BAT. }
   Function Add_Rec(D : DszRec) : Boolean;
-  Var Crash : Boolean;
-      F     : File;
-      A     : Byte;
+  Var Crash : Boolean;  { Crash flag for Add_Rec }
+      F     : File;  { File opened using GetFName }
+      A     : Byte;  { Result of GetDescrip }
   Begin
     Crash := False;
     Add_Rec := True;
@@ -226,13 +233,15 @@ Var Bu : Buff;
     End;
   End;
 
+  { Access FILE_ID.DIZ in Upload. }
   Function File_Id (Var B : BigDescrip) : Boolean;
-  Var T : Text;
+  Var T : Text;  { Text stream for File_Id }
       S : String;
       X : Byte;
 
+     { Access FILE_ID.DIZ in File_Id. }
      Procedure Kill;
-     Var F : File;
+     Var F : File;  { Binary file handle for Kill }
      Begin
        If Not Exist('FILE_ID.DIZ')
          Then Exit;
@@ -240,6 +249,7 @@ Var Bu : Buff;
        Erase(F);
      End;
 
+     { Call SwapVectors and Exec for File_Id. }
      Procedure UnArchive(Command : AnyStr);
      Begin
        SwapVectors;
@@ -286,6 +296,7 @@ Var Bu : Buff;
     File_Id := True;
   End;
 
+  { Enter descrip and update NoBreak. }
   Procedure EnterDescrip(Var B : BigDescrip; FN : Sstr; CheckId : Boolean);
   Var X : Byte;
   Const Push = #27'[14C';
@@ -321,12 +332,13 @@ Var Bu : Buff;
     WordWrap := False;
   End;
 
+  { Check uploads and update Shit. }
   Function CheckUploads : Byte;
-  Var T : Text;
+  Var T : Text;  { File opened using Cfg.DszLog }
       S : String;
-      D : DszRec;
-      A,Z,X,Shit : Byte;
-      Fuck : Array[1..50] of Lstr;
+      D : DszRec;  { Working DszRec record }
+      A,Z,X,Shit : Byte;  { A, z, x and shit for CheckUploads }
+      Fuck : Array[1..50] of Lstr;  { Fuck table for CheckUploads }
   Begin
     Assign(T,Cfg.DszLog);
     Reset(T);
@@ -352,8 +364,9 @@ Var Bu : Buff;
     CheckUploads := Z;
   End;
 
+  { Call nRead for Upload. }
   Function SearchForFile(F : Sstr) : Integer;
-  Var Ud : Udrec;
+  Var Ud : Udrec;  { Working Udrec record }
       Cnt : Integer;
   Begin
     For Cnt:=1 To filesize(udfile) Do Begin
@@ -367,15 +380,16 @@ Var Bu : Buff;
     Searchforfile:=0
   End;
 
+  { Retrieve upload using PRE-UP.ANS. }
   Function Get_Upload : Byte;
   Label Done,BackUp;
   Var {TempUD     : Buff_Rec;}
-      Ic,Proto   : Integer;
+      Ic,Proto   : Integer;  { Ic and proto for Get_Upload }
       Ok,
-      Continue,
+      Continue,  { Continue for Get_Upload }
       Go         : Boolean;
       Temp       : Byte;
-      Fn,Tmp1    : AnyStr;
+      Fn,Tmp1    : AnyStr;  { Filename and tmp1 for Get_Upload }
       K          : Char;
       X          : Byte;
 
@@ -520,10 +534,12 @@ Var Bu : Buff;
     Get_Upload := X;
   End;
 
+  { Update DefYes and Lock for Upload. }
   Procedure ReDo(S,F : Integer);
   Var X : Word;
-      Lock : Boolean;
+      Lock : Boolean;  { Lock from LockFile }
 
+      { Evaluate Blank_Descrip using Index and Descrip. }
       Function Blank_Descrip : Boolean;
       Var Y : Byte;
       Begin
@@ -562,7 +578,7 @@ Var Bu : Buff;
   End;
 
   Var X : Byte;
-      P,S,F,Time : Integer;
+      P,S,F,Time : Integer;  { P, s, f and time for Blank_Descrip }
   Begin
    DeleteDszLog;
    X := Get_Upload;

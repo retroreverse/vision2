@@ -1,3 +1,4 @@
+{ Mail catalog and memory management. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit email0;
@@ -8,14 +9,15 @@ uses gentypes;
 
 procedure readcatalogs(re_init:boolean);
 
-var lastread:integer;
-    m:mailrec;
-    incoming,outgoing:^catalogrec;
+var lastread:integer;  { Lastread in EMAIL0 }
+    m:mailrec;  { Working mailrec record }
+    incoming,outgoing:^catalogrec;  { Working ^catalogrec record }
 
 Implementation
 
 uses dosmem, mnet, gensubs, subs1;
 
+  { Add catalog and update m.fileindex. }
   procedure addcatalog (var c:catalogrec; var m:mailrec; fpos:integer);
   begin
     m.fileindex:=fpos;
@@ -27,6 +29,7 @@ uses dosmem, mnet, gensubs, subs1;
       end
   end;
 
+  { Initialize mem using getmem. }
   procedure init_mem;
   begin
     if incoming = nil then
@@ -37,6 +40,7 @@ uses dosmem, mnet, gensubs, subs1;
     fillchar(outgoing^,sizeof(catalogrec),0);
   end;
 
+  { Update incoming and outgoing during deinit_mem. }
   procedure deinit_mem;
   begin
     if incoming <> nil then
@@ -47,8 +51,9 @@ uses dosmem, mnet, gensubs, subs1;
     outgoing := nil;
   end;
 
+  { Read catalogs using init_mem. }
   procedure readcatalogs(re_init:boolean);
-  var m:mailrec;
+  var m:mailrec;  { Working mailrec record }
       cnt:integer;
   begin
     if re_init then deinit_mem;

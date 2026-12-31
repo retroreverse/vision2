@@ -106,29 +106,29 @@ Insert_Proc      = procedure(Insert:boolean);
 
 IOCharSet = Set of char;
 Str_Field_Defn = record
-                      Upfield   : byte;
-                      Downfield : byte;
-                      Leftfield : byte;
-                      Rightfield: byte;
-                      X         : byte;
-                      Y         : byte;
+                      Upfield   : byte;  { +0x00 Upfield in Str_Field_Defn }
+                      Downfield : byte;  { Downfield in Str_Field_Defn }
+                      Leftfield : byte;  { Leftfield in Str_Field_Defn }
+                      Rightfield: byte;  { Rightfield in Str_Field_Defn }
+                      X         : byte;  { X in Str_Field_Defn }
+                      Y         : byte;  { Y in Str_Field_Defn }
                       Message   : strscreen;        {5.00f}
-                      MsgX      : byte;
-                      MsgY      : byte;
-                      CursorX   : byte;
-                      StrLocX   : byte;
-                      FieldLen  : byte;
-                      FieldStr  : strscreen;
+                      MsgX      : byte;  { Message x in Str_Field_Defn }
+                      MsgY      : byte;  { Message y in Str_Field_Defn }
+                      CursorX   : byte;  { Cursor x in Str_Field_Defn }
+                      StrLocX   : byte;  { String loc x in Str_Field_Defn }
+                      FieldLen  : byte;  { Field length in Str_Field_Defn }
+                      FieldStr  : strscreen;  { Field string in Str_Field_Defn }
                       FieldFmt    : strscreen;       {5.00f}
-                      Right_Justify : boolean;
+                      Right_Justify : boolean;  { Right justify flag in Str_Field_Defn }
                       {$IFDEF IOFULL}
-                      RealDP        : byte;
-                      Allow_Null    : boolean;
-                      Suppress_Zero : Boolean;
-                      Erase_Default : boolean;
-                      Jump_Full     : boolean;
-                      Allow_Char    : set of char;
-                      DisAllow_Char : set of char;
+                      RealDP        : byte;  { Real dp in Str_Field_Defn }
+                      Allow_Null    : boolean;  { Allow null flag in Str_Field_Defn }
+                      Suppress_Zero : Boolean;  { Suppress zero flag in Str_Field_Defn }
+                      Erase_Default : boolean;  { Erase default flag in Str_Field_Defn }
+                      Jump_Full     : boolean;  { Jump full flag in Str_Field_Defn }
+                      Allow_Char    : set of char;  { Allow character in Str_Field_Defn }
+                      DisAllow_Char : set of char;  { Dis allow character in Str_Field_Defn }
                       Rules_Set     : Boolean;    {5.00h}
                       case FieldType:byte of
                            IOString   : (SPtr: ^string);
@@ -140,57 +140,57 @@ Str_Field_Defn = record
                            IODate     : (DPtr: ^Dates;DFormat:byte;DMax:Dates;DMin:Dates);
                            IOBoolean  : (BooPtr: ^Boolean)
                       {$ELSE}
-                      FieldType : byte;
-                      SPtr : ^string;
+                      FieldType : byte;  { Field type in Str_Field_Defn }
+                      SPtr : ^string;  { S pointer in Str_Field_Defn }
                       {$ENDIF}
                 end;
 
 Str_Field_Ptr = ^Str_Field_Defn;
 
 TableSettings = record
-                     HiFCol  : byte;
-                     HiBCol  : byte;
-                     LoFCol  : byte;
-                     LoBCol  : byte;
-                     MsgFCol : byte;
-                     MsgBCol : byte;
-                     TotalFields: byte;
-                     CurrentField : byte;
-                     AllowEsc : boolean;
-                     IO_FieldsSet : boolean;
-                     Displayed   : boolean;
-                     Beep : boolean;
-                     WhiteSpace : char;
-                     ErrorLine : byte;
-                     Insert : boolean;
+                     HiFCol  : byte;  { +0x00 Hi f column in TableSettings }
+                     HiBCol  : byte;  { Hi b column in TableSettings }
+                     LoFCol  : byte;  { Lo f column in TableSettings }
+                     LoBCol  : byte;  { Lo b column in TableSettings }
+                     MsgFCol : byte;  { Message f column in TableSettings }
+                     MsgBCol : byte;  { Message b column in TableSettings }
+                     TotalFields: byte;  { Total fields in TableSettings }
+                     CurrentField : byte;  { Current field in TableSettings }
+                     AllowEsc : boolean;  { Allow esc flag in TableSettings }
+                     IO_FieldsSet : boolean;  { I/O fields set flag in TableSettings }
+                     Displayed   : boolean;  { Displayed flag in TableSettings }
+                     Beep : boolean;  { Beep flag in TableSettings }
+                     WhiteSpace : char;  { White space in TableSettings }
+                     ErrorLine : byte;  { Error line in TableSettings }
+                     Insert : boolean;  { Insert flag in TableSettings }
                      {$IFNDEF VER40}
-                     LeaveFieldHook : Move_Field_Proc;
-                     EnterFieldHook : Move_Field_Proc;
-                     CharHook   : Char_Hook_Proc;
-                     InsertProc : Insert_Proc;
+                     LeaveFieldHook : Move_Field_Proc;  { Leave field hook in TableSettings }
+                     EnterFieldHook : Move_Field_Proc;  { Enter field hook in TableSettings }
+                     CharHook   : Char_Hook_Proc;  { Character hook in TableSettings }
+                     InsertProc : Insert_Proc;  { Insert proc in TableSettings }
                      {$ENDIF}
-                     FinishChar : char;
+                     FinishChar : char;  { Finish character in TableSettings }
                 end;
 
 TableRec = record
-                FieldDefn: array[0..MaxInputFields] of Str_Field_Ptr;
-                ITTT: TableSettings;
+                FieldDefn: array[0..MaxInputFields] of Str_Field_Ptr;  { +0x00 Field defn entries in TableRec }
+                ITTT: TableSettings;  { Ittt in TableRec }
            end;
 
 TablePtr = ^TableRec;
 
 
 VAR
-  CurrentTable : byte;
-  TableSet: boolean;
-  TotalTables : byte;
-  Table : array[1..MaxTables] of TablePtr;
-  I_Char : char;
+  CurrentTable : byte;  { Current table in IOTTT5 }
+  TableSet: boolean;  { Table set flag }
+  TotalTables : byte;  { Total tables in IOTTT5 }
+  Table : array[1..MaxTables] of TablePtr;  { Table table }
+  I_Char : char;  { I character in IOTTT5 }
   {$IFDEF VER40}
-  IO_LeaveHook,
-  IO_EnterHook,
-  IO_CharHook,
-  IO_InsertHook : pointer;
+  IO_LeaveHook,  { I/O leave hook for IOTTT5 }
+  IO_EnterHook,  { I/O enter hook for IOTTT5 }
+  IO_CharHook,  { I/O character hook for IOTTT5 }
+  IO_InsertHook : pointer;  { Pointer to I/O insert hook storage }
   {$ENDIF}
 
 Procedure Create_Tables(No_Of_Tables:byte);
@@ -258,17 +258,20 @@ Const
                                   IOTab, IOShiftTab, IOEnter, IOIns,
                                   IOBackSp, IORightFld, IOLeftFld];
 VAR
-   FirstCharPress : boolean;
+   FirstCharPress : boolean;  { First character press flag }
 
 {$F+}
+{ Leave the caller state unchanged in this empty hook. }
 procedure NoFieldHook(var CurrentField:byte;var Refresh:byte);
 begin
 end;
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure NoCharHook(var Ch : char; var CurrentField:byte;var Refresh:byte);
 begin
 end;
 
+{ Call OnCursor and FullCursor from DefaultInsertHook. }
 Procedure DefaultInsertHook(On:boolean);
 begin
     If ON then
@@ -279,21 +282,26 @@ end;
 {$F-}
 
 {$IFDEF VER40}
+{ Call enter field hook. }
 Procedure CallEnterFieldHook(var CurrentField:byte;var Refresh:byte);
           Inline($FF/$1E/IO_EnterHook);
 
+{ Call leave field hook. }
 Procedure CallLeaveFieldHook(var CurrentField:byte;var Refresh:byte);
           Inline($FF/$1E/IO_LeaveHook);
 
+{ Call character hook. }
 Procedure CallCharHook(var Ch : char; var CurrentField:byte;var Refresh:byte);
           Inline($FF/$1E/IO_CharHook);
 
+{ Call insert hook. }
 Procedure CallInsertHook(On:boolean);
           Inline($FF/$1E/IO_InsertHook);
 {$ENDIF}
 
+{ Update Message and message during IOTTT_Error. }
 Procedure IOTTT_Error(Code:byte;value:real);    {fatal error -- msg and halt}
-var Message:string;
+var Message:string;  { Message for IOTTT_Error }
 begin
     Case Code of
     1 : Message := 'Error 1: Invalid value of '+Real_to_Str(value,0)
@@ -326,6 +334,7 @@ begin
     Halt(10);     {IO fatal error returns an error level of 10}  {5.01}
 end;    {proc IOTTT_Error}
 
+{ Sound the terminal bell. }
 Procedure Ding;
 begin
     If Table[CurrentTable]^.ITTT.Beep then
@@ -334,6 +343,7 @@ begin
     end;
 end;    {proc Ding}
 
+{ Reset table and update HiFCol. }
 Procedure Reset_Table(var T: TableSettings);
 begin
     with T do
@@ -368,10 +378,11 @@ begin
     end;
 end;
 
+{ Create tables and update Room_needed. }
 Procedure Create_Tables(No_Of_Tables:byte);
 var
   I:integer;
-  Room_needed : integer;
+  Room_needed : integer;  { Room needed for Create_Tables }
 begin
     If No_of_Tables in [1..MaxTables] then
     begin
@@ -391,6 +402,7 @@ begin
     TableSet := true;
 end;   {IO_SetTables}
 
+ { Update CurrentTable during Activate_Table. }
  Procedure Activate_Table(Table_No:byte);
  {}
  begin
@@ -402,6 +414,7 @@ end;   {IO_SetTables}
  end; {of proc Activate_Table}
 {$IFNDEF VER40}
 
+ { Install the leave field callback. }
  Procedure Assign_LeaveFieldHook(Proc:Move_Field_Proc);
  {}
  begin
@@ -410,12 +423,14 @@ end;   {IO_SetTables}
      Table[CurrentTable]^.ITTT.LeaveFieldHook := proc;
  end; {of proc Assign_Field_Proc}
 
+ { Install the enter field callback. }
  Procedure Assign_EnterFieldHook(Proc:Move_Field_Proc);
  {}
  begin
      Table[CurrentTable]^.ITTT.EnterFieldHook := proc;
  end; {of proc Assign_Field_Proc}
 
+ { Install the character callback. }
  Procedure Assign_CharHook(Proc:Char_Hook_Proc);
  {}
  begin
@@ -424,6 +439,7 @@ end;   {IO_SetTables}
      Table[CurrentTable]^.ITTT.CharHook := proc;
  end; {of proc Assign_Char_Proc}
 
+ { Install the ins callback. }
  Procedure Assign_InsHook(Proc:Insert_Proc);
  {}
  begin
@@ -433,6 +449,7 @@ end;   {IO_SetTables}
  end; {of proc Assign_Char_Proc}
 {$ENDIF}
 
+ { Call IOTTT_Error from Assign_Finish_Char. }
  Procedure Assign_Finish_Char(Ch : char);
  {}
  begin
@@ -442,6 +459,7 @@ end;   {IO_SetTables}
  end; {of proc Assign_Finish_Char}
 
 {$IFDEF IOFULL}
+ { Set default rules and update Default_Allow_Null. }
  Procedure Set_Default_Rules(Rules:word);
  {}
  begin
@@ -455,10 +473,11 @@ end;   {IO_SetTables}
  end; {of proc Set_Default_Rules}
 {$ENDIF}
 
+{ Create fields and update Room_needed. }
 Procedure Create_Fields(No_of_fields:byte);
 var
   I:integer;
-  Room_needed : integer;
+  Room_needed : integer;  { Room needed for Create_Fields }
 begin
     If not TableSet then
        Create_Tables(1);
@@ -502,6 +521,7 @@ begin
    end; {with table}
 end;  {Proc Create_Fields}
 
+ { Update HiFCol and HiBCol during Define_Colors. }
  Procedure Define_Colors(HiF,HiB,LoF,LoB,MsgF,MsgB:byte);
  {}
  begin
@@ -518,6 +538,7 @@ end;  {Proc Create_Fields}
      end;
  end;    {Proc Define_Colors}
 
+ { Check field number using IOTTT_Error. }
  Procedure Check_Field_Number(DefId : byte);
  {internal}
  begin
@@ -531,6 +552,7 @@ end;  {Proc Create_Fields}
      end;
  end; {of proc Check_Field_Number}
 
+{ Add field and update Upfield. }
 Procedure Add_Field(DefID,DefU,DefD,DefL,DefR,DefX,DefY:byte);
 begin
     with Table[CurrentTable]^ do
@@ -555,6 +577,7 @@ begin
    end; {with Table}
 end; {proc ADD_Field}
 
+{ Add message and update MsgX. }
 Procedure Add_Message(DefID,DefX,DefY : byte; DefString : string);
 begin
     Check_Field_Number(DefId);   {5.01}
@@ -572,8 +595,9 @@ begin
     end; {with Table}
 end;  {proc ADD_Message}
 
+ { Return Counter. }
  Function Max_string_length(DefFormat:string) : byte;
- var I,Counter : byte;
+ var I,Counter : byte;  { I and counter for Max_string_length }
  begin
      Counter := 0;
      For I := 1 to length(DefFormat) do
@@ -582,10 +606,11 @@ end;  {proc ADD_Message}
      Max_string_length := Counter;
  end;  {sub func Max_String_Length}
 
+ { Return counter. }
  Function  Last_Char_Left_Justified(Str,Fmt:string): byte;
  var
-    LenS,LenF,S,
-    Counter : byte;
+    LenS,LenF,S,  { Length s, length f and s for Last_Char_Left_Justified }
+    Counter : byte;  { Index into Fmt }
  begin
      Counter := 0;
      S := 0;
@@ -599,9 +624,10 @@ end;  {proc ADD_Message}
      Last_Char_Left_Justified := counter;
  end;
 
+ { Return counter. }
  Function  Pos_of_Last_Input_Char(DefFormat:string): byte;
  var
-    Counter : byte;
+    Counter : byte;  { Index into DefFormat }
  begin
      Counter := Succ(Length(DefFormat));
      Repeat
@@ -610,6 +636,7 @@ end;  {proc ADD_Message}
      Pos_of_Last_Input_Char := counter;
  end;
 
+{ Set cursor and update CursorX. }
 Procedure Set_Cursor(DefID:byte);
 begin
     with Table[CurrentTable]^.FieldDefn[DefID]^ do
@@ -642,8 +669,9 @@ begin
 end;
 
 
+{ Update Str during Var_To_String. }
 Function Var_To_String(DefID : byte):String;
-var Str : string;
+var Str : string;  { String from Int_To_Str }
 begin
     with Table[CurrentTable]^.FieldDefn[DefID]^ do
     begin
@@ -688,9 +716,10 @@ begin
     Set_Cursor(DefID);
  end; {func Var_To_String}
 
+ { Return Tempstr. }
  Function Formatted_String(Str,Fmt:string;RJ:boolean):string;
  var
- TempStr : string;
+ TempStr : string;  { Temporary string for Formatted_String }
  I,J : byte;
  K : integer;
  begin
@@ -743,6 +772,7 @@ begin
  end;  {Func Formatted_String}
 
 {$IFDEF IOFULL}
+ { Call Ding and TempMessageCH from Invalid_Message. }
  Procedure Invalid_Message(var CH : char);
  begin
    Ding;
@@ -751,8 +781,9 @@ begin
                PadCenter('Invalid number - press any key ... and make correction!',80,' '),CH);
  end;
 
+ { Update FmtStr during Invalid_Date_Message. }
  Procedure Invalid_Date_Message(var CH : char;Format:byte);
- var FmtStr : string;
+ var FmtStr : string;  { Fmt string for Invalid_Date_Message }
  begin
    Ding;
    Case Format of
@@ -768,6 +799,7 @@ begin
                PadCenter('Error format is '+FmtStr+'  - press any key ... and make correction!',80,' '),CH);
  end;
 
+ { Call Ding and TempMessageCh from OutOfRange_Message. }
  Procedure OutOfRange_Message(MinS,MaxS : StrScreen;var CH:char);
  var
    S : StrScreen;
@@ -778,14 +810,16 @@ begin
           TempMessageCh(1,ErrorLine,MsgFCol,MsgBCol,PadCenter(S,80,' '),CH);
  end;
 
+ { Validate field and update FieldStr. }
  Procedure Validate_Field(DefID:byte; var result:byte);
  {}
  var
    VL : longint;
-   VR : Real;
-   ChV : char;
-   RetCode : integer;
+   VR : Real;  { Vr for Validate_Field }
+   ChV : char;  { Character v for Validate_Field }
+   RetCode : integer;  { Ret code for Validate_Field }
 
+                     { Check number and update FieldStr. }
                      Procedure Check_Number(Min,Max: longint;
                                             Len : byte;
                                             StrMax : string);
@@ -828,6 +862,7 @@ begin
                          end; {with}
                      end; {of proc Check_Number}
 
+                     { Check date and update FieldStr. }
                      Procedure Check_date;
                      {}
                      begin
@@ -927,6 +962,7 @@ begin
  end; {of proc Validate_Field}
 {$ENDIF}
 
+ { Call Formatted_String from String_To_Var. }
  Procedure String_To_Var(DefID : byte);
  begin
     with Table[CurrentTable]^ do
@@ -954,6 +990,7 @@ begin
  end; {proc String_to_var}
 
 
+ { Update variables using String_to_var. }
  Procedure Update_Variables;   {fix 5.01 c}
  {}
  var I : integer;
@@ -964,6 +1001,7 @@ begin
  end;
 
 {$IFDEF IOFULL}
+ { Set misc field defaults and update Allow_Null. }
  Procedure Set_Misc_Field_Defaults(DefID:byte);
  {}
  begin
@@ -982,6 +1020,7 @@ begin
      end;  {with}
  end; {of proc Set_Misc_Field_Defaults}
 
+ { Update Allow_Null and Suppress_Zero during Field_Rules. }
  Procedure Field_Rules(DefID:byte;
                        Rules:word;
                        AChar: IOCharSet;
@@ -1012,6 +1051,7 @@ begin
  end; {of proc Field_Rules}
 {$ENDIF}
 
+ { Update FieldType and SPtr during String_Field. }
  Procedure String_Field(DefID:byte;
                         var Strvar:String;
                         DefFormat:string);
@@ -1039,6 +1079,7 @@ begin
  end; {of proc String_Field}
 
 {$IFDEF IOFULL}
+ { Update FieldType and SPtr during Byte_Field. }
  Procedure Byte_Field(DefID:byte;
                       var Bytevar:Byte;
                       DefFormat:string;
@@ -1072,6 +1113,7 @@ begin
      end;
  end; {of proc Byte_Field}
 
+ { Update FieldType and SPtr during Word_Field. }
  Procedure Word_Field(DefID:byte;
                       var Wordvar:Word;
                       DefFormat:string;
@@ -1105,6 +1147,7 @@ begin
      end;
  end; {of proc Word_Field}
 
+ { Update FieldType and Sptr during Boolean_Field. }
  Procedure Boolean_Field(DefId:Byte; VAR BooVar:Boolean;DefFormat:String);
  Begin
    With Table[CurrentTable]^.FieldDefn[DefID]^ DO
@@ -1121,6 +1164,7 @@ begin
    End;
  End;
 
+ { Update FieldType and SPtr during Integer_Field. }
  Procedure Integer_Field(DefID:byte;
                       var Integervar:Integer;
                       DefFormat:string;
@@ -1154,6 +1198,7 @@ begin
      end;
  end; {of proc Integer_Field}
 
+ { Update FieldType and SPtr during LongInt_Field. }
  Procedure LongInt_Field(DefID:byte;
                       var LongIntvar:LongInt;
                       DefFormat:string;
@@ -1187,6 +1232,7 @@ begin
      end;
  end; {of proc LongInt_Field}
 
+ { Update FieldType and SPtr during Date_Field. }
  Procedure Date_Field(DefID:byte;
                       var Datevar:Dates;
                       DateFormat:byte;
@@ -1233,12 +1279,13 @@ begin
      end;
  end; {of proc Date_Field}
 
+ { Update FieldType and SPtr during Real_Field. }
  Procedure Real_Field(DefID:byte;
                       var Realvar:Real;
                       DefFormat:string;
                       Min,Max : real);
  {}
- var p : byte;
+ var p : byte;  { Result of LastPos }
  begin
      with Table[CurrentTable]^.FieldDefn[DefID]^ do
      begin
@@ -1279,6 +1326,7 @@ begin
  end; {of proc Real_Field}
 {$ENDIF}
 
+{ Call WriteAT and Formatted_String from Hilight. }
 Procedure Hilight(ID:byte);      {display cell in bright colors}
 begin
     with Table[CurrentTable]^ do
@@ -1287,6 +1335,7 @@ begin
                       Formatted_String(FieldStr,FieldFmt,Right_Justify));
 end;
 
+{ Call WriteAT and Formatted_String from LoLight. }
 Procedure LoLight(ID:byte);      {display cell in dim colors}
 begin
     with Table[CurrentTable]^ do
@@ -1295,6 +1344,7 @@ begin
                       Formatted_String(FieldStr,FieldFmt,Right_Justify));
 end;
 
+{ Display all fields and update ITTT.Displayed. }
 Procedure Display_All_Fields;
 var I : integer;
 begin
@@ -1312,6 +1362,7 @@ begin
     end; {with Table}
 end;
 
+{ Check Allow_Esc for the caller using IOTTT_Error. }
 Procedure Allow_Esc(OK:boolean);
 begin
     If not TableSet then
@@ -1319,16 +1370,19 @@ begin
     Table[CurrentTable]^.ITTT.AllowEsc := OK;
 end;    {proc Allow_Esc}
 
+{ Check Allow_Beep for the caller. }
 Procedure Allow_Beep(OK:boolean);
 begin
     Table[CurrentTable]^.ITTT.Beep := OK;
 end;    {proc Allow_Beep}
 
+{ Initialize insert mode. }
 Procedure Init_Insert_Mode(ON:boolean);
 begin
     Table[CurrentTable]^.ITTT.Insert := ON;
 end;    {proc Init_Insert_Mode}
 
+{ Call IOTTT_Error and FreeMem from Dispose_Fields. }
 Procedure Dispose_Fields;
 var I : integer;
 begin
@@ -1343,6 +1397,7 @@ begin
     end; {with Table}
 end; { proc Dispose_Fields}
 
+{ Update TotalTables during Dispose_Tables. }
 Procedure Dispose_Tables;
 var I : integer;
 begin
@@ -1359,12 +1414,14 @@ end;
 ****************************
 }
 
+{ Process input and update ITTT.CurrentField. }
 Function Process_Input(StartField:byte) : Byte;
 var
-    OldLine : array[1..160] of byte;
-    Finished : boolean;
-    SRefresh,SField : Byte;
+    OldLine : array[1..160] of byte;  { Old line table for Process_Input }
+    Finished : boolean;  { Finished flag for Process_Input }
+    SRefresh,SField : Byte;  { S refresh and s field for Process_Input }
 
+    { Display message and update MsgX. }
     Procedure DisplayMessage(ID:byte);
     begin
         With Table[CurrentTable]^ do
@@ -1383,14 +1440,16 @@ var
              end;
     end;
 
+    { Remove message using PartRestore. }
     Procedure RemoveMessage(ID:byte);
-    var I,LocC : integer;
+    var I,LocC : integer;  { I and loc c for RemoveMessage }
     begin
         With Table[CurrentTable]^.FieldDefn[ID]^ do
 {Config}     PartRestore(14,24,79,24,OldLine);
 {User Edit   PartRestore(12,25,79,25,OldLine); }
     end; {sub sub proc RemoveMessage}
 
+    { Check refresh state and update Finished. }
     Procedure Check_Refresh_State(Refresh:byte);
     {}
     var I : integer;
@@ -1427,11 +1486,12 @@ var
         end; {Case}
     end; {of proc Check_refresh_State}
 
+  { Change fields and update CField. }
   Procedure Change_Fields(ID:byte);
   var
-    ValidInput:byte;
-    CField : byte;
-    Refresh : byte;
+    ValidInput:byte;  { Valid input for Change_Fields }
+    CField : byte;  { C field for Change_Fields }
+    Refresh : byte;  { Refresh for Change_Fields }
   begin
       with Table[CurrentTable]^ do
       begin
@@ -1496,6 +1556,7 @@ var
      end; {with Table}
   end;  {proc change fields}
 
+  { Erase field and update FieldStr. }
   Procedure Erase_Field(ID:byte);
   begin
       with Table[CurrentTable]^.FieldDefn[ID]^ do
@@ -1506,6 +1567,7 @@ var
       end;
   end;
 
+  { Update Process_Input and Finished for Process_Input. }
   Procedure Protocol_Erase;
   var
      I : integer;
@@ -1528,6 +1590,7 @@ var
       Finished := True;
   end;
 
+  { Update Process_Input and Finished for Process_Input. }
   Procedure QueryAdd;
   Var S : String;
       Ch : Char;
@@ -1541,6 +1604,7 @@ var
     Finished := True;
   End;
 
+  { Move the editing cursor right. }
   Procedure Cursor_Right;
   begin
       With Table[CurrentTable]^ do
@@ -1558,6 +1622,7 @@ var
           end; {with}
   end; {Proc Cursor_Right}
 
+  { Move the editing cursor left. }
   Procedure Cursor_Left;
   begin
       with Table[CurrentTable]^ do
@@ -1574,9 +1639,10 @@ var
            end;  {with}
   end;  {Proc Cursor_left}
 
+  { Call Cursor_Left for Process_Input. }
   Procedure Cursor_Home;
   var
-    Counter1, Counter2 : byte;
+    Counter1, Counter2 : byte;  { Counter1 and counter2 for Cursor_Home }
   begin
       with Table[CurrentTable]^ do
            With FieldDefn[ITTT.CurrentField]^ do
@@ -1586,6 +1652,7 @@ var
                 Until Counter1 = CursorX;
   end;  {Proc Cursor_Home}
 
+  { Delete character. }
   Procedure Delete_Char;
   var
     I : integer;
@@ -1603,6 +1670,7 @@ var
            end;  {with} *)
   end;  {Delete_Chars}
 
+  { Call Delete and Cursor_Left for Process_Input. }
   Procedure Backspaced;
   begin
       with Table[CurrentTable]^ do
@@ -1624,9 +1692,10 @@ var
            end;  {with}
   end;  { Proc Backspaced }
 
+  { Update Finished for Process_Input. }
   Procedure Finish_Input;
   {}
-  var ValidInput : byte;
+  var ValidInput : byte;  { Valid input for Finish_Input }
   begin
 {$IFDEF IOFULL}
       Validate_Field(Table[CurrentTable]^.ITTT.CurrentField,ValidInput);
@@ -1640,6 +1709,7 @@ var
 {$ENDIF}
   end; {of proc Finish_Input}
 
+  { Insert character and update FieldStr. }
   Procedure Insert_Character(K : char);
   begin
       with Table[CurrentTable]^ do
@@ -1666,6 +1736,7 @@ var
       end;
   end;
 
+  { Call Insert and Delete for Process_Input. }
   Procedure OverType_Character(K : char);
   begin
       with Table[CurrentTable]^ do
@@ -1685,15 +1756,16 @@ var
            end;
   end;
 
+  { Update OldField and Process_Input for Process_Input. }
   Procedure Activity;
   var
     K : char;
-    ReturnStr: string;
-    Prior_CursorX : byte;
-    ValidInput : byte;
-    OldField : byte;
-    CField : byte;
-    Refresh: byte;
+    ReturnStr: string;  { Return string for Activity }
+    Prior_CursorX : byte;  { Prior cursor x for Activity }
+    ValidInput : byte;  { Valid input for Activity }
+    OldField : byte;  { Old field for Activity }
+    CField : byte;  { C field for Activity }
+    Refresh: byte;  { Refresh for Activity }
   begin
       OldField := Table[CurrentTable]^.ITTT.CurrentField;
       K := Getkey;

@@ -1,3 +1,4 @@
+{ Startup checks and session initialization. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 Unit Init;
@@ -13,21 +14,23 @@ Uses Crt, MNet, Dos, DosMem, GenTypes, Modem, Pavt150, PavtIo, StatRet, ConfigRt
      MyComman, Flags, GenSubs, Subs1, Windows, TextRet, UserRet, SubsOvr,
      Subs2, Crc32,OverRet1;
 
+{ Update namecrc and bbscrc during UnEncrypt. }
 Procedure UnEncrypt;
-VAR Temp,T1 : String;
+VAR Temp,T1 : String;  { Temporary and t1 for UnEncrypt }
     K,X     : Byte;
-    RegFile : File Of Byte;
-    UsedBytes: array[0..1024] of boolean;
-    namecrc,bbscrc : longint;
+    RegFile : File Of Byte;  { File opened using Cfg.DataDir }
+    UsedBytes: array[0..1024] of boolean;  { Used bytes table for UnEncrypt }
+    namecrc,bbscrc : longint;  { Namecrc and bbscrc for UnEncrypt }
 
+    { Add letter. }
     procedure add_letter(k:char);
-    var b : byte absolute temp;
+    var b : byte absolute temp;  { Index into temp }
     begin
       inc(b);
       temp[b] :=k;
     end;
 
-var where : word;
+var where : word;  { Where for add_letter }
 Begin
 
   Temp[0] := #0;
@@ -102,11 +105,13 @@ Begin
   close(regfile);
 End;
 
+{ Update errs and flag during validconfiguration. }
 procedure validconfiguration;
-var errs:integer;
+var errs:integer;  { Errs for validconfiguration }
     cnt:integer;
-    flag:boolean;
+    flag:boolean;  { Flag flag for validconfiguration }
 
+  { Update errs for validconfiguration. }
   procedure error (q:anystr);
   begin
     TextAttr:=5;
@@ -116,9 +121,10 @@ var errs:integer;
     writeln (usr,errs,'. ',q)
   end;
 
+  { Test whether I = 0. }
   Function Dir_Exists(Dir : Lstr) : Boolean;
   Var I : Integer;
-      F : File;
+      F : File;  { File opened using Dir }
   Begin
     Assign(F,Dir + 'TEST.DIR');
     Rewrite(F);
@@ -127,9 +133,10 @@ var errs:integer;
     Close(F);
   End;
 
+  { Call error and getdir for validconfiguration. }
   procedure ispath (var x:lstr; name:lstr);
-  VAR Lc,K:Char;
-      Cur:Lstr;
+  VAR Lc,K:Char;  { Lc and k for ispath }
+      Cur:Lstr;  { Current for ispath }
       N:Integer;
   begin
     If not Dir_Exists(X) then Begin
@@ -157,6 +164,7 @@ var errs:integer;
    End;
   end;
 
+  { Call error for validconfiguration. }
   procedure isstring (x:anystr; name:lstr);
   var cnt:integer;
   begin
@@ -171,11 +179,13 @@ var errs:integer;
       end
   end;
 
+  { Handle isinteger using error and name. }
   procedure isinteger (n,r1,r2:integer; name:lstr);
   begin
     if (n<r1) or (n>r2) then error ('Bad '+name+' value: '+strr(n))
   end;
 
+  { Handle isword using error and name. }
   procedure isword (n,r1,r2:word; name:lstr);
   Begin
     If (n<r1) or (n>r2) then error ('Bad '+name+' value: '+strr(n));
@@ -217,16 +227,19 @@ begin
   if errs>0 then halt(e_badconfig)
 end;
 
+{ Initialize vi si on and update openfunc. }
 procedure initViSiON (checkfiles30:boolean);
 
+  { Format mfile using NWrite. }
   procedure formatmfile;
-  var m:mailrec;
+  var m:mailrec;  { Working mailrec record }
   begin
     ReWrite (mfile);
     fillchar (m,sizeof(m),255);
     NWrite (mfile,m)
   end;
 
+  { Open mfile using formatmfile. }
   procedure openmfile;
   var i:integer;
   begin
@@ -244,11 +257,13 @@ procedure initViSiON (checkfiles30:boolean);
         end
   end;
 
+  { Leave the caller state unchanged in this empty hook. }
   procedure closetfile;
   var n:integer;
   begin
   end;
 
+  { Leave the caller state unchanged in this empty hook. }
   procedure formattfile(T:Sstr);
   Begin
   End;
@@ -293,6 +308,7 @@ procedure initViSiON (checkfiles30:boolean);
     for cnt:=0 to 5 do write (tfile,buff)
   end;
   *)
+  { Leave the caller state unchanged in this empty hook. }
   procedure opentfile;
   var a,i,j:integer;
   begin
@@ -343,10 +359,12 @@ procedure initViSiON (checkfiles30:boolean);
     CurTxtFile:='!@#$%';
   *)
 
+  { Open ufile and update numusers. }
   procedure openufile;
-  var u:userrec;
-      n,cnt:integer;
+  var u:userrec;  { Data written to ufile }
+      n,cnt:integer;  { N and count for openufile }
 
+    { Create uhfile using NRead. }
     procedure createuhfile;
     var cnt:integer;
     begin
@@ -409,18 +427,21 @@ procedure initViSiON (checkfiles30:boolean);
     createuhfile
   end;
 
+  { Initialize file and update fi.handle. }
   procedure initfile (var f:file);
-  var fi:fib absolute f;
+  var fi:fib absolute f;  { Fi for initfile }
   begin
     fi.handle:=0;
     fi.name[0]:=chr(0)
   end;
 
+  { Open logfile. }
   procedure openlogfile;
 
+    { Call dontanswer and truncate for openlogfile. }
     procedure autodeletesyslog;
-    var mx,cnt:integer;
-        l:logrec;
+    var mx,cnt:integer;  { Mx and count for autodeletesyslog }
+        l:logrec;  { Data read from logfile }
     begin
       dontanswer;
       write (usr,'Truncating System Log ... one moment ... ');
@@ -451,6 +472,7 @@ procedure initViSiON (checkfiles30:boolean);
   end;
 
 
+  { Load error list. }
   Procedure LoadErrorList;
   BEGIN
       IoErrors[1]:='001 Invalid function number';
@@ -502,9 +524,10 @@ procedure initViSiON (checkfiles30:boolean);
       IoErrors[48]:='214 Collection overflow error';
   End;
 
+  { Check nuv using NUV.DAT. }
   Procedure CheckNuv;
-  Var N:NuvRec;
-      U:UserRec;
+  Var N:NuvRec;  { Working NuvRec record }
+      U:UserRec;  { Working UserRec record }
       X,A:Byte;
   Begin
     Assign(NuvFile,Cfg.DataDir+'NUV.DAT');
@@ -540,10 +563,11 @@ procedure initViSiON (checkfiles30:boolean);
   Close(NuvFile);
   End;
 
+  { Load syslogdat using SYSLOG.DAT. }
   procedure loadsyslogdat;
-  var tf:text;
+  var tf:text;  { Text stream for loadsyslogdat }
       q:lstr;
-      b1,b2,p,s,n:integer;
+      b1,b2,p,s,n:integer;  { B1, b2, p, s and n for loadsyslogdat }
   begin
     numsyslogdat:=0;
     with syslogdat[0] do begin
@@ -586,9 +610,10 @@ procedure initViSiON (checkfiles30:boolean);
     if numsyslogdat=0 then writeln (usr,'SYSLOG.DAT file missing or invalid')
   end;
 
+  { Leave the caller state unchanged in this empty hook. }
   Procedure Doesfilesequal30;
-  var f:array [1..14] of file;
-      cnt,i:integer;
+  var f:array [1..14] of file;  { F table for Doesfilesequal30 }
+      cnt,i:integer;  { Count and i for Doesfilesequal30 }
   begin
   {
     for cnt:=1 to 14 do begin
@@ -608,6 +633,7 @@ procedure initViSiON (checkfiles30:boolean);
     }
   end;
 
+  { Write output for initViSiON. }
   Procedure Message(Mes:Lstr);
   Begin
     If Not CheckFiles30 Then Exit;
@@ -730,6 +756,7 @@ begin
   TotalReceived := 0;
 End;
 
+{ Set up the file name for subsequent I/O. }
 procedure assignname (var t:text; nm:lstr);
 begin
   with textrec(t) do begin
@@ -738,7 +765,7 @@ begin
   end
 end;
 
-var r:registers;
+var r:registers;  { R for assignname }
 
 begin
   checkbreak:=false;

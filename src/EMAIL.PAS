@@ -1,3 +1,4 @@
+{ Private mail handling. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit email;
@@ -31,6 +32,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
      mailret,userret,overret1,mainr1,mainr2, mycomman, email0,
      group;
 
+  { Write nummail using numthings. }
   procedure writenummail (var c:catalogrec; txt:mstr);
   begin
     writeln (^B^M'You have ',c.nummail+c.additional,' ',txt,
@@ -41,6 +43,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
   end;
 
 
+  { Display the mail header. }
   Procedure MailHeader(M:MailRec; Num:Integer);
   Begin
       Sr.C[1] := '|T'; Sr.S[1] := M.Title;
@@ -60,6 +63,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       DataFile(Cfg.TextFileDir+'MAILHDR.ANS');
   End;
 
+  { Update M.Return during Readit. }
   Procedure Readit (num:integer; var m:mailrec);
   Begin
     MailHeader(m,num);
@@ -71,8 +75,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     End
   end;
 
+  { Read incoming using readit. }
   procedure readincoming (n:integer);
-  var m:^mailrec;
+  var m:^mailrec;  { Record position for mfile }
       cnt:integer;
   begin
     m:=addr(incoming^.mail[n]);
@@ -89,15 +94,16 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       end
   end;
 
+  { List mail and update Name. }
   Procedure ListMail (Var C : CatalogRec);
 
   Const Old_New : Array[False..True] Of Sstr = ('New','Old');
 
   Var N : Integer;
-      U : UserRec;
+      U : UserRec;  { Working UserRec record }
       Cnt : Integer;
-      M : MailRec;
-      Name : Sstr;
+      M : MailRec;  { Working MailRec record }
+      Name : Sstr;  { Name for ListMail }
 
   Begin
 
@@ -127,21 +133,24 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     ListingFile(Cfg.TextFileDir + Name + 'BOT',False);
   end;
 
+  { Write mail using NWrite. }
   Procedure Writemail (var c:catalogrec; num:integer);
   Begin
     Seek (mfile,c.mail[num].fileindex);
     NWrite (mfile,c.mail[num])
   End;
 
+  { Test whether lastread = 0. }
   function checklastread:boolean;
   begin
     if (lastread<0) or (lastread>incoming^.nummail) then lastread:=0;
     checklastread:=lastread=0
   end;
 
+  { Retrieve msgnumber. }
   function getmsgnumber (var c:catalogrec; txt:sstr):integer;
-  var n:integer;
-      inc:boolean;
+  var n:integer;  { Result of valu }
+      inc:boolean;  { Inc from ofs }
   begin
     inc:=ofs(c)=ofs(incoming^);
     getmsgnumber:=0;
@@ -169,6 +178,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     getmsgnumber:=n
   end;
 
+  { Delete mail using delmail. }
   procedure deletemail (var c:catalogrec; n:integer);
   begin
     delmail (c.mail[n].fileindex);
@@ -176,6 +186,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     readcatalogs(true);
   end;
 
+  { Update DefYes during QueryDelete. }
   Procedure QueryDelete(var c:catalogrec);
   var x:byte;
   Begin
@@ -196,6 +207,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     end
   end;
 
+  { Update lastread during nextmail. }
   procedure nextmail;
   begin
     inc(lastread);
@@ -212,6 +224,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       else readincoming (lastread)
   end;
 
+  { Read number and update lastread. }
   procedure readnum (n:integer);
   begin
     if (n<1) or (n>incoming^.nummail) then begin
@@ -222,11 +235,13 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     readincoming (n)
   end;
 
+  { Read mail using readnum. }
   procedure readmail;
   begin
     readnum (getmsgnumber (incoming^,'read'))
   end;
 
+  { List all mail using Listmail. }
   Procedure ListAllMail(All : Boolean);
   Begin
     If Incoming^.NumMail > 0
@@ -237,8 +252,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       then listmail (outgoing^);
   end;
 
+  { Delete incoming and update lastread. }
   procedure deleteincoming;
-  var n:integer;
+  var n:integer;  { Result of getmsgnumber }
   begin
     if checklastread then begin
       n:=getmsgnumber (incoming^,'delete');
@@ -249,15 +265,17 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     lastread:=lastread-1
   end;
 
+  { Handle killoutgoing using getmsgnumber and outgoing. }
   procedure killoutgoing;
-  var n:integer;
+  var n:integer;  { Result of getmsgnumber }
   begin
     n:=getmsgnumber (outgoing^,'kill');
     if n<>0 then deletemail (outgoing^,n)
   end;
 
+  { Update lastread and Quoting.AllowQuote during autoreply. }
   procedure autoreply;
-  var n:integer;
+  var n:integer;  { Result of getmsgnumber }
   begin
     if checklastread then begin
       n:=getmsgnumber (incoming^,'reply to');
@@ -281,6 +299,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     readcatalogs(true);
   end;
 
+  { Call TextToFile and LookUpUName from write_to_file. }
   procedure write_to_file;
   begin
     writeln(^S^R^M);
@@ -295,14 +314,16 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
                   LookUpUName(SentTo));
   end;
 
+  { Call readit from viewoutgoing. }
   procedure viewoutgoing;
-  var n:integer;
+  var n:integer;  { Result of getmsgnumber }
   begin
     n:=getmsgnumber (outgoing^,'view');
     if n=0 then exit;
     readit (n,outgoing^.mail[n])
   end;
 
+  { Show infos and update lastread. }
   procedure showinfos;
   var a,n:integer;
   begin
@@ -318,8 +339,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     For a:=1 to 5 do showinfoforms (incoming^.mail[lastread].sentby,a)
   end;
 
+  { Edit the selected account's mail settings. }
   procedure editmailuser;
-  var n:integer;
+  var n:integer;  { Result of getmsgnumber }
       m:mstr;
   begin
     If (IsSysop=False) then Begin
@@ -340,6 +362,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     edituser (n)
   end;
 
+  { Write current message using MultiColor. }
   Procedure WriteCurMsg;
   Var B : Boolean;
   Begin
@@ -358,8 +381,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     Writeln;
   End;
 
+  { Show announcement using nread. }
   procedure showannouncement (un:integer);
-  var u:userrec;
+  var u:userrec;  { Working userrec record }
   begin
     seek (ufile,un);
     nread (ufile,u);
@@ -369,12 +393,13 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     end
   end;
 
+  { Copy message and update me.anon. }
   procedure copymsg (var m:mailrec; un:integer);
-  var me:message;
-      line:longint;
-      b:boolean;
-      U:Userrec;
-      Name:Mstr;
+  var me:message;  { Me for copymsg }
+      line:longint;  { Line from maketext }
+      b:boolean;  { Result of reedit }
+      U:Userrec;  { Working Userrec record }
+      Name:Mstr;  { Name for copymsg }
   begin
     me.anon:=m.anon;
     me.title:='Was from '+m.sentby;
@@ -393,8 +418,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     readcatalogs(true);
   end;
 
+  { Copy mail and update lastread. }
   procedure copymail;
-  var n,un,line:integer;
+  var n,un,line:integer;  { N, un and line for copymail }
   begin
     if checklastread then begin
       n:=getmsgnumber (incoming^,'copy');
@@ -409,8 +435,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     copymsg (incoming^.mail[n],un)
   end;
 
+  { Update lastread during forwardmail. }
   procedure forwardmail;
-  var n,un:integer;
+  var n,un:integer;  { N and un for forwardmail }
   begin
     if checklastread then begin
       N:=getmsgnumber (incoming^,'forward');
@@ -426,15 +453,18 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     deletemail (incoming^,n)
   end;
 
+  { Send mail using MultiColor. }
   procedure sendmail;
-  var g:grouprec;
+  var g:grouprec;  { Working grouprec record }
 
+    { Update Me.Add_AutoSig and line for sendmail. }
     procedure sendit (showeach:boolean);
-    var un,cnt:integer;
-        line:longint;
-        me:message;
-        return:boolean;
+    var un,cnt:integer;  { Un and count for sendit }
+        line:longint;  { Line from editor }
+        me:message;  { Me for sendit }
+        return:boolean;  { Return flag for sendit }
 
+      { Call addmail for sendit. }
       procedure addit (n:integer);
       begin
         if n<>unum then begin
@@ -471,6 +501,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       readcatalogs(true);
     end;
 
+    { Send togroup using seekgfile. }
     procedure sendtogroup;
     var gn:integer;
     begin
@@ -481,8 +512,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       sendit (true)
     end;
 
+    { Send tousers and update g.name. }
     procedure sendtousers;
-    var cnt,un:integer;
+    var cnt,un:integer;  { Count and un for sendtousers }
     begin
       g.name:=inpt;
       un:=lookupuser (g.name);
@@ -524,10 +556,11 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
         else sendtousers
   end;
 
+  { Update Me.Add_AutoSig and me.title during zippymail. }
   procedure zippymail;
-  var un:integer;
-      me:message;
-      l:longint;
+  var un:integer;  { Result of lookupuser }
+      me:message;  { Me for zippymail }
+      l:longint;  { Result of editor }
   begin
     MultiColor (Strng^.Send_Mail_To_Who);
     InputBox(30);
@@ -546,14 +579,17 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     readcatalogs(true);
   end;
 
+  { Update Lastread and TotalRead during MailRead. }
   Procedure MailRead(NewOnly : Boolean);
   Const Names : Array[1..9] Of String[10] =
   (' Next ',' Kill ',' Reply ',' Again ',' Jump ',' List ',' Fwrd ',' Copy ',' Quit ');
         Return : Array[1..9] Of Char = ('N','K','R','A','J','L','F','C','Q');
   Var X : Byte;
 
+    { Retrieve input and update NoBreak. }
     Procedure GetInput;
 
+      { Draw the selection bar. }
       Procedure PlaceBar(Hi:Boolean);
       Const Cols : Array[1..9] Of Byte = (2,8,14,21,28,34,40,46,52);
       Begin
@@ -566,7 +602,7 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       End;
 
     Var K : Char;
-        Done : Boolean;
+        Done : Boolean;  { Signals completion of the loop }
     Begin
       If Not BARS_OK Then Begin
         Write(^R'('^S'Mail'^R') ');
@@ -620,8 +656,8 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       Writeln(^S);
     End;
 
-  Var Done : Boolean;
-      TotalRead : Byte;
+  Var Done : Boolean;  { Signals completion of the loop }
+      TotalRead : Byte;  { Total read for PlaceBar }
   Begin
     Lastread := 0;
     Done := False;
@@ -678,19 +714,22 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
     Until hungupon;
   End;
 
+    { Call nread and showit from sysopreadnum. }
     function sysopreadnum (var n:integer):boolean;
-    var m:mailrec;
+    var m:mailrec;  { Working mailrec record }
         k:char;
-        done:boolean;
+        done:boolean;  { Signals completion of the loop }
 
+      { Call MailHeader and printtext for sysopreadnum. }
       procedure showit;
       begin
         MailHeader(M,n);
         printtext ('EMAIL.TXT','EMAIL.MAP',m.line);
       end;
 
+      { Handle changen using filesize and mfile. }
       procedure changen (m:integer);
-      var r2:integer;
+      var r2:integer;  { Result of filesize }
       begin
         r2:=filesize(mfile)-1;
         if (m<1) or (m>r2) then begin
@@ -731,8 +770,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       until done or hungupon
     end;
 
+    { Update last during someoneelse. }
     procedure someoneelse;
-    var t,last:integer;
+    var t,last:integer;  { T and last for someoneelse }
     begin
       writestr (^M^R'User name to look at'^A': &');
       if (length(inpt)=0) or hungupon then exit;
@@ -755,9 +795,10 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       writeln (^B^M'No more mail!')
     end;
 
+    { Scan all using writelog. }
     procedure scanall;
-    var r1,r2:integer;
-        u:userrec;
+    var r1,r2:integer;  { R1 and r2 for scanall }
+        u:userrec;  { Working userrec record }
         n:mstr;
     begin
       r2:=filesize(mfile)-1;
@@ -775,8 +816,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       writeln (^B^M'No more mail!')
     end;
 
+    { Delete range using writehdr. }
     procedure deleterange;
-    var first,last,num,cnt:integer;
+    var first,last,num,cnt:integer;  { First, last, number and count for deleterange }
     begin
       writehdr ('Mass Mail Delete');
       parserange (filesize(mfile)-1,first,last,'Mass Delete Range');
@@ -798,8 +840,10 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       writeln
     end;
 
+  { Call showannouncement from announcement. }
   Procedure announcement;
 
+    { Update urec.emailannounce for announcement. }
     procedure delannouncement;
     begin
       if urec.emailannounce=-1 then begin
@@ -812,8 +856,9 @@ uses MNeT,configrt,gensubs,subs1,subsovr,subs2,textret,flags,
       writeln (^M'Deleted.')
     end;
 
+    { Create announcement and update Me.Add_AutoSig. }
     Procedure CreateAnnouncement;
-    Var Me : Message;
+    Var Me : Message;  { Me for CreateAnnouncement }
         Temp : Longint;
     Begin
       If Urec.EmailAnnounce >= 0

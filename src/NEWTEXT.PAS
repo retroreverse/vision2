@@ -1,3 +1,4 @@
+{ Text file generation and reload. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+ }
 
 Unit TextRet;
@@ -12,27 +13,28 @@ Function MakeText (VAR Q : Message; OverRide : Lstr) : LongInt;
 Function CopyText (Sector : LongInt) : LongInt;
 Procedure PrintText (Sector : LongInt);
 
-Var CurTextFile,
-    CurMailFile,
-    LastTextFile,
-    LastMailFile : Lstr;
+Var CurTextFile,  { Current text file for NEWTEXT }
+    CurMailFile,  { Current mail file for NEWTEXT }
+    LastTextFile,  { Last text file for NEWTEXT }
+    LastMailFile : Lstr;  { Last mail file in NEWTEXT }
 
 Implementation
 
 Uses Dos, MNet, ConfigRt, GenSubs, Subs1;
 
 Type MailPtrRec = Record
-       TextPtr : Longint;
-       BytesLong : Longint;
-       Deleted : Boolean;
-       TotalLines : Integer;
-       LineLength : Array[1..999] Of Byte;
+       TextPtr : Longint;  { +0x00 Text pointer in MailPtrRec }
+       BytesLong : Longint;  { Bytes long in MailPtrRec }
+       Deleted : Boolean;  { Deleted flag in MailPtrRec }
+       TotalLines : Integer;  { Total lines in MailPtrRec }
+       LineLength : Array[1..999] Of Byte;  { Line length entries in MailPtrRec }
      End;
 
-Var TextFile : File;
-    MailFile : File Of MailPtrRec;
-    Mail     : MailPtrRec;
+Var TextFile : File;  { Binary file handle }
+    MailFile : File Of MailPtrRec;  { File of MailPtrRec records }
+    Mail     : MailPtrRec;  { Working MailPtrRec record }
 
+{ Set up the file name for subsequent I/O. }
 Procedure AssignName;
 Begin
   If (CurTextFile <> LastTextFile) Or (CurMailFile <> LastMailFile)
@@ -50,9 +52,10 @@ Begin
   LastMailFile := CurMailFile;
 End;
 
+{ Return Size after calling AssignName. }
 Function MakeText (Var Q : Message; OverRide : Lstr) : Longint;
-Var Size : Longint;
-    X,Line : Byte;
+Var Size : Longint;  { Record position for TextFile }
+    X,Line : Byte;  { X and line for MakeText }
     Temp : Word;
 Begin
 
@@ -85,8 +88,9 @@ Begin
   MakeText := Size;
 End;
 
+{ Update Q.NumLines during ReloadText. }
 Procedure ReloadText (Sector : LongInt; VAR Q : Message);
-Var X,Loop : Byte;
+Var X,Loop : Byte;  { X and loop for ReloadText }
     Temp : Word;
 Begin
   AssignName;
@@ -115,6 +119,7 @@ Begin
 
 End;
 
+{ Print text using AssignName. }
 Procedure PrintText (Sector : LongInt);
 Var X : Integer;
     S : String;
@@ -151,10 +156,12 @@ Begin
 
 End;
 
+{ Leave the caller state unchanged in this empty hook. }
 Function CopyText (Sector : LongInt) : LongInt;
 Begin
 End;
 
+{ Leave the caller state unchanged in this empty hook. }
 Procedure DeleteText (Sector : LongInt);
 Begin
 End;

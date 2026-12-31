@@ -1,68 +1,73 @@
+{ Caller activity rankings, averages and bar charts. }
 Program TopTen;
 
 Uses Dos,MNeT,GenTypes,ConfigRt,Crt;
 
-Var UFile : File Of UserRec;
-    NumUsers : Integer;
+Var UFile : File Of UserRec;  { File of UserRec records }
+    NumUsers : Integer;  { Number of accounts }
 
+{ Rank user activity for the top ten lists and bar charts. }
 procedure MakeTopTen;  { Top Ten Stuff, Base from OLD Lsd Source, which in
                          turn slavelord removed it from the havok source,
                          I hyped it up with a spiffy bar graph & Averages  }
 
  Type HighestPCR=record
-        Name:mstr;
-        PCR:longint;
+        Name:mstr;  { +0x00 Name in HighestPCR }
+        PCR:longint;  { Pcr in HighestPCR }
      end;
 
  Tp=Array[1..10] of HighestPCR;
 
    Var
-    Uploaders,
-    LameUploaders,
-    Downloaders,
-    LameDownloaders,
-    Posters,
-    GoodUls,
-    BadUls,
-    GoodDls,
-    BadDls,
-    LamePosters,
-    GoodPosts,
-    BadPosts,
-    GoodCalls,
-    BadCalls : Tp;
-    Done : boolean;
-    TMPrec : userrec;
-    TmpPost : highestpcr;
+    Uploaders,  { Uploaders for MakeTopTen }
+    LameUploaders,  { Lame uploaders for MakeTopTen }
+    Downloaders,  { Downloaders for MakeTopTen }
+    LameDownloaders,  { Lame downloaders for MakeTopTen }
+    Posters,  { Posters for MakeTopTen }
+    GoodUls,  { Good uls for MakeTopTen }
+    BadUls,  { Bad uls for MakeTopTen }
+    GoodDls,  { Good dls for MakeTopTen }
+    BadDls,  { Bad dls for MakeTopTen }
+    LamePosters,  { Lame posters for MakeTopTen }
+    GoodPosts,  { Good posts for MakeTopTen }
+    BadPosts,  { Bad posts for MakeTopTen }
+    GoodCalls,  { Good calls for MakeTopTen }
+    BadCalls : Tp;  { Bad calls for MakeTopTen }
+    Done : boolean;  { Signals completion of the loop }
+    TMPrec : userrec;  { Working userrec record }
+    TmpPost : highestpcr;  { Tmp post for MakeTopTen }
     X1,
-    AverageCalls,
-    AveragePosts,
-    AverageUls,
-    AverageDLs : Longint;
-    AvCalls,
-    AvPosts,
-    AvUls,
-    AvDls : Real;
-    TopTen : File of Tp;
+    AverageCalls,  { Average calls for MakeTopTen }
+    AveragePosts,  { Average posts for MakeTopTen }
+    AverageUls,  { Average uls for MakeTopTen }
+    AverageDLs : Longint;  { Average d ls for MakeTopTen }
+    AvCalls,  { Av calls for MakeTopTen }
+    AvPosts,  { Av posts for MakeTopTen }
+    AvUls,  { Av uls for MakeTopTen }
+    AvDls : Real;  { Av dls for MakeTopTen }
+    TopTen : File of Tp;  { File opened using Cfg.DataDir }
 
+  { Compute the percentage for the display. }
   Function Percentage(A,B:Integer):Real;
   Begin
     If (A>0) and (B>0) then Percentage:=(A/B)*100
     Else percentage:=0;
   End;
 
+ { Initialize it and update AvCalls. }
  Procedure InitIt;
  Var A,
      B,
      C,
      D,
      E,
-     Cnt,
-     UpToDown : LongInt;
+     Cnt,  { Count for InitIt }
+     UpToDown : LongInt;  { Up to down for InitIt }
      i : Byte;
 
+     { Sort it and update Quick. }
      Procedure SortIt(Var ArofIt:Tp; Tempo:LongInt; UpOrDown:Boolean);
-     Var Cnt,I,quick:Integer;
+     Var Cnt,I,quick:Integer;  { Count, i and quick for SortIt }
      Begin
      Quick:=10;
        Done:=False;

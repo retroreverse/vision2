@@ -1,3 +1,4 @@
+{ Screen filtering and cursor tracking. }
 unit scrnunit;
 
 {$R-,S-,I-,D-,V-,B-}
@@ -11,40 +12,40 @@ uses dos,crt;
 const maxwindows=20;
 
 type dataarearec=record
-       scrnseg,
-       filter,
-       wchattr,
-       wch,
-       wattr,
-       rchattr,
-       scrnwid,
-       dubscrnwid,
-       numwindows,
-       curwindow,
-       beepduration,
-       beepfrequency,
-       realcursortrack:integer;
-       windul,
-       windlr,
-       windulptr,
-       windsize,
-       windcursor,
-       windcptr,
-       windattr:array [1..maxwindows] of integer
+       scrnseg,  { Scrnseg in dataarearec }
+       filter,  { Filter in dataarearec }
+       wchattr,  { Wchattr in dataarearec }
+       wch,  { Wch in dataarearec }
+       wattr,  { Wattr in dataarearec }
+       rchattr,  { Rchattr in dataarearec }
+       scrnwid,  { Scrnwid in dataarearec }
+       dubscrnwid,  { Dubscrnwid in dataarearec }
+       numwindows,  { Numwindows in dataarearec }
+       curwindow,  { Curwindow in dataarearec }
+       beepduration,  { Beepduration in dataarearec }
+       beepfrequency,  { Beepfrequency in dataarearec }
+       realcursortrack:integer;  { Realcursortrack in dataarearec }
+       windul,  { Windul in dataarearec }
+       windlr,  { Windlr in dataarearec }
+       windulptr,  { Windulptr in dataarearec }
+       windsize,  { Windsize in dataarearec }
+       windcursor,  { Windcursor in dataarearec }
+       windcptr,  { Windcptr in dataarearec }
+       windattr:array [1..maxwindows] of integer  { Windattr entries in dataarearec }
      end;
 
      block=record
-       x1,y1,x2,y2:byte
+       x1,y1,x2,y2:byte  { +0x00 X1, y1, x2 and y2 in block }
      end;
 
      window=record
-       handle,index,
-       x1,y1,x2,y2,xsize,ysize,
-       titlecolor,framecolor,normalcolor,
-       boldcolor,datacolor,choicecolor,barcolor,inputcolor,
-       imagesize:integer;
-       imageptr:pointer;
-       title:string[80]
+       handle,index,  { Handle and index in window }
+       x1,y1,x2,y2,xsize,ysize,  { X1, y1, x2, y2, xsize and ysize in window }
+       titlecolor,framecolor,normalcolor,  { Titlecolor, framecolor and normalcolor in window }
+       boldcolor,datacolor,choicecolor,barcolor,inputcolor,  { Boldcolor, datacolor, choicecolor, barcolor and inputcolor in window }
+       imagesize:integer;  { Imagesize in window }
+       imageptr:pointer;  { Imageptr in window }
+       title:string[80]  { Title in window }
      end;
 
      windowptr=^window;
@@ -54,8 +55,8 @@ type dataarearec=record
 var scrn:text;           { Accessed by SCRN.ASM }
     darea:dataarearec;   { Accessed by SCRN.ASM }
 
-    wholescreen:window;
-    curwindowptr:windowptr;
+    wholescreen:window;  { Wholescreen in SCRNUNIT }
+    curwindowptr:windowptr;  { Curwindowptr in SCRNUNIT }
 
 procedure initscrnunit;
 procedure setblock (var b:block; x1,y1,x2,y2:integer);
@@ -106,11 +107,11 @@ const windowstacksize=50;
 
 type dareaptr=^dataarearec;
 
-var windowstack:array [0..windowstacksize] of windowptr;
-    windowstackptr:integer;
-    dareastack:array [1..dareastacksize] of dareaptr;
-    dareastackcwp:array [1..dareastacksize] of windowptr;
-    dareastackptr:integer;
+var windowstack:array [0..windowstacksize] of windowptr;  { Windowstack table }
+    windowstackptr:integer;  { Windowstackptr in SCRNUNIT }
+    dareastack:array [1..dareastacksize] of dareaptr;  { Dareastack table }
+    dareastackcwp:array [1..dareastacksize] of windowptr;  { Dareastackcwp table }
+    dareastackptr:integer;  { Dareastackptr in SCRNUNIT }
 
 {$F+}
 
@@ -143,6 +144,7 @@ procedure killwindow; external;
 
 {$F-}
 
+{ Set block and update b.x1. }
 procedure setblock (var b:block; x1,y1,x2,y2:integer);
 begin
   b.x1:=x1;
@@ -151,6 +153,7 @@ begin
   b.y2:=y2
 end;
 
+{ Set curwindow and update darea.curwindow. }
 procedure setcurwindow (var w:window);
 begin
   darea.curwindow:=w.handle;
@@ -158,6 +161,7 @@ begin
   if darea.realcursortrack<>0 then movecsr
 end;
 
+{ Save the current window state. }
 procedure pushcurwindow;
 begin
   if windowstackptr>=windowstacksize then begin
@@ -168,12 +172,14 @@ begin
   windowstack[windowstackptr]:=curwindowptr
 end;
 
+{ Restore the previous window state. }
 procedure popcurwindow;
 begin
   setcurwindow (windowstack[windowstackptr]^);
   if windowstackptr>0 then dec (windowstackptr)
 end;
 
+{ Write a line for pushdarea. }
 procedure pushdarea;
 begin
   if dareastackptr>=dareastacksize then begin
@@ -186,6 +192,7 @@ begin
   dareastackcwp[dareastackptr]:=curwindowptr
 end;
 
+{ Update darea and curwindowptr during popdarea. }
 procedure popdarea;
 begin
   if dareastackptr>0 then begin
@@ -196,6 +203,7 @@ begin
   end
 end;
 
+{ Set windowcoors and update xsize. }
 procedure setwindowcoors (nx1,ny1,nx2,ny2:integer);
 begin
   with curwindowptr^ do begin
@@ -210,6 +218,7 @@ begin
   end
 end;
 
+{ Open window and update w.handle. }
 procedure openwindow (var w:window; x1,y1,x2,y2,framecolor,normalcolor:integer);
 begin
   pushcurwindow;
@@ -234,6 +243,7 @@ begin
   clearwindow (normalcolor)
 end;
 
+{ Draw the window title. }
 procedure windowtitle (title:string);
 begin
   pushdarea;
@@ -244,8 +254,9 @@ begin
   popdarea
 end;
 
+{ Close window using writewindow. }
 procedure closewindow;
-var w:windowptr;
+var w:windowptr;  { W for closewindow }
 begin
   w:=curwindowptr;
   if w^.handle=0 then exit;
@@ -258,11 +269,12 @@ end;
 
 {$S+}
 
+{ Update nxs and nys during reshapewindow. }
 procedure reshapewindow (x1,y1,x2,y2:integer);
-var contblock:block;
-    contents:array[1..4096] of byte;
-    nxs,nys,cx2,cy2:integer;
-    w:windowptr;
+var contblock:block;  { Contblock for reshapewindow }
+    contents:array[1..4096] of byte;  { Contents table for reshapewindow }
+    nxs,nys,cx2,cy2:integer;  { Nxs, nys, cx2 and cy2 for reshapewindow }
+    w:windowptr;  { W for reshapewindow }
 begin
   x1:=x1-1;
   y1:=y1-1;
@@ -287,17 +299,20 @@ end;
 
 {$S-}
 
+{ Move window using reshapewindow. }
 procedure movewindow (nx,ny:integer);
 begin
   with curwindowptr^ do
     reshapewindow (nx,ny,nx+xsize+1,ny+ysize+1)
 end;
 
+{ Move the cursor to the requested coordinates. }
 procedure gotoxy (x,y:integer);
 begin
   movexy (x,y)
 end;
 
+{ Draw joint using pushcurwindow. }
 procedure drawjoint (x,y:integer; jt:jointtype);
 begin
   pushcurwindow;
@@ -309,30 +324,35 @@ begin
   popcurwindow
 end;
 
+{ Read the cursor column. }
 function wherex:integer;
 begin
   wherex:=lo(darea.windcursor[curwindowptr^.index])
 end;
 
+{ Read the cursor row. }
 function wherey:integer;
 begin
   wherey:=darea.windcursor[curwindowptr^.index] shr 8
 end;
 
+{ Read the active display color. }
 function curcolor:integer;
 begin
   curcolor:=darea.windattr[curwindowptr^.index]
 end;
 
+{ Apply an attribute to a screen region. }
 procedure colorregion (x1,x2,y,attr:integer);
-var b:block;
+var b:block;  { B for colorregion }
 begin
   setblock (b,x1,y,x2,y);
   colorblock (b,attr)
 end;
 
+{ Clear from the cursor to the end of the line. }
 procedure clreol;
-var b:block;
+var b:block;  { B for clreol }
     y:integer;
 begin
   y:=wherey;
@@ -340,12 +360,14 @@ begin
   clearblock (b,curcolor)
 end;
 
+{ Clear the screen. }
 procedure clrscr;
 begin
   clearwindow (curcolor);
   gotoxy (1,1)
 end;
 
+{ Initialize scrnunit and update handle. }
 procedure initscrnunit;
 begin
   initscrn;

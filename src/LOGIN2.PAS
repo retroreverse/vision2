@@ -22,18 +22,21 @@ Implementation
 Uses Crt, MNet, ConfigRt, GenSubs, Subs1, MainR1, MailRet, Subs2,
      Group, Email, StatRet, TextRet, Feedback, NUV;
 
+{ Call randomize and printfile from randomwelcome. }
 procedure randomwelcome;
 begin
   randomize;
   printfile (cfg.textfiledir+'WELCOME.'+strr(random(cfg.numwelcomes)+1));
 end;
 
+{ Call randomize and printfile from randomstat. }
 procedure randomstat;
 begin
   randomize;
   printfile (cfg.textfiledir+'MAINSTAT.'+strr(random(cfg.numstats)+1));
 end;
 
+{ Check waiting mail and update defyes. }
 procedure check_waiting_mail;
 var cnt : integer;
 begin
@@ -51,6 +54,7 @@ begin
   end;
 end;
 
+{ Check feedback and update DefYes. }
 procedure check_feedback;
 begin
   If (Ulvl >= Cfg.SysopLevel) Then Begin
@@ -68,8 +72,9 @@ begin
   end;
 end;
 
+{ Check notices and update LineCount. }
 procedure check_notices;
-var f : text; tmp : string;
+var f : text; tmp : string;  { File opened using Cfg.DataDir }
 begin
     If Exist(Cfg.DataDir+'NOTICE.'+Strr(Unum)) then Begin
       LineCount       := 1;
@@ -100,6 +105,7 @@ begin
     End;
 end;
 
+{ Show automessage using Writehdr. }
 procedure show_automessage;
 begin
   If (Status.ToNext>-1)
@@ -111,12 +117,14 @@ begin
   End;
 end;
 
+{ Return numbernew after calling nread. }
 function numbernuvnew : integer;
-var n : nuvrec;
-    nuvfile : file of nuvrec;
+var n : nuvrec;  { Working nuvrec record }
+    nuvfile : file of nuvrec;  { File opened using Cfg.DataDir }
     cnt : byte;
-    numbernew : integer;
+    numbernew : integer;  { Numbernew for numbernuvnew }
 
+    { Check for an existing vote by this user. }
     function alreadyvoted : byte;
     var x : byte;
     begin
@@ -149,12 +157,14 @@ begin
   numbernuvnew := numbernew;
 end;
 
+   { Show new users using NUV.DAT and NEWUSERS.TOP. }
    Procedure ShowNewUsers;
-   var numbernew : byte;
-   Var N : NuvRec;
-       NuvFile : File Of NuvRec;
-       Cnt,A:byte;
+   var numbernew : byte;  { Numbernew for ShowNewUsers }
+   Var N : NuvRec;  { Working NuvRec record }
+       NuvFile : File Of NuvRec;  { File opened using Cfg.DataDir }
+       Cnt,A:byte;  { Count and a for ShowNewUsers }
 
+      { Check for an existing vote by this user. }
       Function AlreadyVoted : Byte;
       VAR X:Byte;
       BEGIN
@@ -210,11 +220,12 @@ end;
      NoBreak:=False;
    End;
 
+   { Show last five using LASTFIVE.TOP and LASTFIVE.MID. }
    Procedure ShowLastFive;
-   Var F : File Of LastRec;
-       L : LastRec;
-       Start, Size:Integer;
-       Cnt,A:Byte;
+   Var F : File Of LastRec;  { File opened using Cfg.DataDir }
+       L : LastRec;  { Working LastRec record }
+       Start, Size:Integer;  { Start and size for ShowLastFive }
+       Cnt,A:Byte;  { Count and a for ShowLastFive }
 
    Begin
      If Not Exist(Cfg.DataDir+'CALLERS')
@@ -270,13 +281,14 @@ end;
      NoBreak := False;
    End;
 
+   { Access ONELINER.DAT and ONELINER.TOP. }
    Procedure One_Liners;
    Const None = 'No one liners exist right now!';
-   Var T : Text;
-       One_Array : Array[1..18] Of Lstr;
-       Total,X : Byte;
-       New : Boolean;
-       Str : String;
+   Var T : Text;  { File opened using Cfg.DataDir }
+       One_Array : Array[1..18] Of Lstr;  { One array table for One_Liners }
+       Total,X : Byte;  { Total and x for One_Liners }
+       New : Boolean;  { New flag for One_Liners }
+       Str : String;  { String for One_Liners }
    Begin
      If Not Cfg.Use_One_Liners
        Then Exit;
@@ -333,8 +345,9 @@ end;
      End
    End;
 
+{ Check newnuv and update numbernew. }
 procedure check_newnuv;
-var numbernew : integer;
+var numbernew : integer;  { Numbernew for check_newnuv }
 begin
    numbernew := numbernuvnew;
    If NumberNew > 0 then

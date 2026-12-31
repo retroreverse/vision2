@@ -1,10 +1,12 @@
+{ Extended character handling. }
 Program Extended;
 
 Uses crt;
 
-Var ch:char;
-    done:boolean;
+Var ch:char;  { Character in EXTENDED }
+    done:boolean;  { Signals completion of the loop }
 
+{ Return the result of chr. }
 Function ascii(ch:char):char;
 Begin
   Write(ch,'(',ord(ch),') ');

@@ -1,3 +1,4 @@
+{ Shared screen and text helpers. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+}
 
 UNIT Subs1;
@@ -14,118 +15,118 @@ CONST BAD1 = '´——Žü˜•‰÷™“ô…›‚™€€âþëƒšè„“—–†Œ•Œæžèòéÿþñäâðæöö';
       MultiTasking : Boolean = TRUE;
 
 Type StrRec = Record
-       C : Array[1..15] of String[2];
-       S : Array[1..15] of Lstr;
-       T : Array[1..15] of Byte;
+       C : Array[1..15] of String[2];  { +0x00 C entries in StrRec }
+       S : Array[1..15] of Lstr;  { S entries in StrRec }
+       T : Array[1..15] of Byte;  { T entries in StrRec }
      End;
 
-Var FirstVariable,
+Var FirstVariable,  { First variable for SUBS1 }
 
-    Usebottom : Byte;
+    Usebottom : Byte;  { Usebottom in SUBS1 }
 
-    Local,
-    Online,
-    ChatMode,
-    Disconnected : Boolean;
+    Local,  { Local for SUBS1 }
+    Online,  { Online for SUBS1 }
+    ChatMode,  { Chat mode for SUBS1 }
+    Disconnected : Boolean;  { Disconnected flag }
 
-    Unum,
-    Ulvl : Integer;
+    Unum,  { Unum for SUBS1 }
+    Ulvl : Integer;  { Ulvl in SUBS1 }
 
-    Baudrate : Longint;
-    Unam : Mstr;
-    BaudStr : Mstr;
-    Parity : Boolean;
-    Urec : UserRec;
+    Baudrate : Longint;  { Baudrate in SUBS1 }
+    Unam : Mstr;  { Unam in SUBS1 }
+    BaudStr : Mstr;  { Baud string in SUBS1 }
+    Parity : Boolean;  { Parity flag }
+    Urec : UserRec;  { Working UserRec record }
 
-    LogonTime,
-    LogoffTime,
-    LogonUnum : Integer;
-    Laston : Longint;
+    LogonTime,  { Logon time for SUBS1 }
+    LogoffTime,  { Logoff time for SUBS1 }
+    LogonUnum : Integer;  { Logon unum in SUBS1 }
+    Laston : Longint;  { Most recent login }
 
-    Dots,
-    Nochain,
-    Break,
-    XPressed,
-    Requestchat,
-    RequestCom,
-    RequestBreak,
-    ReqSpecial,
-    ForceHangup,
-    Modeminlock,
-    Modemoutlock,
-    Timelock,
-    TempSysop,
-    SplitMode,
-    Fromdoor,
-    Texttrap,
-    PrinterEcho,
-    UseLineFeeds,
-    UseCapsonly,
-    DontStop,
-    NoBreak,
-    WordWrap,
-    BeginWithSpacesOK,
-    SysNext,
-    InGetStr,
-    No_Local_Output : Boolean;
+    Dots,  { Dots for SUBS1 }
+    Nochain,  { Nochain for SUBS1 }
+    Break,  { Break for SUBS1 }
+    XPressed,  { X pressed for SUBS1 }
+    Requestchat,  { Requestchat for SUBS1 }
+    RequestCom,  { Request serial for SUBS1 }
+    RequestBreak,  { Request break for SUBS1 }
+    ReqSpecial,  { Req special for SUBS1 }
+    ForceHangup,  { Force hangup for SUBS1 }
+    Modeminlock,  { Modeminlock for SUBS1 }
+    Modemoutlock,  { Modemoutlock for SUBS1 }
+    Timelock,  { Timelock for SUBS1 }
+    TempSysop,  { Temporary sysop for SUBS1 }
+    SplitMode,  { Split mode for SUBS1 }
+    Fromdoor,  { Fromdoor for SUBS1 }
+    Texttrap,  { Texttrap for SUBS1 }
+    PrinterEcho,  { Printer echo for SUBS1 }
+    UseLineFeeds,  { Use line feeds for SUBS1 }
+    UseCapsonly,  { Use capsonly for SUBS1 }
+    DontStop,  { Dont stop for SUBS1 }
+    NoBreak,  { No break for SUBS1 }
+    WordWrap,  { Word wrap for SUBS1 }
+    BeginWithSpacesOK,  { Begin with spaces ok for SUBS1 }
+    SysNext,  { Sys next for SUBS1 }
+    InGetStr,  { In get string for SUBS1 }
+    No_Local_Output : Boolean;  { No local output flag }
 
-    RegularLevel,
-    NumUsers,
-    CurBoardnum,
-    Lasty,
-    LineCount,
-    Curattrib,
-    Firstfree,
-    LockedTime,
-    IoCode,
-    Buflen : integer;
+    RegularLevel,  { Regular level for SUBS1 }
+    NumUsers,  { Number users for SUBS1 }
+    CurBoardnum,  { Current boardnum for SUBS1 }
+    Lasty,  { Lasty for SUBS1 }
+    LineCount,  { Line count for SUBS1 }
+    Curattrib,  { Curattrib for SUBS1 }
+    Firstfree,  { Firstfree for SUBS1 }
+    LockedTime,  { Locked time for SUBS1 }
+    IoCode,  { I/O code for SUBS1 }
+    Buflen : integer;  { Buflen in SUBS1 }
 
-    ScreenSeg : Word;
+    ScreenSeg : Word;  { Screen seg in SUBS1 }
 
-    CurSection : Configtype;
-    CurboardName : Sstr;
+    CurSection : Configtype;  { Current section in SUBS1 }
+    CurboardName : Sstr;  { Name of the selected message board }
 
-    Inpt,
-    Chainstr : Anystr;
+    Inpt,  { Inpt for SUBS1 }
+    Chainstr : Anystr;  { Chainstr in SUBS1 }
 
-    Chatreason,
-    Lastprompt,
-    Errorparam,
-    ErrorProc : Lstr;
+    Chatreason,  { Chatreason for SUBS1 }
+    Lastprompt,  { Lastprompt for SUBS1 }
+    Errorparam,  { Errorparam for SUBS1 }
+    ErrorProc : Lstr;  { Error proc in SUBS1 }
 
-    Curboard : Boardrec;
+    Curboard : Boardrec;  { Working Boardrec record }
 
-    Mes : Message;
+    Mes : Message;  { Mes in SUBS1 }
 
-    Syslogdat : Array [0..maxsyslogdat] of syslogdatrec;
+    Syslogdat : Array [0..maxsyslogdat] of syslogdatrec;  { Working Array [0..maxsyslogdat] of syslogdatrec record }
 
-    NumSysLogDat : Integer;
-    ReturnTo     : Char;
-    ConnectBaud  : Longint;
-    OkForTitle   : Boolean;
-    UnReadNewMsgs,
-    CharsUsed,
-    ReplyNum     : Integer;
-    MCStrLength  : Byte;
-    LastMsgConf,
-    LastFileConf,
-    MsgConf,
-    FileConf     : ShortInt;
-    TotalSent,
-    TotalReceived: Longint;
-    LastMenu     : SStr;
-    IOErrors     : Array[1..48] of Mstr;
-    LastVariable : Byte;
+    NumSysLogDat : Integer;  { Number sys log dat in SUBS1 }
+    ReturnTo     : Char;  { Return to in SUBS1 }
+    ConnectBaud  : Longint;  { Speed reported on connection }
+    OkForTitle   : Boolean;  { Ok for title flag }
+    UnReadNewMsgs,  { Un read new messages for SUBS1 }
+    CharsUsed,  { Chars used for SUBS1 }
+    ReplyNum     : Integer;  { Reply number in SUBS1 }
+    MCStrLength  : Byte;  { Mc string length in SUBS1 }
+    LastMsgConf,  { Last message conference for SUBS1 }
+    LastFileConf,  { Last file conference for SUBS1 }
+    MsgConf,  { Message conference for SUBS1 }
+    FileConf     : ShortInt;  { File conference in SUBS1 }
+    TotalSent,  { Total sent for SUBS1 }
+    TotalReceived: Longint;  { Total received in SUBS1 }
+    LastMenu     : SStr;  { Previous menu selection }
+    IOErrors     : Array[1..48] of Mstr;  { I/O errors table }
+    LastVariable : Byte;  { Last variable in SUBS1 }
 
-    Sr           : StrRec;
+    Sr           : StrRec;  { Working StrRec record }
 
-    NameValue    : Longint;
-    BBSValue     : Longint;
+    NameValue    : Longint;  { Name value in SUBS1 }
+    BBSValue     : Longint;  { BBS value in SUBS1 }
 
-    Non_Stop,
-    CheckPageLength : Boolean;
-    Emul            : EmulationRec;
-    USR, Direct, DirectIN, Display : Text;
+    Non_Stop,  { Non stop for SUBS1 }
+    CheckPageLength : Boolean;  { Check page length flag }
+    Emul            : EmulationRec;  { Working EmulationRec record }
+    USR, Direct, DirectIN, Display : Text;  { Text stream }
 
 { (R) 82 Xor 255 = 173 }
 { (E) 69 Xor 234 = 175 }
@@ -142,38 +143,38 @@ Const Numsysfiles = 28;
                 NoTasker,              {single task}
                 Unknown) = Unknown;    {before first call}
 
-Var TextFile : File of Lstr;
-    MailFile : File of MailPtrRec;
-    UFile    : File of UserRec;
-    UHFile   : File of Mstr;
-    MFile    : File of MailRec;
-    UDFile   : File of UDRec;
-    UDIndex  : File of UDIndexREC;
-    AFile    : File of Arearec;
-    BFile    : File of Bulrec;
-    BDFile   : File of Boardrec;
-    BiFile   : File of Sstr;
-    ScanFile : File of NewScanRec;
-    Tofile   : File of TopicRec;
-    CHFile   : File of choicerec;
-    DDFile   : File of Baserec;
-    EFile    : File of entryrec;
-    DoFile   : File of DoorRec;
-    GFile    : File of GroupRec;
-    Logfile  : File of Logrec;
-    USDile   : File of UserSpecsRec;
-    RFile    : File of RumorRec;
-    NFile    : File Of NewsRec;
-    NUVFile  : File Of NuvRec;
-    MNFile   : File Of MultiNodeRec;
-    BLFile   : File Of BBSRec;
-    MNIFile  : File Of Node_Message;
-    EMUFile  : File of EmulationRec;
-    FFile    : File of MailRec;
+Var TextFile : File of Lstr;  { File of Lstr records }
+    MailFile : File of MailPtrRec;  { File of MailPtrRec records }
+    UFile    : File of UserRec;  { File of UserRec records }
+    UHFile   : File of Mstr;  { File of Mstr records }
+    MFile    : File of MailRec;  { File of MailRec records }
+    UDFile   : File of UDRec;  { File of UDRec records }
+    UDIndex  : File of UDIndexREC;  { File of UDIndexREC records }
+    AFile    : File of Arearec;  { File of Arearec records }
+    BFile    : File of Bulrec;  { File of Bulrec records }
+    BDFile   : File of Boardrec;  { File of Boardrec records }
+    BiFile   : File of Sstr;  { File of Sstr records }
+    ScanFile : File of NewScanRec;  { File of NewScanRec records }
+    Tofile   : File of TopicRec;  { File of TopicRec records }
+    CHFile   : File of choicerec;  { File of choicerec records }
+    DDFile   : File of Baserec;  { File of Baserec records }
+    EFile    : File of entryrec;  { File of entryrec records }
+    DoFile   : File of DoorRec;  { File of DoorRec records }
+    GFile    : File of GroupRec;  { File of GroupRec records }
+    Logfile  : File of Logrec;  { File of Logrec records }
+    USDile   : File of UserSpecsRec;  { File of UserSpecsRec records }
+    RFile    : File of RumorRec;  { File of RumorRec records }
+    NFile    : File Of NewsRec;  { File of NewsRec records }
+    NUVFile  : File Of NuvRec;  { File of NuvRec records }
+    MNFile   : File Of MultiNodeRec;  { File of MultiNodeRec records }
+    BLFile   : File Of BBSRec;  { File of BBSRec records }
+    MNIFile  : File Of Node_Message;  { File of Node_Message records }
+    EMUFile  : File of EmulationRec;  { File of EmulationRec records }
+    FFile    : File of MailRec;  { File of MailRec records }
 
-    SysFiles : Array [1..NumSysFiles] of File Absolute Textfile;
+    SysFiles : Array [1..NumSysFiles] of File Absolute Textfile;  { Sys files table }
 
-    TTFile : Text;
+    TTFile : Text;  { Text stream }
 
 Function UnReg : Mstr;
 Procedure UnCrunch (var Addr1,Addr2; BlkLen:Integer);
@@ -246,6 +247,7 @@ implementation
 { (T) 84 Xor 234 = 190 }
 { (A) 65 Xor 250 = 187 }
 
+    { Return Temp. }
     Function UnReg : Mstr;
     VAR Temp:Mstr;
     Begin
@@ -266,6 +268,7 @@ implementation
     End;
 
 
+{ Expand the compressed screen data. }
 Procedure UnCrunch (var Addr1,Addr2; BlkLen:Integer);
 Begin
   InLine ($1E/$C5/$B6/Addr1/$C4/$BE/Addr2/$8B/$8E/BlkLen/$8B/$D7/
@@ -278,22 +281,26 @@ Begin
 	  $74/$02/$E2/$AA/$1F);
 End;
 
+{ Evaluate ScreenColor using B800. }
 Function ScreenColor ( X,Y : Byte) : Byte;
 Begin
   ScreenColor := Mem[ $B800 : X * Y - 1 ];
 End;
 
+{ Evaluate B_ using Strr. }
 Function B_(X:Byte):Sstr;
 VAR B:Byte;
 Begin
   B_:=#27+'['+Strr(X)+'D';
 End;
 
+    { Update csize and free during diskspace. }
     Function diskspace(path:lstr; total:boolean):real;
-    Var drive:Byte;
-      r:registers;
-      csize,free,totalsize:Real;
+    Var drive:Byte;  { Drive for diskspace }
+      r:registers;  { R for diskspace }
+      csize,free,totalsize:Real;  { Csize, free and totalsize for diskspace }
 
+    { Evaluate unsigned for diskspace. }
     Function unsigned(i:Integer):Real;
     Begin
       If i >= 0
@@ -315,8 +322,9 @@ End;
       If total then diskspace:=totalsize else diskspace:=free;
     End;
 
+{ Update CurAttrib and curattrib during ansicolor. }
 procedure ansicolor (attrib:integer);
-var tc:integer;
+var tc:integer;  { Index into colorid }
     W:Byte;
     Temp:String[3];
 const colorid:array [0..7] of byte=(30,34,32,36,31,35,33,37);
@@ -352,6 +360,7 @@ begin
   write (direct,'m')
 end;
 
+{ Call ansicolor from Color. }
 Procedure Color(Foreground,Background : Byte);
 var kr:integer;
 Begin
@@ -359,8 +368,10 @@ Begin
   ansicolor(kr);
 End;
 
+{ Call Show and Lock_UP from Bad_User. }
 Procedure Bad_User;
 
+  { Call SendCHAR for Bad_User. }
   Procedure Show(S:STRING);
   VAR X : BYTE;
   BEGIN
@@ -370,6 +381,7 @@ Procedure Bad_User;
     SendCHAR(Char(19 XOR 25))
   END;
 
+  { Handle Lock_UP for Bad_User. }
   Procedure Lock_UP;
   CONST X : Byte = 1;
   BEGIN
@@ -387,8 +399,9 @@ BEGIN
     THEN Lock_UP;
 END;
 
+{ Update Bad during TrueLength. }
 Function TrueLength(M:Lstr) : Byte;
-Var temp,bad,i:Byte;
+Var temp,bad,i:Byte;  { Temporary, bad and i for TrueLength }
 Begin
   TrueLength := 0;
   I := 1;
@@ -406,12 +419,14 @@ Begin
   TrueLength:=Length(M)-bad+Temp;
 End;
 
+{ Update McStrLength and BackGround during MultiColor. }
 Procedure MultiColor(M:String);
 Const HexStr = '0123456789ABCDEF';
-Var X, Z, ForeGround, BackGround : Byte;
-    A : String[2];
-    SChar : Char;
+Var X, Z, ForeGround, BackGround : Byte;  { X, z, fore ground and back ground for MultiColor }
+    A : String[2];  { Result of UpString }
+    SChar : Char;  { Data written to Direct }
 
+    { Convert hex. }
     Function ConvertHex (S:Sstr) : Byte; { PCB COLOR CODES ARE LAME!! -CB}
     Var X : Byte;
     Begin
@@ -420,7 +435,7 @@ Var X, Z, ForeGround, BackGround : Byte;
       ConvertHex := X;
     End;
 
-Var PCB : String[2];
+Var PCB : String[2];  { Pcb for ConvertHex }
 Begin
   ClearBreak;
   X := 1;
@@ -526,9 +541,10 @@ Begin
   End
 End;
 
+{ Write log and update menu. }
 procedure writelog (m,s:integer; prm:lstr);
 var n:integer;
-    l:logrec;
+    l:logrec;  { Data written to logfile }
 begin
   with l do begin
     menu:=m;
@@ -552,12 +568,14 @@ begin
   write (logfile,l)
 end;
 
+{ Write a line for files30. }
 procedure files30;
 begin
   writeln (usr,'You MUST put FILES=30 in your CONFIG.SYS!');
   exit;
 end;
 
+{ Translate an I/O error code into text. }
 function ioerrorstr (num:integer):lstr;
 var tmp:lstr; ok:boolean;
     x:string[3];
@@ -577,10 +595,11 @@ begin
   If Not ok then ioerrorstr:='ERROR: Cannot be identified!';
 end;
 
+{ Call delete and append from error. }
 procedure error (errorstr,proc,param:lstr);
 var p,n:integer;
     pk:char;
-    tf:text;
+    tf:text;  { File opened using Cfg.DATADIR }
 begin
   n:=ioresult;
   repeat
@@ -612,11 +631,13 @@ begin
   writeln (errorstr)
 end;
 
+{ Call error from fileerror. }
 procedure fileerror (procname,filename:mstr);
 begin
   error ('%I accessing %1 in %P',procname,filename)
 end;
 
+{ Update iocode during che. }
 procedure che;
 var i:integer;
 begin
@@ -632,16 +653,18 @@ begin
   end
 end;
 
+{ Compute urec.timetoday-timeon for the caller. }
 function timeleft:integer;
-var timeon:integer;
+var timeon:integer;  { Timeon for timeleft }
 begin
   timeon:=timer-logontime;
   if timeon<0 then timeon:=timeon+1440;
   timeleft:=urec.timetoday-timeon
 end;
 
+{ Calculate the time remaining before the next event. }
 function timetillevent:integer;
-var n:integer;
+var n:integer;  { Result of timeval }
 begin
   if (length(Cfg.eventtime)=0) or (length(Cfg.eventbatch)=0) or
     (status.timedeventdate = datestr(now))
@@ -651,6 +674,7 @@ begin
   timetillevent:=n
 end;
 
+{ Return TimeTillEvent. }
 function TimeTillNet : Integer;
 Var N : Integer;
 Begin
@@ -664,12 +688,14 @@ Begin
   TimeTillNet := N; }
 end;
 
+{ Set timeleft and update urec.timetoday. }
 procedure settimeleft (tl:integer);
 begin
   {If LogonTime<1 Then LogonTime:=0;}
   urec.timetoday:=timer+tl-logontime
 end;
 
+{ Write output for tab. }
 procedure tab (n:anystr; np:integer);
 var cnt:integer;
 begin
@@ -680,6 +706,7 @@ begin
 {  End Else Write(#27+'['+strr(cnt)+'C');}
 end;
 
+{ Read a yes or no response. }
 function yes:boolean;
 begin
   if length(inpt)=0
@@ -687,6 +714,7 @@ begin
     else yes:=upcase(inpt[1])='Y'
 end;
 
+{ Format a yes or no response. }
 function yesno (b:boolean):sstr;
 begin
   if b
@@ -694,23 +722,26 @@ begin
     else yesno := 'No '
 end;
 
+{ Calculate today's accumulated online time. }
 function timeontoday:integer;
-var timeon:integer;
+var timeon:integer;  { Timeon for timeontoday }
 begin
   timeon:=timer-logontime;
   if timeon<0 then timeon:=timeon+1440;
   timeontoday:=timeon
 end;
 
+{ Test whether fi.handle <> 0. }
 function isopen (var ff):boolean;
-var fi : fib absolute ff;
+var fi : fib absolute ff;  { Fi for isopen }
 begin
   isopen := fi.handle <> 0
 end;
 
+{ Update fi.handle during textclose. }
 procedure textclose (var f:text);
 var n:integer;
-    fi:fib absolute f;
+    fi:fib absolute f;  { Fi for textclose }
 begin
   if isopen(f)
     then system.close (f);
@@ -718,9 +749,10 @@ begin
   n:=ioresult
 end;
 
+{ Update fi.handle during close. }
 procedure close (var ff);
-var f:file absolute ff;
-    fi:fib absolute ff;
+var f:file absolute ff;  { F for close }
+    fi:fib absolute ff;  { Fi for close }
     n:integer;
 begin
   if isopen(f)
@@ -729,6 +761,7 @@ begin
   n:=ioresult
 end;
 
+{ Evaluate withintime using timer and timeval. }
 function withintime (t1,t2:sstr):boolean;
 var t,a,u:integer;
 begin
@@ -744,12 +777,14 @@ begin
     else withintime:=(t>=a) or (t<=u)
 end;
 
+{ Check whether the caller has disconnected. }
 function hungupon:boolean;
 begin
   hungupon:=forcehangup or
   (online and not (carrier or modeminlock or modemoutlock))
 end;
 
+{ Check whether the operator is available. }
 function sysopisavail:boolean;
 begin
   case status.sysopavail of
@@ -759,10 +794,11 @@ begin
   end
 end;
 
+{ Format operator availability for display. }
 function sysopavailstr:sstr;
 const strs:array [available..notavailable] of string[9]=
         ('On      ','Time=','Off     ');
-var tstr:sstr;
+var tstr:sstr;  { Tstr for sysopavailstr }
     tmp:availtype;
 begin
   tstr:=strs[status.sysopavail];
@@ -777,6 +813,7 @@ begin
   sysopavailstr:=tstr
 end;
 
+{ Choose the singular or plural form for the count. }
 function singularplural (n:integer; m1,m2:mstr):mstr;
 begin
   if n=1
@@ -784,16 +821,19 @@ begin
     else singularplural:=m2
 end;
 
+{ Evaluate s using singularplural. }
 function s (n:integer):sstr;
 begin
   s:=singularplural (n,'','s')
 end;
 
+{ Evaluate numthings using strr and singularplural. }
 function numthings (n:integer; m1,m2:mstr):lstr;
 begin
   numthings:=strr(n)+' '+singularplural (n,m1,m2)
 end;
 
+{ Write output for thereisare. }
 procedure thereisare (n:integer);
 begin
   write (^R'There ');
@@ -808,6 +848,7 @@ begin
        end
 end;
 
+{ Call thereisare from thereare. }
 procedure thereare (n:integer; m1,m2:mstr);
 begin
   thereisare (n);
@@ -817,12 +858,14 @@ begin
   writeln ('.')
 end;
 
+{ Use assign for assignbdfile. }
 procedure assignbdfile;
 begin
   assign (bdfile,Cfg.boarddir+'BOARDDIR.'+Strr(MsgConf));
   assign (bifile,Cfg.boarddir+'BDINDEX.'+Strr(MsgConf))
 end;
 
+{ Open bdfile using closebdfile. }
 procedure openbdfile;
 var i:integer;
 begin
@@ -835,6 +878,7 @@ begin
   if i<>0 then formatbdfile
 end;
 
+{ Format bdfile using assignbdfile. }
 procedure formatbdfile;
 begin
   close (bdfile);
@@ -844,27 +888,31 @@ begin
   rewrite (bifile)
 end;
 
+{ Close bdfile. }
 procedure closebdfile;
 begin
   close (bdfile);
   close (bifile)
 end;
 
-var wasopen:boolean;
+var wasopen:boolean;  { Wasopen flag for closebdfile }
 
+{ Open tempbdfile and update wasopen. }
 procedure opentempbdfile;
 begin
   wasopen:=isopen(bdfile);
   if not wasopen then openbdfile
 end;
 
+{ Close tempbdfile. }
 procedure closetempbdfile;
 begin
   if not wasopen then closebdfile
 end;
 
+{ Check for input without consuming it. }
 function keyhit:boolean;
-var r:registers;
+var r:registers;  { R for keyhit }
 begin
   {r.ah:=1;
   intr ($16,r);
@@ -872,8 +920,9 @@ begin
   keyhit:=keypressed;
 end;
 
+{ Read keyboard state through the BIOS. }
 function bioskey:char;
-var r:registers;
+var r:registers;  { R for bioskey }
 begin
   r.ah:=0;
   intr ($16,r);
@@ -882,11 +931,13 @@ begin
     else bioskey:=chr(r.al)
 end;
 
+{ Read a line of text. }
 procedure readline (var xx);
-var a:anystr absolute xx;
-    l:byte absolute xx;
+var a:anystr absolute xx;  { A for readline }
+    l:byte absolute xx;  { L for readline }
     k:char;
 
+  { Move back over the preceding character. }
   procedure backspace;
   begin
     if l>0 then begin
@@ -895,11 +946,13 @@ var a:anystr absolute xx;
     end
   end;
 
+  { Handle eraseall using backspace. }
   procedure eraseall;
   begin
     while l > 0 do backspace
   end;
 
+  { Add character. }
   procedure addchar (k:char);
   begin
     if l<buflen then begin
@@ -922,8 +975,9 @@ begin
   writeln (usr)
 end;
 
+{ Write returnbat using RETURN.BAT. }
 procedure writereturnbat;
-var tf:text;
+var tf:text;  { Text stream for writereturnbat }
     bd:integer;
     tmp:lstr;
 begin
@@ -943,8 +997,9 @@ begin
   writeln (usr,'Type  RETURN  to return to ViSiON/2')
 end;
 
+{ Call stoptimer and writestatus from ensureclosed. }
 procedure ensureclosed;
-var cnt,i:integer;
+var cnt,i:integer;  { Count and i for ensureclosed }
 begin
   stoptimer (status.numminsidle);
   stoptimer (status.numminsused);
@@ -957,8 +1012,9 @@ begin
   end
 end;
 
+{ Close them all. }
 procedure close_them_all(var ff);    { close most open files EXCEPT ff }
-var cnt, i : integer;
+var cnt, i : integer;  { Count and i for close_them_all }
 begin
   i := ioresult;
   for cnt := 6 to numsysfiles do begin
@@ -971,6 +1027,7 @@ begin
   end
 end;
 
+{ Reset the user interrupt flag. }
 procedure clearbreak;
 begin
   break:=false;
@@ -979,6 +1036,7 @@ begin
   nobreak:=false
 end;
 
+{ Update curattrib during ansireset. }
 procedure ansireset;
 begin
   textattr := urec.color1;
@@ -992,14 +1050,16 @@ begin
   curattrib:=0
 end;
 
+{ Write a line for specialmsg. }
 procedure specialmsg (q:anystr);
 begin
   textattr:=9;
   writeln (usr,q);
 end;
 
+{ Read dataarea using VISION-2.DAT. }
 procedure readdataarea;
-var f:file of byte;
+var f:file of byte;  { File opened using cfg.VISIONDIR }
 begin
   assign (f,cfg.VISIONDIR+'VISION-2.DAT');
   reset (f);
@@ -1012,8 +1072,9 @@ begin
     end
 end;
 
+{ Write dataarea using ViSiON-2.DAT. }
 procedure writedataarea;
-var f:file of byte;
+var f:file of byte;  { File opened using Cfg.VISIONDIR }
 begin
   assign (f,Cfg.VISIONDIR+'ViSiON-2.DAT');
   rewrite (f);
@@ -1022,11 +1083,13 @@ begin
   close (f)
 end;
 
+{ Evaluate bars_ok using usebars and urec. }
 function bars_ok : boolean;
 begin
   bars_ok := (usebars in urec.config) AND emul.allowbars;
 end;
 
+{ Compute the percentage for the display. }
 Function Percentage(A,B:Integer):Real;
 Begin
   If (A>0) and (B>0)
@@ -1034,10 +1097,11 @@ Begin
     Else percentage := 0;
 End;
 
+{ Call SwapVectors from ExecuteWithSwap. }
 Procedure ExecuteWithSwap( ProgName : Lstr; Commandline : AnyStr; Force:Boolean);
 {Const SwapLoc : Array[Boolean] of String[7]=('on disk','in EMS');}
 Const SWAPFILE = 'V2SWAP.$$$';
-Var W : Integer;
+Var W : Integer;  { Result of SwapExec }
     S : AnyStr;
 Begin
 
@@ -1071,8 +1135,9 @@ Begin
   End;
 End;
 
+{ Update tasker and directVideo during determine_tasker. }
 procedure determine_tasker;
-var reg : registers;
+var reg : registers;  { Reg for determine_tasker }
 begin
    reg.bx := 0;
    reg.ax := $1022;
@@ -1091,9 +1156,10 @@ begin
    tasker := notasker;
 end;
 
+{ Yield processor time to other tasks. }
 procedure give_up_time;
 var
-   reg:  registers;
+   reg:  registers;  { Reg for give_up_time }
 
 begin
 
@@ -1115,9 +1181,10 @@ begin
    end
 end;
 
+{ Call GetTime and longint from lget_ms. }
 function lget_ms: longint;
 var
-   h,m,s,s1: word;
+   h,m,s,s1: word;  { H, m, s and s1 for lget_ms }
 begin
    GetTime(h,m,s,s1);
    lget_ms  := longint(s1) * longint(10) +      {seconds/100}
@@ -1126,11 +1193,12 @@ begin
                longint(h)  * longint(3600000);  {hours}
 end;
 
+{ Update start and finish during delay. }
 procedure delay(ms: longint);
 var
-   finish:  longint;
-   start:   longint;
-   now:     longint;
+   finish:  longint;  { Finish for delay }
+   start:   longint;  { Start for delay }
+   now:     longint;  { Now for delay }
 
 begin
    start := lget_ms;
@@ -1143,6 +1211,7 @@ begin
          (now < start);       {midnight rolover!}
 end;
 
+{ Return temp. }
 function total_valu(s:string) : longint;
 var temp : longint;
     x : byte;

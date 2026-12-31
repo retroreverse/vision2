@@ -77,25 +77,29 @@ implementation
   Procedure Attribute(Col,Row,Attr:byte; Number:Word); external;
   {$F-}
 
+  { Evaluate ColorScreen using BaseOfScreen and B800. }
   Function ColorScreen: boolean;
   {}
   begin
       ColorScreen := (BaseOfScreen = $B800);
   end; {of func ColorScreen}
 
+  { Evaluate Attr for FASTTTT5. }
   Function Attr(F,B:byte):byte;
   {converts foreground(F) and background(B) colors to combined Attribute byte}
   begin
       Attr := (B Shl 4) or F;
   end;  {Func Attr}
 
+  { Call Fastwrite from ColWrite. }
   Procedure ColWrite(Col,Row:byte; St:StrScreen);
   begin
       Fastwrite(Col,Row,attr(FCol,BCol),St);
   end;
 
+  { Update Col and Row during FWrite. }
   Procedure FWrite(St:StrScreen);
-  var Col,Row : byte;
+  var Col,Row : byte;  { Column and row for FWrite }
   begin
       Col := WhereX;
       Row := WhereY;
@@ -103,8 +107,9 @@ implementation
       GotoXY(Col+length(St),Row);
   end;
 
+  { Update Col and Row during FWriteLN. }
   Procedure FWriteLN(St:StrScreen);
-  var Col,Row : byte;
+  var Col,Row : byte;  { Column and row for FWriteLN }
   begin
       Col := WhereX;
       Row := WhereY;
@@ -114,6 +119,7 @@ implementation
 
   
 
+  { Call Attribute from Attrib. }
   Procedure Attrib(X1,Y1,X2,Y2,F,B:byte);
   {changes color attrib at specified coords}
   var
@@ -126,6 +132,7 @@ implementation
   end; {Proc Attrib}
 
 
+  { Call Fastwrite and sound from Clickwrite. }
   Procedure Clickwrite(Col,Row,F,B:byte; St:StrScreen);
   {writes text to the screen with a click!}
   var
@@ -141,9 +148,10 @@ implementation
       end;
   end;
 
+  { Repeat the supplied text the requested number of times. }
   Function Replicate(N : byte; Character:char):StrScreen;
   {returns a string with Character repeated N times}
-  var tempstr : StrScreen;
+  var tempstr : StrScreen;  { Tempstr for Replicate }
   begin
       If N = 0 then
          TempStr := ''
@@ -157,10 +165,11 @@ implementation
       Replicate := Tempstr;
   end;
 
+  { Clear text and update Attrib. }
   Procedure ClearText(x1,y1,x2,y2,F,B:integer);
   var
     Y : integer;
-    attrib : byte;
+    attrib : byte;  { Attrib from attr }
   begin
       If x2 > 80 then x2 := 80;
       Attrib := attr(F,B);
@@ -168,19 +177,21 @@ implementation
           Fastwrite(X1,Y,attrib,replicate(X2-X1+1,' '));
   end;   {cleartext}
 
+  { Clear line using Fastwrite. }
   Procedure ClearLine(Y,F,B:integer);
   begin
       Fastwrite(1,Y,attr(F,B),replicate(80,' '));
   end;
 
+  { Update corner1 and corner2 during Box. }
   Procedure Box(X1,Y1,X2,Y2,F,B,boxtype:integer);
   {Draws a box on the screen}
   var
     I:integer;
-    corner1,corner2,corner3,corner4,
-    horizline,
-    vertline : char;
-    attrib : byte;
+    corner1,corner2,corner3,corner4,  { Corner1, corner2, corner3 and corner4 for Box }
+    horizline,  { Horizline for Box }
+    vertline : char;  { Vertline for Box }
+    attrib : byte;  { Attrib from attr }
   begin
       case boxtype of
       0:begin
@@ -245,6 +256,7 @@ implementation
     FastWrite(X2,Y2,attrib,corner4);
   end; {Proc Box}
 
+  { Call Box and ClearText from FBox. }
   Procedure FBox(X1,Y1,X2,Y2,F,B,boxtype:integer);
   {Draws a box and clears text within Box frame}
   begin
@@ -252,9 +264,10 @@ implementation
       ClearText(succ(X1),succ(Y1),pred(X2),pred(Y2),F,B);
   end;
 
+  { Update Ratio and TX2 during GrowFBox. }
   Procedure GrowFBox(X1,Y1,X2,Y2,F,B,boxtype:integer);
   {Draws exploding filled box!}
-  var I,TX1,TY1,TX2,TY2,Ratio : integer;
+  var I,TX1,TY1,TX2,TY2,Ratio : integer;  { I through ratio for GrowFBox }
   begin
       If 2*(Y2 -Y1 +1) > X2 - X1 + 1 then
          Ratio :=   2
@@ -285,11 +298,12 @@ implementation
       FBox(TX1,TY1,TX2,TY2,F,B,BoxType);
   end;
 
+  { Update Attrib during HorizLine. }
   procedure HorizLine(X1,X2,Y,F,B,lineType : byte);
   var
     I : integer;
-    Horizline : char;
-    attrib : byte;
+    Horizline : char;  { Horizline for HorizLine }
+    attrib : byte;  { Attrib from attr }
   begin
       case LineType of                     {5.00a}
       0       : HorizLine := ' ';
@@ -304,11 +318,12 @@ implementation
          FastWrite(X1,Y,attrib,replicate(X1-X2+1,Horizline));
   end;   {horizline}
 
+  { Update Attrib during VertLine. }
   Procedure VertLine(X,Y1,Y2,F,B,lineType : byte);
   var
     I : integer;
-    vertline : char;
-    attrib : byte;
+    vertline : char;  { Vertline for VertLine }
+    attrib : byte;  { Attrib from attr }
   begin
       case LineType of                {5.00a}
       0       : VertLine := ' ';
@@ -323,16 +338,19 @@ implementation
          For I := Y2 to Y1 do Fastwrite(X,I,Attrib,Vertline);
   end;   {vertline}
 
+  { Write text at the supplied screen coordinates. }
   Procedure WriteAT(X,Y,F,B:integer;St:StrScreen);
   begin
       Fastwrite(X,Y,attr(F,B),St);
   end;
 
+  { Write center using Fastwrite. }
   Procedure WriteCenter(LineNO,F,B:integer;St:StrScreen);
   begin
       Fastwrite(40 - length(St) div 2,Lineno,attr(F,B),St);
   end;
 
+  { Write between using WriteAT. }
   Procedure WriteBetween(X1,X2,Y,F,B:byte;St:StrScreen);
   var X : integer;
   begin
@@ -345,10 +363,11 @@ implementation
       end;
   end;
 
+  { Write vert using Fastwrite. }
   Procedure WriteVert(X,Y,F,B:integer;ST : StrScreen);
   var
     I:integer;
-    Tempstr:StrScreen;
+    Tempstr:StrScreen;  { Tempstr for WriteVert }
   begin
       If length(St) > 26 - Y then delete(St,27 - Y,80);
       For I := 1 to length(St) do
@@ -358,9 +377,10 @@ implementation
       end;
   end;
 
+  { Check for an EGA or VGA display. }
   Function EGAVGASystem: boolean;
   {}
-  var  Regs : registers;
+  var  Regs : registers;  { Regs for EGAVGASystem }
   begin
       with Regs do
       begin
@@ -388,10 +408,11 @@ implementation
      end; {with}
   end; {of func NoSnowSystem}
 
+  { Retrieve video mode using Intr. }
   Function Get_Video_Mode:byte;
   {}
   var
-     Regs : registers;
+     Regs : registers;  { Regs for Get_Video_Mode }
   begin
       with Regs do
       begin
@@ -401,6 +422,7 @@ implementation
       end; {with}
   end; {of proc Video_Mode}
 
+  { Initialize fast ttt and update BaseOfScreen. }
   Procedure InitFastTTT;
   begin
       if Get_Video_Mode = 7 then

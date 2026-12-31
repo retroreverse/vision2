@@ -1,10 +1,11 @@
+{ Board directory utility. }
 Program Fuck;
 
 Uses Dos, Gentypes;
 
-Var F : File of BoardRec;
-    B : BoardRec;
-    X : byte;
+Var F : File of BoardRec;  { File of BoardRec records }
+    B : BoardRec;  { Working BoardRec record }
+    X : byte;  { X in FUCK }
 
 begin
   assign(F,'BOARDDIR.2');

@@ -1,3 +1,4 @@
+{ Interactive configuration editor. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit configur;
@@ -17,6 +18,7 @@ implementation
 const colorstr:array [0..7] of string[7]=
         ('Black','Blue','Green','Cyan','Red','Magenta','Yellow','White');
 
+{ Retrieve colorvar. }
 procedure getcolorvar (attr:byte; var fg,bk:integer; var hi,bl:boolean);
 begin
   fg:=attr and 7;
@@ -25,9 +27,10 @@ begin
   bl:=(attr and 128)=128
 end;
 
+{ Write colorstr using getcolorvar. }
 procedure writecolorstr (a:byte);
-var fg,bk:integer;
-    hi,bl:boolean;
+var fg,bk:integer;  { Fg and bk for writecolorstr }
+    hi,bl:boolean;  { Hi and bl flag for writecolorstr }
 begin
   getcolorvar (a,fg,bk,hi,bl);
   ansicolor (a);
@@ -37,11 +40,13 @@ begin
   if bk>0 then write (' on ',colorstr[bk])
 end;
 
+{ Retrieve attrib. }
 function getattrib (fg,bk:integer; hi,bl:boolean):byte;
 begin
   getattrib:=fg+(byte(hi) shl 3)+(bk shl 4)+(byte(bl) shl 7)
 end;
 
+{ Convert the color selection to an attribute. }
 function colorval (str:mstr):integer;
 var cnt:integer;
 begin
@@ -57,6 +62,7 @@ begin
     end
 end;
 
+{ Call Goxy and ansicolor from badcolor. }
 procedure badcolor;
 var cnt:integer;
 begin
@@ -73,10 +79,12 @@ begin
   end;
 end;
 
+{ Read the selected color attribute. }
 procedure getcolor (prompt:mstr; var a:byte);
 
+  { Retrieve acolor and update inpt. }
   procedure getacolor (var q:integer; prompt:mstr);
-  var n:integer;
+  var n:integer;  { Result of colorval }
   begin
     repeat
       Write(#27+'[s');
@@ -98,8 +106,8 @@ procedure getcolor (prompt:mstr; var a:byte);
     until n<>-1
   end;
 
-var fg,bk:integer;
-    hi,bl:boolean;
+var fg,bk:integer;  { Fg and bk for getacolor }
+    hi,bl:boolean;  { Hi and bl flag for getacolor }
 begin
   if not (ansigraphics in urec.config) then begin
     writeln ('You must have ANSI emulation to see color.');
@@ -114,8 +122,9 @@ begin
   a:=getattrib (fg,bk,hi,bl)
 end;
 
+{ Retrieve prompt and update Urec.Prompt. }
 Procedure GetPrompt;
-Var A:AnyStr; B : Word;
+Var A:AnyStr; B : Word;  { A for GetPrompt }
 Begin
   WriteHdr('Prompt Configuration...');
   Writeln(^O'|MN'^S': Menu Name');
@@ -145,8 +154,9 @@ Begin
   End;
 End;
 
+   { Update Buflen and Fore during NewColor. }
    Procedure NewColor(VAR A:Byte);
-   Var Fore,Back,Total:Byte;
+   Var Fore,Back,Total:Byte;  { Fore, back and total for NewColor }
    Begin
      Buflen:=2;
      Write(#27+'[s');
@@ -168,8 +178,10 @@ End;
 
 { procedure configure; }
 
+{ Handle options using linefeeds and eightycols. }
 procedure options (c:configtype; var prompt,onstr,offstr:lstr);
 
+  { Update prompt and onstr for options. }
   procedure ret (x1,x2,x3:lstr);
   begin
     prompt:=x1;
@@ -191,9 +203,10 @@ begin
   end
 end;
 
+{ Retrieve thing and update urec.config. }
 procedure getthing (c:configtype);
-var n:integer;
-    name,onstr,offstr:lstr;
+var n:integer;  { Result of valu }
+    name,onstr,offstr:lstr;  { Name, onstr and offstr for getthing }
 begin
   options (c,name,onstr,offstr);
   writehdr (name);
@@ -212,6 +225,7 @@ begin
   end
 end;
 
+{ Update urec.config during emulation. }
 procedure emulation;
 begin
   Writeln;
@@ -227,8 +241,9 @@ begin
   end
 end;
 
+{ Retrieve displaylen and update urec.displaylen. }
 procedure getdisplaylen;
-var v:integer;
+var v:integer;  { Result of valu }
 begin
   writeln ('Current display length is: '^S,urec.displaylen);
   writestr (^M'Enter new display length:');
@@ -239,11 +254,12 @@ begin
     else urec.displaylen:=v
 end;
 
+{ Update n.newscanconfig during configurenewscan. }
 procedure configurenewscan;
-var bd:boardrec;
+var bd:boardrec;  { Data read from bdfile }
     bn:integer;
-    ac:accesstype;
-    n:newscanrec;
+    ac:accesstype;  { Result of getuseraccflag }
+    n:newscanrec;  { Working newscanrec record }
 begin
   opentempbdfile;
   getscanrec(n,msgconf);
@@ -264,6 +280,7 @@ begin
   WriteScanRec(N,MsgConf);
 end;
 
+{ Call tab from showit. }
 procedure showit (s,v:lstr);
 begin
   if break then exit;
@@ -271,9 +288,10 @@ begin
   writeln (^S,v)
 end;
 
+{ Show thing using options. }
 procedure showthing (c:configtype);
 var n:integer;
-    name,onstr,offstr:lstr;
+    name,onstr,offstr:lstr;  { Name, onstr and offstr for showthing }
 begin
   if break then exit;
   options (c,name,onstr,offstr);
@@ -285,6 +303,7 @@ begin
   writeln
 end;
 
+{ Show emulation using showit. }
 procedure showemulation;
 var q:lstr;
 begin
@@ -296,11 +315,13 @@ begin
   showit ('Terminal Type',q)
 end;
 
+{ Show displaylen using showit. }
 procedure showdisplaylen;
 begin
   showit ('Display length',strr(urec.displaylen))
 end;
 
+{ Show color using writecolorstr. }
 procedure showcolor (prompt:mstr; attr:byte);
 begin
   if break then exit;
@@ -309,6 +330,7 @@ begin
   writeln
 end;
 
+{ Restore old colors and update Urec.Color1. }
 Procedure RestoreOldColors;
 Begin
   AnsiCls;
@@ -328,6 +350,7 @@ Begin
   HoldScreen;
 End;
 
+{ Call writehdr and showthing from yourstatus. }
 procedure yourstatus;
 begin
   writehdr ('Your Configuration');
@@ -352,23 +375,25 @@ begin
   end
 end;
 
+{ Access CONFIG.NFO and CONFIG.ANS. }
 Procedure DoItYerSelfConfig;
 
 Type Cords = Array[1..2] of Byte;
      XyRec = Record
-       Name,Pass,Phon,AskN,Bars,FSEd,
-       HotK,Emul,Rums,Note,More,Col1,Col2,
-       Col3,Col4,Col5,Col6,Col7,Go:Cords;
+       Name,Pass,Phon,AskN,Bars,FSEd,  { Name, pass, phon, ask n, bars and fs ed in XyRec }
+       HotK,Emul,Rums,Note,More,Col1,Col2,  { Hot k, emul, rums, note, more, col1 and col2 in XyRec }
+       Col3,Col4,Col5,Col6,Col7,Go:Cords;  { Col3 through go in XyRec }
      End;
 
-Var Xy : XyRec;
-    DefCol : Byte;
+Var Xy : XyRec;  { Working XyRec record }
+    DefCol : Byte;  { Default column from Valu }
     K : Char;
-    T : Text;
+    T : Text;  { File opened using Cfg.TextFileDir }
     L : String;
-    NewPW : Mstr;
-    DoAgain : Boolean;
+    NewPW : Mstr;  { New pw for DoItYerSelfConfig }
+    DoAgain : Boolean;  { Do again flag for DoItYerSelfConfig }
 
+    { Handle AssignXy using Temp and Valu. }
     Procedure AssignXy(VAR What:Cords);
     Var X,Y:Byte;
         Temp:Sstr;
@@ -388,6 +413,7 @@ Var Xy : XyRec;
       What[2]:=Y;
     End;
 
+    { Call GoXy for DoItYerSelfConfig. }
     Procedure Show(S:String; XY:Cords);
     Begin
       If (Xy[1]=0) or (Xy[2]=0) Then Exit;
@@ -395,6 +421,7 @@ Var Xy : XyRec;
       Write(Direct,S);
     End;
 
+    { Show emul using Goxy. }
     Procedure ShowEmul;
     Var S:Sstr;
     Begin
@@ -411,6 +438,7 @@ Var Xy : XyRec;
     Write(Direct,S);
    End;
 
+   { Call GoXy and ShowColor for DoItYerSelfConfig. }
    Procedure Color(Col:Byte; XY:Cords);
    Begin
      If (Xy[1]=0) or (Xy[2]=0) Then Exit;
@@ -418,6 +446,7 @@ Var Xy : XyRec;
      ShowColor('',Col);
    End;
 
+   { Update Urec.Config for DoItYerSelfConfig. }
    Procedure Alternate(XY:Cords; C:ConfigType);
    Begin
      If (Xy[1]=0) or (Xy[2]=0) Then Exit;
@@ -427,6 +456,7 @@ Var Xy : XyRec;
      Show(YesNo(C in Urec.Config),XY);
    End;
 
+   { Call GoXy and NewColor for DoItYerSelfConfig. }
    Procedure DoColor(XY:Cords; VAR Col:Byte);
    Begin
      If (Xy[1]=0) or (Xy[2]=0) Then Exit;
@@ -837,7 +867,7 @@ end.
 
 
 var q:integer;
-    usefullscreen:Boolean;
+    usefullscreen:Boolean;  { Usefullscreen flag for DoColor }
 begin
   usefullscreen:=false;
   DefYes:=True;

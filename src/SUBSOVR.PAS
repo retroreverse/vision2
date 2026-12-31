@@ -1,3 +1,4 @@
+{ Progress display and node updates. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 Unit SubsOvr;
@@ -23,9 +24,10 @@ Implementation
 Uses Dos, Crt, MNET, ConfigRt, StatRet, GenSubs, Windows, Video, Subs1,
      TextRet, UserRet;
 
+{ Call AnsiColor and AnsiReset from PercentBar. }
 Procedure PercentBar(First,Z:Mstr);
 Var B:Byte;
-    Temp,Temp2:Real;
+    Temp,Temp2:Real;  { Temporary and temp2 for PercentBar }
     T:LongInt;
 Begin
   AnsiColor(9);
@@ -49,11 +51,12 @@ Begin
   AnsiReset;
 End;
 
+{ Update node using MULTNODE.DAT. }
 Procedure UpdateNode(Status:Mstr);
 Const DefRec : MultiNodeRec = (Name:'[ Open Line ]';Status:'Waiting For Call';
                                AC:'N/A';Baud:'None');
-Var M : MultiNodeRec;
-    Stat : Mstr;
+Var M : MultiNodeRec;  { Working MultiNodeRec record }
+    Stat : Mstr;  { Stat for UpdateNode }
 Begin
   If NOT IsOpen(MNFile) Then
     Begin
@@ -77,6 +80,7 @@ Begin
   End;
 End;
 
+{ Update texttrap during abortttfile. }
 procedure abortttfile (er:integer);
 var n:integer;
 begin
@@ -86,6 +90,7 @@ begin
   n:=ioresult
 end;
 
+{ Open ttfile and update texttrap. }
 procedure openttfile;
 var n:integer;
 begin
@@ -96,6 +101,7 @@ begin
     else abortttfile (n)
 end;
 
+{ Update status.sysopavail during toggleavail. }
 procedure toggleavail;
 begin
   if status.sysopavail=notavailable
@@ -103,6 +109,7 @@ begin
     else status.sysopavail:=succ(status.sysopavail)
 end;
 
+{ Toggle temporary sysop and update Ulvl. }
 Procedure ToggleTempSysop;
 Begin
   If TempSysop
@@ -115,6 +122,7 @@ Begin
   TempSysop := Not TempSysop
 End;
 
+{ Update Ran during Line_Noise. }
 Procedure Line_Noise;
 Var Ran : Byte;
     K : Char;
@@ -131,6 +139,7 @@ Begin
  End;
 End;
 
+{ Toggle text trap using openttfile. }
 Procedure ToggleTextTrap;
 var n:integer;
 begin
@@ -145,6 +154,7 @@ begin
     else openttfile
 end;
 
+{ Toggle bottom line and update UseBottom. }
 Procedure Toggle_BottomLine;
 Var X,Y : Byte;
     S : Screens;
@@ -193,8 +203,9 @@ Begin
     Bottomline;
 End;
 
+{ Update OldX and OldY during Average. }
 Procedure Average(Title,Suffix:Mstr; I,U:Integer);
-VAR OldX,OldY : Byte;
+VAR OldX,OldY : Byte;  { Old x and old y for Average }
 Begin
   If Title>'' then Writeln(^S'- '+title+' -');
    OldX:=WhereX; OldY:=WhereY;
@@ -210,16 +221,18 @@ Begin
    Writeln;
 End;
 
+{ Show infoforms using nread. }
 procedure showinfoforms (uname:mstr; a:byte);  { UNAME='' shows all }
-var lnum,un,cnt,s:integer;
-    u:userrec;
+var lnum,un,cnt,s:integer;  { Lnum, un, count and s for showinfoforms }
+    u:userrec;  { Working userrec record }
 
+  { Show one using FORMS.TXT and FORMS.MAP. }
   procedure showone(a:byte);
-  var ff:text;
+  var ff:text;  { File opened using fn }
       fn:lstr;
-      me:message;
+      me:message;  { Me for showone }
       k:char;
-      found:boolean;
+      found:boolean;  { Indicates a matching entry }
   begin
     if u.infoform[a]=-1 then begin
       writeln (^B'That user has no information form.');

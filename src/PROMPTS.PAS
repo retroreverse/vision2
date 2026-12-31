@@ -1,3 +1,4 @@
+{ Prompt display and BIOS keyboard input. }
 unit prompts;
 
 {$R-,S-,I-,D-,F+,V-,B-,L+}
@@ -13,12 +14,12 @@ type prompttype=(number,strng,yesno,command);
      promptrecptr=^promptrec;
      chars79=string[79];
      promptrec=record
-       ptype:prompttype;
-       r1,r2:integer;
-       x,y,len,inputwid:integer;
-       text:string[80];
-       yesnostr:array [false..true] of string[15];
-       next,prev:promptrecptr;
+       ptype:prompttype;  { +0x00 Ptype in promptrec }
+       r1,r2:integer;  { R1 and r2 in promptrec }
+       x,y,len,inputwid:integer;  { X, y, length and inputwid in promptrec }
+       text:string[80];  { Text in promptrec }
+       yesnostr:array [false..true] of string[15];  { Yesnostr entries in promptrec }
+       next,prev:promptrecptr;  { Next and previous in promptrec }
        case prompttype of
          command:(dataptr:pointer);
          number:(numberptr:^integer);
@@ -27,8 +28,8 @@ type prompttype=(number,strng,yesno,command);
      end;
 
      promptset=record
-       barcolor,datacolor,choicecolor:integer;
-       first,last,current:promptrecptr
+       barcolor,datacolor,choicecolor:integer;  { +0x00 Barcolor, datacolor and choicecolor in promptset }
+       first,last,current:promptrecptr  { First, last and current in promptset }
      end;
 
 procedure beginprompts (var p:promptset);
@@ -48,12 +49,13 @@ function bioswait:char;
 function bioslook:char;
 
 implementation
-Var CC:integer;
+Var CC:integer;  { Cc in PROMPTS }
 
+{ Compute A+B for the caller. }
 Function Cool:chars79;
 VAR S:String[215];
-    S2:String[85];
-    A,B:String[80];
+    S2:String[85];  { S2 for Cool }
+    A,B:String[80];  { A and b for Cool }
     W:Integer;
 BEGIN
   S:='ViSiON/2 - "The Revision"  Staff - Programming: Crimson Blade, '+ (*62*)
@@ -84,8 +86,9 @@ BEGIN
   IF cc>287 then cc:=1;
 END;
 
+{ Check the BIOS keyboard buffer. }
 function bioslook:char;    (* Returns 255 if not keypressed *)
-var r:registers;
+var r:registers;  { R for bioslook }
 begin
   if keypressed then begin
     r.ah:=1;
@@ -96,6 +99,7 @@ begin
   end else bioslook:=#255
 end;
 
+{ Wait for keyboard input. }
 function bioswait:char;    (* Waits for a key but doesn't take it out *)
 var k:char;
 begin
@@ -105,8 +109,9 @@ begin
   bioswait:=k
 end;
 
+{ Read keyboard state through the BIOS. }
 function bioskey:char;
-var r:registers;
+var r:registers;  { R for bioskey }
 begin
   bioskey:=GetKey;
   {
@@ -118,6 +123,7 @@ begin
   }
 end;
 
+{ Update p.barcolor and p.datacolor during beginprompts. }
 procedure beginprompts (var p:promptset);
 begin
   with curwindowptr^ do begin
@@ -130,10 +136,11 @@ begin
   p.current:=nil
 end;
 
+{ Add prompt and update p.first. }
 procedure addprompt (var p:promptset; t:prompttype; var data; xx,yy:integer;
                      ptext:string);
 var n:integer;
-    np:promptrecptr;
+    np:promptrecptr;  { Np for addprompt }
 begin
   new (np);
   if p.first=nil
@@ -179,11 +186,13 @@ begin
   end
 end;
 
+{ Set inputwid. }
 procedure setinputwid (var p:promptset; n:integer);
 begin
   p.last^.inputwid:=n
 end;
 
+{ Evaluate promptstr using ptype and number. }
 function promptstr (var p:promptrec):string;
 begin
   with p do
@@ -195,8 +204,9 @@ begin
     end
 end;
 
+{ Draw aprompt. }
 procedure drawaprompt (var ps:promptset; var p:promptrec);
-var val:string[80];
+var val:string[80];  { Val for drawaprompt }
 begin
   with p do begin
     if inputwid>80 then begin
@@ -214,14 +224,16 @@ begin
   end
 end;
 
+{ Draw prompt using drawaprompt. }
 procedure drawprompt (var p:promptset);
 begin
   if p.last<>nil
     then drawaprompt (p,p.last^)
 end;
 
+{ Draw prompts using drawaprompt. }
 procedure drawprompts (var p:promptset);
-var pp,cnt,ns:promptrecptr;
+var pp,cnt,ns:promptrecptr;  { Pp, count and ns for drawprompts }
 begin
   pp:=p.first;
   if pp=nil then exit;
@@ -231,12 +243,14 @@ begin
   until pp=p.first
 end;
 
+{ Call colorregion from useprompts. }
 function useprompts (var p:promptset):integer;
-var done:boolean;
+var done:boolean;  { Signals completion of the loop }
     k:char;
-    cp:promptrecptr;
+    cp:promptrecptr;  { Cp for useprompts }
 const inputable:set of prompttype=[strng,number];
 
+  { Update useprompts and p.current for useprompts. }
   procedure imdone (retval:integer);
   begin
     useprompts:=retval;
@@ -244,6 +258,7 @@ const inputable:set of prompttype=[strng,number];
     done:=true
   end;
 
+  { Retrieve input and update buflen. }
   procedure getinput;
   var x:string;
   begin
@@ -262,8 +277,9 @@ const inputable:set of prompttype=[strng,number];
     end
   end;
 
+  { Call imdone for useprompts. }
   procedure selected;
-  var pp:promptrecptr;
+  var pp:promptrecptr;  { Pp for selected }
       n:integer;
   begin
     pp:=p.first;
@@ -276,6 +292,7 @@ const inputable:set of prompttype=[strng,number];
     imdone (n)
   end;
 
+  { Call getinput and setdefaultinput for useprompts. }
   procedure normal (k:char);
   begin
     if (k>=#32) and (k<=#255) and (cp^.ptype in inputable) then begin
@@ -296,6 +313,7 @@ const inputable:set of prompttype=[strng,number];
     end
   end;
 
+  { Call selected for useprompts. }
   procedure extended (code:integer);
   var k:char;
   begin
@@ -348,8 +366,9 @@ begin
   until done
 end;
 
+{ Update p.first during freeprompts. }
 procedure freeprompts (var p:promptset);
-var pp,n:promptrecptr;
+var pp,n:promptrecptr;  { Pp and n for freeprompts }
 begin
   pp:=p.first;
   if pp=nil then exit;
@@ -361,11 +380,13 @@ begin
   p.first:=nil
 end;
 
+{ Call beginprompts from beginchoices. }
 procedure beginchoices (var p:promptset);
 begin
   beginprompts (p)
 end;
 
+{ Add choice using addprompt. }
 procedure addchoice (var p:promptset; ptext:string);
 var y:integer;
 begin
@@ -375,6 +396,7 @@ begin
   addprompt (p,command,p,2,y,ptext)
 end;
 
+{ Call drawprompts from usechoices. }
 function usechoices (var p:promptset):integer;
 var n:integer;
     k:char;
@@ -385,6 +407,7 @@ begin
   until bioskey in [#27,#13]
 end;
 
+{ Call freeprompts from freechoices. }
 procedure freechoices (var p:promptset);
 begin
   freeprompts (p)

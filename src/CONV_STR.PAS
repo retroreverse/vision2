@@ -1,3 +1,4 @@
+{ Fixed-length string table conversion. }
 {$I-}
 {$M 20480,0,0}
 
@@ -8,9 +9,9 @@ Type String80 = String[80];
 
 Const MaxString = 181;
 
-Var D : Alot_of_Strings;
-    F : File Of String80;
-    Total : Integer;
+Var D : Alot_of_Strings;  { D in CONV_STR }
+    F : File Of String80;  { File of String80 records }
+    Total : Integer;  { Total in CONV_STR }
 
 Begin
 

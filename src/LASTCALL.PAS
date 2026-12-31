@@ -1,11 +1,14 @@
+{ Show lastcallers and update break. }
+{ Recent caller display. }
 procedure showlastcallers;
-var qf:file of lastrec;
-    cnt,A:integer;
-    l:lastrec;
-    temp,temp1:String;
-    SpaceChar:Char;
-    AddSpaces:Boolean;
+var qf:file of lastrec;  { File opened using Cfg.DATADIR }
+    cnt,A:integer;  { Count and a for showlastcallers }
+    l:lastrec;  { Working lastrec record }
+    temp,temp1:String;  { Temporary and temp1 for showlastcallers }
+    SpaceChar:Char;  { Space character for showlastcallers }
+    AddSpaces:Boolean;  { Add spaces flag for showlastcallers }
 
+      { Handle Fill using Temp and AddSpaces. }
       Procedure Fill(Len:Byte; Str:Mstr);
       Var X:Byte;
       Begin
@@ -15,7 +18,7 @@ var qf:file of lastrec;
         End;
       End;
 
-Var BoardAc:String[3];
+Var BoardAc:String[3];  { Board ac for Fill }
 begin
   assign (qf,Cfg.DATADIR+'Callers');
   reset (qf);

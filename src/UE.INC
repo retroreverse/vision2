@@ -1,3 +1,5 @@
+{ Draw user editor using Uncrunch. }
+{ User editor interface. }
 Procedure DrawUserEditor;
 const
   IMAGEDATA_WIDTH=80;

@@ -43,9 +43,9 @@ type
      Pull_Hook = Procedure(var Ch: char; Main, Sub :byte);
     {$ENDIF}
     MenuDisplay = record
-		     TopX:byte;
-		     TopY:byte;
-		     Style:byte;
+		     TopX:byte;  { +0x00 Top x in MenuDisplay }
+		     TopY:byte;  { Top y in MenuDisplay }
+		     Style:byte;  { Style in MenuDisplay }
 		     FCol: byte;       {normal option foreground color}
 		     BCol: byte;       {normal option background color}
 		     CCol: byte;       {color of first Character}
@@ -58,9 +58,9 @@ type
 		     RightChar   : char;     {right-hand topic highlight character}
 		     AllowEsc    : boolean; {is Escape key operative}
 		     RemoveMenu  : boolean;{clear screen on exit}
-		     AlwaysDown : boolean;
+		     AlwaysDown : boolean;  { Always down flag in MenuDisplay }
 		     {$IFNDEF VER40}
-		     Hook         : Pull_hook;
+		     Hook         : Pull_hook;  { Hook in MenuDisplay }
 		     {$ENDIF}
 		  end;
 Const
@@ -69,10 +69,10 @@ Const
     MainInd = '\';           {symbol that indicates main menu description}
 
 Var
-  PTTT : MenuDisplay;
+  PTTT : MenuDisplay;  { Pttt in PULLTTT5 }
 
   {$IFDEF VER40}
-  PM_UserHook : pointer;
+  PM_UserHook : pointer;  { Pointer to pm user hook storage }
   {$ENDIF}
 
 {$IFNDEF VER40}
@@ -86,6 +86,7 @@ Implementation
 
   {$IFNDEF VER40}
   {$F+}
+  { Leave the caller state unchanged in this empty hook. }
   Procedure No_Hook(var Ch: char; Main, Sub :byte);
   {}
   begin
@@ -94,10 +95,12 @@ Implementation
   {$ENDIF}
 
    {$IFDEF VER40}
+   { Handle CallFromPM using PM_UserHook. }
    Procedure CallFromPM(var Ch: char; Main, Sub :byte);
 	  Inline($FF/$1E/PM_UserHook);
    {$ENDIF}
 
+   { Update PM_UserHook and Hook during Default_Settings. }
    Procedure Default_Settings;
    begin
        {$IFDEF VER40}
@@ -141,6 +144,7 @@ Implementation
   end; {Proc Default_Settings}
 
 
+{ Update Finished and PickM during Pull_Menu. }
 Procedure Pull_Menu(Definition: Pull_Array; var PickM, PickS:byte);
 const
     CursUp = #200  ;  CursDown = #208  ;  CursLeft = #203  ;   CursRight = #205;
@@ -150,12 +154,12 @@ const
 type
    Sub_details = record
 		    Text:  Array[0..Max_SubPicks] of string[Max_Pull_Width];     {5.01}
-		    Total: byte;
-		    Width: byte;
-		    LastPick: byte;
+		    Total: byte;  { Total in Sub_details }
+		    Width: byte;  { Horizontal extent }
+		    LastPick: byte;  { Last pick in Sub_details }
 		 end;
 var
-  Submenu  : array [1..Max_MainPicks] of Sub_Details;
+  Submenu  : array [1..Max_MainPicks] of Sub_Details;  { Submenu table for Pull_Menu }
   Tot_main : byte;              {total number of main picks}
   Main_Wid : byte;              {width of main menu box}
   Finished,                     {has user selected menu option}
@@ -163,7 +167,7 @@ var
   ChM,ChT      : char;          {keypressed character}
   X1, Y1, X2, Y2 : byte;        {lower menu borders}
   Cap,Count      : byte;        {used to check if letter pressed = first char}
-  Saved_Screen : Pointer;
+  Saved_Screen : Pointer;  { Pointer to saved screen storage }
   I                 : integer;
   TLchar,           {border submenu upper left char}
   TRchar,           {border submenu upper right char}
@@ -176,6 +180,7 @@ var
   Horizchar:char;   {border horiz char}
 
 
+    { Write a line for Pull_Menu. }
     Procedure PullError(No : byte);
     var M : string;
     begin
@@ -194,6 +199,7 @@ var
 	Halt(12);           {5.01}
     end; {Abort}
 
+    { Set style and update TLchar. }
     Procedure Set_Style;
     {Sets variables for the box characters based on defined style}
     begin
@@ -235,6 +241,7 @@ var
 	end; {Case}
     end;  {Proc Set_Style}
 
+    { Save screen using PullError. }
     Procedure Save_Screen;
     {saved part of screen overlayed by menu}
     begin
@@ -247,11 +254,12 @@ var
 	end;
     end; {of proc Save_Screen}
 
+    { Update Width and ScreenAdr for Pull_Menu. }
     Procedure PartRestoreScreen(X1,Y1,X2,Y2:byte);
     {Move from heap to screen, part of saved screen}
     Var
-       I,width     : byte;
-       ScreenAdr   : integer;
+       I,width     : byte;  { I and width for PartRestoreScreen }
+       ScreenAdr   : integer;  { Screen adr for PartRestoreScreen }
     begin
 	Width := succ(X2- X1);
 	For I :=  Y1 to Y2 do
@@ -263,26 +271,29 @@ var
 	end;
     end;
 
+      { Restore screen using PartRestore. }
       Procedure Restore_Screen;
       {saved part of screen overlayed by menu}
       begin
 	  PartRestore(1,1,80,DisplayLines,Saved_Screen^);
       end;
 
+      { Call FreeMem for Pull_Menu. }
       Procedure Dispose_Screen;
       {}
       begin
 	  FreeMem(Saved_Screen,DisplayLines*160);
       end;
 
+    { Load menu parameters and update Tot_main. }
     Procedure Load_Menu_Parameters;
     { converts the MenuDesc array into the Sub_menu array, and
       determines Tot_main
     }
     var
-      I, Maj, Min, Widest : integer;
-      Instr : string[30];
-      Finished : Boolean;
+      I, Maj, Min, Widest : integer;  { I, maj, minimum and widest for Load_Menu_Parameters }
+      Instr : string[30];  { Instr for Load_Menu_Parameters }
+      Finished : Boolean;  { Finished flag for Load_Menu_Parameters }
     begin
 	FillChar(Submenu,sizeof(Submenu),#0);
 	Tot_main := 0;
@@ -331,6 +342,7 @@ var
 	If Tot_main < 2 then PullError(6);
    end; {sub-proc Load_Menu_Parameters}
 
+   { Capitalize the supplied text. }
    Function First_Capital(InStr:string; Var StrPos:byte):char;
    {returns the first capital letter in a string and Character position}
    begin
@@ -346,12 +358,13 @@ var
 	  First_Capital := InStr[StrPos];
    end;   {First_Capital}
 
+   { Display main picks using Fastwrite. }
    Procedure Display_Main_Picks(No : byte; Col : byte);
    { displays main heading for menu pick 'No', if Col = 1 then
      PTTT.HFCol and PTTT.MBCol cols are used without arrows, else PTTT.FCol and PTTT.BCol
      colors are used}
    var
-     ChT : Char;
+     ChT : Char;  { Character t from First_Capital }
      X, I, B : byte;
    begin
        X := 1;
@@ -378,6 +391,7 @@ var
        GotoXY(X,PTTT.TopY+Ord(PTTT.Style>0));
    end; {Display Main Header}
 
+   { Display main menu and update Main_Wid. }
    Procedure Display_Main_Menu;
    {draws boxes, main menu picks and draws border}
    var I : byte;
@@ -396,6 +410,7 @@ var
        Display_Main_Picks(PickM,1);
    end;  {Display_Main_Menu}
 
+   { Remove sub menu using Fastwrite. }
    Procedure Remove_Sub_Menu;
    var a : integer;
    begin
@@ -411,12 +426,13 @@ var
        SubMenu[PickM].LastPick := PickS;
    end;
 
+   { Display sub picks using Fastwrite. }
    Procedure Display_Sub_Picks(No : byte; Col : byte);
    { displays sub  menu pick 'No', if Col = 1 then
      PTTT.HFCol and PTTT.HBCol cols are used and arrows, else PTTT.FCol and PTTT.BCol
      colors are used}
    var
-     ChT : Char;
+     ChT : Char;  { Character t from First_Capital }
      B : Byte;
    begin
        If Col = 1 then
@@ -437,9 +453,10 @@ var
    end;
 
 
+   { Display sub menu and update Down. }
    Procedure Display_Sub_Menu(No :byte);
    var
-     BotLine : string;
+     BotLine : string;  { Bot line for Display_Sub_Menu }
      I : byte;
    begin
        If (Submenu[pickM].Total = 0) then

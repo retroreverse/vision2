@@ -1,3 +1,4 @@
+{ Mail statistics and FidoNet import. }
 {$R-,S+,I-,D+,F-,V-,B-,N-,L+ }
 {$M $DDDD,1200,8000}
 
@@ -10,20 +11,20 @@ Uses Dos,
      GenTypes;
 
 Type FidoRec = Record
-              FromUserName : array[1..36] of char;
-              ToUsername   : array[1..36] of char;
-              subject      : array[1..72] of char;
-              DateTime     : array[1..20] of char;
-              TimesRead,
-              DestNode,
-              OrigNode,
-              cost,
-              OrigNet,
-              DestNet      : integer;
-              fill         : array[1..4] of integer;
-              ReplyTo      : integer;
-              Attrib       : word;
-              NextReply    : integer;
+              FromUserName : array[1..36] of char;  { +0x00 From user name entries in FidoRec }
+              ToUsername   : array[1..36] of char;  { To username entries in FidoRec }
+              subject      : array[1..72] of char;  { Subject entries in FidoRec }
+              DateTime     : array[1..20] of char;  { Date time entries in FidoRec }
+              TimesRead,  { Times read in FidoRec }
+              DestNode,  { Dest node in FidoRec }
+              OrigNode,  { Orig node in FidoRec }
+              cost,  { Cost in FidoRec }
+              OrigNet,  { Orig net in FidoRec }
+              DestNet      : integer;  { Dest net in FidoRec }
+              fill         : array[1..4] of integer;  { Fill entries in FidoRec }
+              ReplyTo      : integer;  { Reply to in FidoRec }
+              Attrib       : word;  { Attrib in FidoRec }
+              NextReply    : integer;  { Next reply in FidoRec }
           End;
 
 Const Status    : Array[1..12] Of String[3] = ('Jan','Feb','Mar','Apr','May',
@@ -33,29 +34,30 @@ Const FilesOpen : Boolean = FALSE;
 
 Type BufArray = Array[1..$3000] Of Char;
 
-Var FidoMail : File of FidoRec;
-    Header   : Fidorec;
-    FHeader  : Fidorec;
-    Infile   : String[79];
-    Bul      : Bulrec;
-    Board    : Boardrec;
-    M        : Message;
-    Mess     : Text;
-    BDFile   : File Of Boardrec;
-    BFile    : File Of Bulrec;
-    Conf     : Integer;
-    TFile    : SStr;
-    MFile    : SStr;
-    Filter   : Boolean;
-    ForceLF  : Boolean;
-    Suppress : Boolean;
+Var FidoMail : File of FidoRec;  { File of FidoRec records }
+    Header   : Fidorec;  { Working Fidorec record }
+    FHeader  : Fidorec;  { Working Fidorec record }
+    Infile   : String[79];  { Infile in V2MAIL }
+    Bul      : Bulrec;  { Working Bulrec record }
+    Board    : Boardrec;  { Working Boardrec record }
+    M        : Message;  { M in V2MAIL }
+    Mess     : Text;  { Text stream }
+    BDFile   : File Of Boardrec;  { File of Boardrec records }
+    BFile    : File Of Bulrec;  { File of Bulrec records }
+    Conf     : Integer;  { Conference in V2MAIL }
+    TFile    : SStr;  { T file in V2MAIL }
+    MFile    : SStr;  { M file in V2MAIL }
+    Filter   : Boolean;  { Filter flag }
+    ForceLF  : Boolean;  { Force lf flag }
+    Suppress : Boolean;  { Suppress flag }
 
-Var LastTextFile,
-    LastMailFile : Lstr;
-    MailFile : File Of MailPtrRec;
-    TextFile : File Of Lstr;
-    Buf : ^BufArray;
+Var LastTextFile,  { Last text file for V2MAIL }
+    LastMailFile : Lstr;  { Last mail file in V2MAIL }
+    MailFile : File Of MailPtrRec;  { File of MailPtrRec records }
+    TextFile : File Of Lstr;  { File of Lstr records }
+    Buf : ^BufArray;  { Pointer to buffer storage }
 
+    { Show stats using ClrEol. }
     Procedure ShowStats;
     Begin
       GotoXy(1,6);
@@ -69,9 +71,10 @@ Var LastTextFile,
       TextAttr:=15; Write('Tossing; Current: ');
     End;
 
+{ Set up the file name for subsequent I/O. }
 Procedure AssignName(Txt,MailName : Sstr);
-Var CurTextFile,
-    CurMailFile : Lstr;
+Var CurTextFile,  { Current text file for AssignName }
+    CurMailFile : Lstr;  { Current mail file for AssignName }
 Begin
   CurTextFile := Cfg.TextDir + Txt;
   CurMailFile := Cfg.Textdir + MailName;
@@ -95,14 +98,17 @@ Begin
   LastMailFile := CurMailFile;
 End;
 
+{ Update BaseName and Total during Fidoin. }
 Procedure Fidoin;
-Var Mess : File;
+Var Mess : File;  { File opened using Board.Fido_Dir }
 
+  { Count bulletin entries. }
   Function NumBuls : Integer;
   Begin
     Numbuls := Filesize(BFile)
   End;
 
+  { Use Seek for Fidoin. }
   Procedure SeekBFile (n:integer);
   Var I : Integer;
   Begin
@@ -110,8 +116,9 @@ Var Mess : File;
     I := IoRESULT;
   End;
 
+  { Add bul and update b.id. }
   Procedure Addbul (var b:bulrec);
-  Var b2 : Bulrec;
+  Var b2 : Bulrec;  { Working Bulrec record }
   Begin
     If Numbuls = 0
       Then b.id := 1
@@ -127,6 +134,7 @@ Var Mess : File;
     nWrite (bfile,b);
   end;
 
+  { Handle Fix using Pred. }
   Procedure Fix(VAR Str:String);
   Begin
     While (Str[ Length(Str) ] = #0) And (Length(Str) > 1)
@@ -135,18 +143,19 @@ Var Mess : File;
       Do Str[0] := Pred( Str[0] );
   End;
 
-Var BaseName,
-    Marker,
-    CurMsg,
+Var BaseName,  { Base name for Fix }
+    Marker,  { Marker for Fix }
+    CurMsg,  { Current message for Fix }
     Nt,
     Cnt : Integer;
-    W,Z : String[255];
+    W,Z : String[255];  { W and z for Fix }
     L   : Lstr;
-    Total : Word;
-    CurrentChar : Longint;
-    BufPos,
-    EndBuf : Word;
+    Total : Word;  { Total for Fix }
+    CurrentChar : Longint;  { Current character for Fix }
+    BufPos,  { Buffer position for Fix }
+    EndBuf : Word;  { End buffer for Fix }
 
+    { Check buffer and update BufPos. }
     Procedure CheckBuf;
     Begin
       If BufPos > EndBuf Then Begin
@@ -160,9 +169,10 @@ Var BaseName,
       End
     End;
 
+    { Retrieve next line using CheckBuf. }
     Function Get_Next_Line : String;
     Var S : String;
-        Done : Boolean;
+        Done : Boolean;  { Signals completion of the loop }
         K : Char;
     Begin
       S[0] := #0;
@@ -186,8 +196,8 @@ Var BaseName,
 
 Var X    : Byte;
     K    : Char;
-    Mail : MailPtrRec;
-    Size : LongInt;
+    Mail : MailPtrRec;  { Working MailPtrRec record }
+    Size : LongInt;  { Size for Get_Next_Line }
     
 Begin
     Dos_GetMem(Buf,$3000);
@@ -391,13 +401,15 @@ Begin
     Writeln('] Messages Were Imported.');
 End;
 
+{ Update basename and total during FidoOut. }
 Procedure FidoOut;
-Var Node,Net,Zone:Integer;
-    NodeA,NetA,ZoneA:String[10];
-    EndOL : String[2];
+Var Node,Net,Zone:Integer;  { Node, net and zone for FidoOut }
+    NodeA,NetA,ZoneA:String[10];  { Node a, net a and zone a for FidoOut }
+    EndOL : String[2];  { Data written to mess }
 
+{ Update Ina and inb for FidoOut. }
 Procedure SplitUp;
-Var INA,INB : Integer;
+Var INA,INB : Integer;  { Ina and inb for SplitUp }
 Begin
     Ina   := Pos(':',Board.Address);
     inb   := Pos('/',Board.Address);
@@ -409,10 +421,11 @@ Begin
     Node  := Valu(NodeA);
 End;
 
+{ Pad the string on the right to the requested width. }
 Function PadRight(Str:string;Size:byte;Pad:char):string;
 var
   temp : string;
-  L : integer;
+  L : integer;  { Size of Str }
 begin
     Fillchar(Temp[1],Size,Pad);
     Temp[0] := chr(Size);
@@ -424,6 +437,7 @@ begin
     PadRight := Temp;
 End;
 
+{ Return Temp. }
 Function Last(N:byte;Str:string):string;
 var Temp : string;
 begin
@@ -434,11 +448,12 @@ begin
     Last := Temp;
 end;  {Func Last}
 
+{ Call GetDate and GetTime for FidoOut. }
 Function MsgDateStamp : String;  { Creates Fido standard- 01 Jan 89 21:05:18 }
 Var h,m,s,hs          : Word;    { Standard message header time/date stamp   }
-    y,mo,d,dow        : Word;
-    Tmp,
-    o1,o2,o3          : String;
+    y,mo,d,dow        : Word;  { Y, mo, d and dow for MsgDateStamp }
+    Tmp,  { Tmp for MsgDateStamp }
+    o1,o2,o3          : String;  { O1, o2 and o3 for MsgDateStamp }
 Begin
   o1 := '';
   o2 := '';
@@ -457,6 +472,7 @@ Begin
   MsgDateStamp := Tmp;
 End;
 
+{ Pad the string on the left to the requested width. }
 Function PadLeft(Str:string;Size:byte;Pad:char):string;
 var temp : string;
 begin
@@ -469,10 +485,11 @@ begin
     PadLeft := Temp;
 end;
 
+{ Update Name and Attr for FidoOut. }
 function netmessage : string;
-Var Hdr:string;
-    Attr:Word;
-    Name:Mstr;
+Var Hdr:string;  { Header from PadLeft }
+    Attr:Word;  { Attribute for netmessage }
+    Name:Mstr;  { Name for netmessage }
 Begin
   {If Board. Then Name:=Bul.RealName
     Else}
@@ -497,15 +514,17 @@ Begin
   NetMessage := Hdr;
 End;
 
+{ Test whether Fi.Handle <> 0. }
 Function IsOpen (Var FF) : Boolean;
-Var FI : Fib Absolute FF;
+Var FI : Fib Absolute FF;  { Fi for IsOpen }
 Begin
   IsOpen := Fi.Handle <> 0
 End;
 
+{ Update FI.Handle for FidoOut. }
 Procedure Textclose (Var F:Text);
 Var N  : Integer;
-    FI : Fib Absolute F;
+    FI : Fib Absolute F;  { Fi for Textclose }
 begin
   If IsOpen(f)
     Then System.Close (f);
@@ -513,12 +532,13 @@ begin
   N := IoResult
 end;
 
+{ Print text using AssignName. }
 Procedure PrintText (Sector : Longint);
-Var N, MM : Integer;
+Var N, MM : Integer;  { N and mm for PrintText }
     P, B  : Byte;
-    S, A, CS, SB : String;
-    WorkStr : Lstr;
-    Mail : MailPtrRec;
+    S, A, CS, SB : String;  { S, a, cs and sb for PrintText }
+    WorkStr : Lstr;  { Work string for PrintText }
+    Mail : MailPtrRec;  { Record position for TextFile }
 Begin
 
   AssignName(TFile,MFile);
@@ -582,13 +602,13 @@ Begin
 
 End;
 
-Var BaseName : Integer;
-    BDFile   : File of BoardRec;
-    BFile    : File Of BulRec;
-    CurMsg,
-    CNT,
+Var BaseName : Integer;  { Base name for PrintText }
+    BDFile   : File of BoardRec;  { File of BoardRec records }
+    BFile    : File Of BulRec;  { File of BulRec records }
+    CurMsg,  { Current message for PrintText }
+    CNT,  { Count for PrintText }
     NT       : Integer;
-    Total    : Word;
+    Total    : Word;  { Total for PrintText }
 
 begin
     TextAttr:=5;  Write('þ ');
@@ -675,17 +695,19 @@ begin
     Writeln('] Messages Were Exported.');
 END;
 
+{ Update basename during FidoPur. }
 Procedure FidoPur;
-var basename:integer;
-    bdfile:File of Boardrec;
+var basename:integer;  { Record position for bdfile }
+    bdfile:File of Boardrec;  { File opened using Cfg.BoardDir }
     cnt:integer;
-    found:boolean;
-    F : File;
+    found:boolean;  { Indicates a matching entry }
+    F : File;  { Binary file handle for FidoPur }
 
+    { Delete range using *.MSG. }
     Procedure DeleteRange(S_Dir : String);
-    VAR Index:SearchRec;
-        Str:Lstr;
-        F:File;
+    VAR Index:SearchRec;  { Working SearchRec record }
+        Str:Lstr;  { String for DeleteRange }
+        F:File;  { File opened using S_Dir }
     Begin
       Str:=S_Dir + '*.MSG';
       FindFirst(Str,Anyfile,Index);
@@ -721,6 +743,7 @@ begin
     close(Bdfile);
 end;
 
+{ Call Sound and NoSound from HelpScreen. }
 Procedure HelpScreen;
 Begin
   Sound(1000);
@@ -748,10 +771,10 @@ Begin
   Writeln;
 End;
 
-Var Total : Array[1..99] Of Byte;
-Var X,By,TotalConf : Byte;
+Var Total : Array[1..99] Of Byte;  { Total table for HelpScreen }
+Var X,By,TotalConf : Byte;  { X, by and total conference for HelpScreen }
     W : Word;
-    Which : Byte;
+    Which : Byte;  { Which for HelpScreen }
 begin
     ClrScr;
     LastTextFile[0] := #0;

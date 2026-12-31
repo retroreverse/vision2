@@ -467,14 +467,16 @@ implementation
 type
   {For typecasting seg:ofs}
   OS = record
-    Ofs : Word;
-    Seg : Word;
+    Ofs : Word;  { +0x00 Ofs in OS }
+    Seg : Word;  { Seg in OS }
   end;
 
 const
   EmptySet : CharSet = [];
 
+{ Save the processor flags and disable interrupts. }
 procedure IntOff; inline($9C/$FA);      {PUSHF/CLI}
+{ Restore the saved processor flags. }
 procedure IntOn; inline($9D);           {POPF}
 
 {$I OOCOM.PA1}   {AbstractPort core, gets, puts, flow, modem status}

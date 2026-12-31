@@ -1,3 +1,4 @@
+{ Login checks and caller setup. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 Unit GetLogin;
@@ -13,10 +14,12 @@ Uses Dos,Crt,MNeT,OpenShar,DosMem,PAVT150,gentypes,configrt,modem,
      userret,statret,gensubs,subs1,subsovr,Subs2,windows,mailret,nuv,
      textret,overret1,mainr1,mainr2,configur,rumors,feedback;
 
+{ Run the caller login sequence. }
 Procedure getloginproc;
-var isnew,allowlogin,SkipMatrix:boolean;
-    numbernew:byte;
+var isnew,allowlogin,SkipMatrix:boolean;  { Isnew, allowlogin and skip matrix flag for getloginproc }
+    numbernew:byte;  { Numbernew for getloginproc }
 
+  { Update Unum for getloginproc. }
   Procedure byebye (byefile:sstr);
   Begin
     If ByeFile <> ''
@@ -31,14 +34,16 @@ var isnew,allowlogin,SkipMatrix:boolean;
      End
   End;
 
+  { Call byebye for getloginproc. }
   procedure nicetry;
   begin
     byebye ('NiceTry')
   end;
 
+  { Retrieve systempassword using SYSPASS.ANS. }
   function getsystempassword:boolean;
-  var tries:integer;
-      b,mat:boolean;
+  var tries:integer;  { Tries for getsystempassword }
+      b,mat:boolean;  { B and mat flag for getsystempassword }
       W:Byte;
   begin
     if (length(cfg.systempassword)=0) or (cfg.autologin and local) then Begin
@@ -96,12 +101,13 @@ var isnew,allowlogin,SkipMatrix:boolean;
       Else GetSystemPassword := True; }
   end;
 
+  { Check nuv using NUV.DAT. }
   Procedure CheckNuv(Name:Mstr);
   Label Jump;
   VAR X : Byte;
-      N : NuvRec;
-      Yes,No : Byte;
-      NuvFile : File Of NuvRec;
+      N : NuvRec;  { Working NuvRec record }
+      Yes,No : Byte;  { Yes and no for CheckNuv }
+      NuvFile : File Of NuvRec;  { File opened using Cfg.DataDir }
   Begin
 
     If Not Exist(Cfg.DataDir+'NUV.DAT')
@@ -156,8 +162,9 @@ var isnew,allowlogin,SkipMatrix:boolean;
     Jump:
   End;
 
+    { Search the blacklist for a match. }
     Function InBlackList (n:mstr):Boolean;
-    Var F : Text;
+    Var F : Text;  { File opened using cfg.textfiledir }
         A : Lstr;
     Begin
      inblacklist:=false;
@@ -172,6 +179,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
      textclose(f);
     End;
 
+    { Access Blacklst.Scr and blacklst.ans in getloginproc. }
     function validusername (m:mstr):boolean;
     var n:integer;
     begin
@@ -198,22 +206,25 @@ var isnew,allowlogin,SkipMatrix:boolean;
       end
     end;
 
+  { Access NEWUSER.ANS and NEWSETUP.ANS in getloginproc. }
   Procedure NewUser(AutoName:Mstr);
-  Var RequestedNote : Mstr;
+  Var RequestedNote : Mstr;  { Requested note for NewUser }
 
+  { Access NEWSETUP.ANS in NewUser. }
   Procedure NewUserSetUp;
 
   Type XyVar=Array[1..2] of Byte;
        XyRec=Record
-        PH,NA,PW,C1,C2,C3,C4,
-        C5,C6,C7,SR,HK,UB,UN,Go:XyVar;
+        PH,NA,PW,C1,C2,C3,C4,  { Ph, na, pw, c1, c2, c3 and c4 in XyRec }
+        C5,C6,C7,SR,HK,UB,UN,Go:XyVar;  { C5 through go in XyRec }
        End;
 
-  VAR T:Text;
-      BkColor:Byte;
-      XY:XyRec;
+  VAR T:Text;  { Text stream for NewUserSetUp }
+      BkColor:Byte;  { Bk color from Valu }
+      XY:XyRec;  { Working XyRec record }
       K:Char;
 
+    { Write option and update Urec.Config. }
     Procedure WriteOption(X,Y:Byte; C:ConfigType; Changeit:Boolean);
     Begin
       If X=0 then Exit;
@@ -227,9 +238,10 @@ var isnew,allowlogin,SkipMatrix:boolean;
       If C in urec.config then Write(direct,'Yes') Else Write(Direct,'No!');
     End;
 
+    { Retrieve string and update inpt. }
     Procedure GetString(X,Y:Byte; ttype,buf:byte; Var S);
-    Var Str:lstr Absolute S;
-        Int:Byte Absolute S;
+    Var Str:lstr Absolute S;  { String for GetString }
+        Int:Byte Absolute S;  { Int from Valu }
         i:Byte;
     Begin
        If X=0 then Exit;
@@ -247,12 +259,14 @@ var isnew,allowlogin,SkipMatrix:boolean;
         If ttype=1 then Tab(str,Buf) else Tab(Strr(int),Buf);
        End;
 
+       { Handle Process using WhereX and WhereY. }
        Procedure Process(VAR X:XyVar);
        Begin
          X[1]:=WhereX;
          X[2]:=WhereY;
        End;
 
+       { Call GoXy for NewUserSetUp. }
        Procedure Show(X,Y:Byte; Str:Mstr);
        Begin
          If X=0 Then Exit;
@@ -352,14 +366,15 @@ var isnew,allowlogin,SkipMatrix:boolean;
      End;
 
 
+        { Check locals using LOCAL.AC and EXEMPT.AC. }
         Function CheckLocals : Boolean;
-        VAR A,Z,Y:String[3];
-            X,X2,Total : Integer;
-            U : UserRec;
-            T : Text;
-            E,Local : Boolean;
+        VAR A,Z,Y:String[3];  { A, z and y for CheckLocals }
+            X,X2,Total : Integer;  { X, x2 and total for CheckLocals }
+            U : UserRec;  { Data read from UFile }
+            T : Text;  { File opened using Cfg.TextFileDir }
+            E,Local : Boolean;  { E and local flag for CheckLocals }
             Temp : Lstr;
-            BAD  : Array[1..10] Of String[3];
+            BAD  : Array[1..10] Of String[3];  { Bad table for CheckLocals }
         Begin
           Total := 0;
           fillchar(bad,sizeof(bad),0);
@@ -434,6 +449,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
           CheckLocals:=True;
         End;
 
+    { Retrieve option and update DefYes. }
     procedure getoption (c:configtype; txt:lstr; b:boolean);
     const yn:array [false..true] of string[3]=('No','Yes');
     begin
@@ -446,10 +462,10 @@ var isnew,allowlogin,SkipMatrix:boolean;
         else urec.config:=urec.config-[c]
     end;
 
-  Var oldn,try:integer;
+  Var oldn,try:integer;  { Oldn and try for getoption }
       k:char;
-      me:message;
-      m:mailrec;
+      me:message;  { Me for getoption }
+      m:mailrec;  { Working mailrec record }
       i:Byte;
   Begin
     if cfg.private then byebye ('NEWUSER.ANS') else begin
@@ -657,10 +673,11 @@ var isnew,allowlogin,SkipMatrix:boolean;
     end
   end;
 
+  { Retrieve unum using ALIAS.ANS. }
   procedure getunum;
-  var tries,cnt:integer;
-      u:userrec;
-      enterednum,A:boolean;
+  var tries,cnt:integer;  { Tries and count for getunum }
+      u:userrec;  { Working userrec record }
+      enterednum,A:boolean;  { Enterednum and a flag for getunum }
   begin
     tries:=0;
     A:=Exist(cfg.textfiledir+'ALIAS.ANS');
@@ -721,8 +738,9 @@ var isnew,allowlogin,SkipMatrix:boolean;
     until unum<>0
   end;
 
+  { Retrieve pwd using NOLOGON.ANS. }
   procedure getpwd;
-  var u:userrec;
+  var u:userrec;  { Data read from ufile }
   begin
     seek (ufile,unum);
     read (ufile,u); che;
@@ -742,6 +760,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
     writeln (^M)
   end;
 
+  { End the login menu session. }
   procedure matrixlogoff;
   begin
    hangupmodem;
@@ -753,30 +772,32 @@ var isnew,allowlogin,SkipMatrix:boolean;
      end;
   end;
 
+  { Access LOGIN.ANS and ASKNEW.ANS in getloginproc. }
   Procedure LoginAnsi;
   Label StartOver;
 
   Type XYArray=Array[1..2] of Byte;
 
        XyRec = Record
-         UNote,
-         LDate,
-         LTime,
-         Name,
-         PW,
-         NewUser : XyArray;
+         UNote,  { U note in XyRec }
+         LDate,  { L date in XyRec }
+         LTime,  { L time in XyRec }
+         Name,  { Name in XyRec }
+         PW,  { Pw in XyRec }
+         NewUser : XyArray;  { New user in XyRec }
        End;
 
        BufArray = Array[1..$3000] Of Char;
 
-  Var Fd : File;
-      Buf : ^BufArray;
-      W,Tries,StatColor,NormColor : Byte;
-      Xy : XyRec;
+  Var Fd : File;  { File opened using Cfg.TextFileDir }
+      Buf : ^BufArray;  { Pointer to buffer storage }
+      W,Tries,StatColor,NormColor : Byte;  { W, tries, stat color and norm color for LoginAnsi }
+      Xy : XyRec;  { Working XyRec record }
       K : Char;
-      BufPos,Unum : Integer;
-      EndBuf : Word;
+      BufPos,Unum : Integer;  { Buffer position and unum for LoginAnsi }
+      EndBuf : Word;  { End buffer for LoginAnsi }
 
+      { Check buffer and update BufPos. }
       Procedure CheckBuf;
       Begin
         If BufPos > EndBuf Then Begin
@@ -785,12 +806,14 @@ var isnew,allowlogin,SkipMatrix:boolean;
         End;
       End;
 
+      { Handle Process using WhereX and WhereY. }
       Procedure Process(Var X:XyArray);
       Begin
         X[1]:=WhereX;
         X[2]:=WhereY;
       End;
 
+      { Call GoXy for LoginAnsi. }
       Procedure Display(X:XyArray; What:Lstr);
       Begin
         If (X[1]<>0) and (X[2]<>0)
@@ -800,6 +823,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
         End;
       End;
 
+      { Read the selected color attribute. }
       Procedure GetColor(Var C:Byte);
       Var Temp:String[3];
       Begin
@@ -816,6 +840,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
         C := Valu(Temp);
       End;
 
+      { Update Urec.Handle for LoginAnsi. }
       Function NewUserScreen : Char;
       Begin
         Urec.Handle := Unam;
@@ -837,7 +862,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
         End;
       End;
 
-  Var Key : Char;
+  Var Key : Char;  { Key for NewUserScreen }
 
   Begin
 
@@ -1020,6 +1045,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
     SplitMode:=False;
   End;
 
+  { Check system status and update ulvl. }
   Function CheckSystemStatus : Boolean;
   BEGIN
     checksystemstatus:=false;
@@ -1055,9 +1081,10 @@ var isnew,allowlogin,SkipMatrix:boolean;
     END;
   END;
 
+  { Update unam and unum for getloginproc. }
   procedure matrixfeedback;
-  var mail:mailrec;
-      mes:message;
+  var mail:mailrec;  { Working mailrec record }
+      mes:message;  { Mes for matrixfeedback }
   begin
    writeln;
 {   If cfg.Mtrx4<>'' then Begin }
@@ -1090,6 +1117,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
     End; }
   end;
 
+  { Update Unam and Unum for getloginproc. }
   Procedure MatrixChat;
   Var i:Byte;
   begin
@@ -1114,26 +1142,28 @@ var isnew,allowlogin,SkipMatrix:boolean;
      End;
   End;
 
+  { Update MaxTries and LastA for getloginproc. }
   Procedure ConfigMatrix(XX:Integer);
   Label JumpTo;
   Type MatrixRec = Record
-        Txt,
-        View : Array[1..50] of Lstr;
-        Command,
-        Shell,
-        Jump : Array[1..50] of Byte;
+        Txt,  { Txt in MatrixRec }
+        View : Array[1..50] of Lstr;  { View entries in MatrixRec }
+        Command,  { Command in MatrixRec }
+        Shell,  { Shell in MatrixRec }
+        Jump : Array[1..50] of Byte;  { Jump entries in MatrixRec }
        End;
 
-  Var MRec : MatrixRec;
-      T : Text;
-      L, Z, Prmpt, HelpFile, BadCommand : Lstr;
+  Var MRec : MatrixRec;  { Working MatrixRec record }
+      T : Text;  { Text stream for ConfigMatrix }
+      L, Z, Prmpt, HelpFile, BadCommand : Lstr;  { L, z, prmpt, help file and bad command for ConfigMatrix }
       M : Mstr;
-      A, P, OK, Tries, MaxTries : Byte;
+      A, P, OK, Tries, MaxTries : Byte;  { A, p, ok, tries and maximum tries for ConfigMatrix }
       X : Byte;
       K : Char;
-      LastA : Integer;
-      Internal, Done : Boolean;
+      LastA : Integer;  { Last a for ConfigMatrix }
+      Internal, Done : Boolean;  { Internal and done flag for ConfigMatrix }
 
+      { Evaluate Com_Type for ConfigMatrix. }
       Function Com_Type(S:Mstr):Byte;
       VAR A:Byte;
       BEGIN
@@ -1152,6 +1182,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
         Com_Type := A;
       END;
 
+      { Write a line for ConfigMatrix. }
       Procedure Error(S:Lstr);
       Begin
         Writeln(^M^R'UH OH!!, Error: '+S);
@@ -1326,25 +1357,27 @@ var isnew,allowlogin,SkipMatrix:boolean;
 
   End;
 
+  { Access PDMATRIX.NFO and PDMATRIX.ANS in getloginproc. }
   Procedure ConfigPdMatrix;
 
   Type PullDownRec = Record
-         Command,Shell:Array[1..10] of Byte;
-         X,Y:Array[1..10] of Byte;
-         Str,View:Array[1..10] of Lstr;
+         Command,Shell:Array[1..10] of Byte;  { +0x00 Command and shell entries in PullDownRec }
+         X,Y:Array[1..10] of Byte;  { X and y entries in PullDownRec }
+         Str,View:Array[1..10] of Lstr;  { String and view entries in PullDownRec }
        End;
 
-  Var PDRec : PullDownRec;
-      BarColor,
-      NormColor,
+  Var PDRec : PullDownRec;  { Working PullDownRec record }
+      BarColor,  { Bar color for ConfigPdMatrix }
+      NormColor,  { Norm color for ConfigPdMatrix }
       X,A,B,
-      Tries,
-      LastX : Byte;
-      T : Text;
+      Tries,  { Tries for ConfigPdMatrix }
+      LastX : Byte;  { Last x for ConfigPdMatrix }
+      T : Text;  { Text stream for ConfigPdMatrix }
       Temp : Mstr;
-      L,Z  :Lstr;
+      L,Z  :Lstr;  { L and z for ConfigPdMatrix }
       K : Char;
 
+      { Write a line for ConfigPdMatrix. }
       Procedure Error(S:String);
       Begin
         TextAttr:=1;
@@ -1353,6 +1386,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
         WriteStr('Uh OH!! Error in PDMATRIX.NFO, '+S+' &');
       End;
 
+      { Draw the selection bar. }
       Procedure PlaceBar(Hi:Boolean);
       Begin
         If Hi
@@ -1362,6 +1396,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
         Write(Direct,Pdrec.Str[X]);
       End;
 
+      { Evaluate In_Com for ConfigPdMatrix. }
       Function In_Com(S:Mstr):Byte;
       VAR A:Byte;
       BEGIN
@@ -1377,6 +1412,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
         In_Com:=A;
       END;
 
+      { Update SkipMatrix and AllowLogin for ConfigPdMatrix. }
       Procedure Process(A:Byte);
       Begin
       Case PdRec.Command[X] of
@@ -1402,8 +1438,8 @@ var isnew,allowlogin,SkipMatrix:boolean;
       end;
      End;
 
-  Var Pass : Byte;
-      NetPw : Mstr;
+  Var Pass : Byte;  { Pass for Process }
+      NetPw : Mstr;  { Net pw for Process }
   Begin
     AssignText(T,Cfg.TextFileDir+'PDMATRIX.NFO');
     Reset(T);
@@ -1546,6 +1582,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
     Until (Tries > 10) Or (hungupon);
   End;
 
+  { Update SkipMatrix and Unum for getloginproc. }
   Procedure Matrix_Logon;
   Begin
     If (Cfg.Matrixtype > 0) And (Cfg.Autologin and Local)
@@ -1564,13 +1601,14 @@ var isnew,allowlogin,SkipMatrix:boolean;
     Matrixlogoff;
   END;
 
+  { Initialize user and update CheckPageLength. }
   Procedure InitUser;
-  Var M : MailRec;
+  Var M : MailRec;  { Working MailRec record }
       Cnt : Integer;
       Tmp : String;
-      F : Text;
+      F : Text;  { Text stream for InitUser }
       K : Char;
-      Quick : Boolean;
+      Quick : Boolean;  { Quick flag for InitUser }
   Begin
     ReadUrec;
 
@@ -1752,7 +1790,7 @@ var isnew,allowlogin,SkipMatrix:boolean;
 
 ***************************************)
 
-Var Tries : Byte;
+Var Tries : Byte;  { Tries for InitUser }
 Begin
   StopTimer  (Status.NumMinsIdle);
   StartTimer (Status.NumMinsUsed);
@@ -1855,6 +1893,7 @@ Begin
   Inituser;
 end;
 
+{ Update baudrate and parity during returnfromdoor. }
 procedure returnfromdoor;
 var t:sstr;
 begin

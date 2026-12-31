@@ -1,3 +1,4 @@
+{ Group file access and membership checks. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit group;
@@ -24,6 +25,7 @@ implementation
 uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
      email0, subs2;
 
+  { Open gfile. }
   procedure opengfile;
   begin
     assign (gfile,Cfg.DATADIR+'GROUPS');
@@ -34,11 +36,13 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
     end
   end;
 
+  { Use seek for seekgfile. }
   procedure seekgfile (n:integer);
   begin
     seek (gfile,n-1)
   end;
 
+  { Evaluate ismember using nummembers and members. }
   function ismember (var g:grouprec; n:integer):boolean;
   var cnt:integer;
   begin
@@ -48,6 +52,7 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
     ismember:=false
   end;
 
+  { Evaluate groupaccess using issysop and class. }
   function groupaccess (var g:grouprec):boolean;
   begin
     if issysop then begin
@@ -62,9 +67,10 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
     end
   end;
 
+  { Call seekgfile from lookupgroup. }
   function lookupgroup (nm:mstr):integer;
   var cnt:integer;
-      g:grouprec;
+      g:grouprec;  { Data read from gfile }
   begin
     lookupgroup:=0;
     seekgfile (1);
@@ -79,8 +85,9 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
     end
   end;
 
+  { List groups using Header. }
   procedure listgroups;
-  var g:grouprec;
+  var g:grouprec;  { Data read from gfile }
       cnt:integer;
   begin
     Header('Name                          Class      ');
@@ -96,6 +103,7 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
     end
   end;
 
+  { Retrieve groupclass. }
   function getgroupclass:groupclass;
   var k:char;
   begin
@@ -115,6 +123,7 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
     getgroupclass:=publicgroup
   end;
 
+  { Add member and update g.nummembers. }
   procedure addmember (var g:grouprec; n:integer);
   begin
     if ismember (g,n) then begin
@@ -129,9 +138,10 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
     g.members[g.nummembers]:=n
   end;
 
+  { Add group and update g.name. }
   procedure addgroup;
-  var g:grouprec;
-      un:integer;
+  var g:grouprec;  { Working grouprec record }
+      un:integer;  { Result of lookupuser }
   begin
     writestr ('Group name: &');
     if (length(inpt)=0) or (inpt='?') then exit;
@@ -161,6 +171,7 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
     writelog (13,1,g.name)
   end;
 
+  { Call addtochain and addgroup from maybecreategroup. }
   function maybecreategroup (nm:mstr):integer;
   begin
     writestr ('Create group '+nm+'? !');
@@ -171,10 +182,11 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
     end else maybecreategroup:=0
   end;
 
+  { Retrieve groupnum and update groupname. }
   function getgroupnum:integer;
-  var groupname:mstr;
-      gn:integer;
-      g:grouprec;
+  var groupname:mstr;  { Groupname for getgroupnum }
+      gn:integer;  { Result of lookupgroup }
+      g:grouprec;  { Working grouprec record }
   begin
     getgroupnum:=0;
     groupname:=copy(inpt,2,255);
@@ -204,13 +216,14 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
       else getgroupnum:=gn
   end;
 
+    { Update bname during GroupFlags. }
     Procedure GroupFlags;
-    var gn,bn,un,cnt:integer;
-        bname:sstr;
-        ac:accesstype;
-        g:grouprec;
-        u:userrec;
-        n:NewScanRec;
+    var gn,bn,un,cnt:integer;  { Gn, bn, un and count for GroupFlags }
+        bname:sstr;  { Bname for GroupFlags }
+        ac:accesstype;  { Ac for GroupFlags }
+        g:grouprec;  { Working grouprec record }
+        u:userrec;  { Working userrec record }
+        n:NewScanRec;  { Working NewScanRec record }
     begin
       writeln ('Grant all group members access to a sub-board'^M);
       gn:=getgroupnum;
@@ -239,6 +252,7 @@ uses dos, mnet, configrt, gensubs, subs1, userret, mainr1, flags,
       end
     end;
 
+  { Initialize email and update lastread. }
   function init_email : boolean;
   begin
     init_email := true;

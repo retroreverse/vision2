@@ -14,24 +14,25 @@ Uses Dos,
      MNET;
 
 Type Pack_What = Record
-       Messages,
-       EMail,
-       Feedback,
-       News,
-       BBSList,
-       Forms    : Boolean;
-       MsgConference : Array[1..99] Of Boolean;
+       Messages,  { Messages in Pack_What }
+       EMail,  { E mail in Pack_What }
+       Feedback,  { Feedback in Pack_What }
+       News,  { News in Pack_What }
+       BBSList,  { BBS list in Pack_What }
+       Forms    : Boolean;  { Forms flag in Pack_What }
+       MsgConference : Array[1..99] Of Boolean;  { Message conference entries in Pack_What }
      End;
 
-Var TFile,
-    OldTFile : File Of Lstr;
-    MFile,
-    OldMFile : File Of MailPtrRec;
-    S : Lstr;
-    M : MailPtrRec;
-    SaveX,SaveY : Byte;
-    PackRec : Pack_What;
+Var TFile,  { T file for PACKER }
+    OldTFile : File Of Lstr;  { File of Lstr records }
+    MFile,  { M file for PACKER }
+    OldMFile : File Of MailPtrRec;  { File of MailPtrRec records }
+    S : Lstr;  { S in PACKER }
+    M : MailPtrRec;  { Working MailPtrRec record }
+    SaveX,SaveY : Byte;  { Save x and save y }
+    PackRec : Pack_What;  { Pack record in PACKER }
 
+  { Write output for Show. }
   Procedure Show(S : String);
   Begin
     TextAttr := 8;
@@ -40,8 +41,9 @@ Var TFile,
     Write(S);
   End;
 
+  { Update Percent during UpDatePercent. }
   Procedure UpDatePercent(A,B:Integer);
-  Var Percent : Real;
+  Var Percent : Real;  { Percent for UpDatePercent }
   Begin
     Inc(A);
     If (A>0) and (B>0)
@@ -59,14 +61,16 @@ Var TFile,
     TextAttr := 9;
   End;
 
+  { Save xy. }
   Procedure SaveXY;
   Begin
     SaveX := WhereX;
     SaveY := WhereY;
   End;
 
+  { Update Ext1 and Ext2 during AssignFiles. }
   Function AssignFiles(Name : Sstr; Conf : Byte) : Boolean;
-  Var Ext1,Ext2 : String[4];
+  Var Ext1,Ext2 : String[4];  { Ext1 and ext2 for AssignFiles }
   Begin
     Ext1 := '.TXT';
     Ext2 := '.MAP';
@@ -89,8 +93,9 @@ Var TFile,
     AssignFiles := True;
   End;
 
+  { Update Ext1 and Ext2 during Do_Names. }
   Procedure Do_Names(Name : SStr; Conf : Byte);
-  Var Ext1,Ext2 : String[4];
+  Var Ext1,Ext2 : String[4];  { Ext1 and ext2 for Do_Names }
   Begin
     Ext1 := '.TXT';
     Ext2 := '.MAP';
@@ -108,10 +113,11 @@ Var TFile,
     Rename(MFile,Cfg.TextDir + Name + Ext2);
   End;
 
+  { Pack e mail and update Size. }
   Procedure Pack_EMail;
-  Var EMailFile : File Of MailRec;
-      EMail : MailRec;
-      X,Y,Size : Word;
+  Var EMailFile : File Of MailRec;  { File opened using Cfg.DataDir }
+      EMail : MailRec;  { Record position for OldMFile }
+      X,Y,Size : Word;  { X, y and size for Pack_EMail }
   Begin
 
     If Not PackRec.EMail
@@ -171,9 +177,10 @@ Var TFile,
     Writeln;
   End;
 
+  { Pack auto mes using STATUS.DAT. }
   Procedure Pack_AutoMes;
-  Var SFile : File Of StatRec;
-      Stat : StatRec;
+  Var SFile : File Of StatRec;  { File opened using Cfg.VisionDir }
+      Stat : StatRec;  { Record position for OldMFile }
       X : Word;
   Begin
     If Not Dos_Exists(Cfg.VisionDir + 'STATUS.DAT')
@@ -222,10 +229,11 @@ Var TFile,
     Writeln;
   End;
 
+  { Pack feed back and update Size. }
   Procedure Pack_FeedBack;
-  Var FeedbackFile : File Of MailRec;
-      Feedback : MailRec;
-      X,Y,Size : Word;
+  Var FeedbackFile : File Of MailRec;  { File opened using Cfg.DataDir }
+      Feedback : MailRec;  { Record position for OldMFile }
+      X,Y,Size : Word;  { X, y and size for Pack_FeedBack }
   Begin
 
     If Not PackRec.Feedback
@@ -285,18 +293,20 @@ Var TFile,
     Writeln;
   End;
 
+  { Pack base and update Size. }
   Procedure Pack_Base( Name        : Mstr;
                        CurFileName : Sstr;
                        Conf        : Byte;
                        Auto_Del    : Integer );
 
-  Var BulFile : File Of BulRec;
-      Bul     : BulRec;
+  Var BulFile : File Of BulRec;  { File opened using Cfg.BoardDir }
+      Bul     : BulRec;  { Record position for OldMFile }
       X,Y,
-      Size,
-      Start   : Word;
-      ReMap   : Boolean;
+      Size,  { Size for Pack_Base }
+      Start   : Word;  { Start for Pack_Base }
+      ReMap   : Boolean;  { Re map flag for Pack_Base }
 
+      { Call NRead and NWrite for Pack_Base. }
       Procedure Auto_Delete;
       Var X,A: Integer;
       Begin
@@ -382,9 +392,10 @@ Var TFile,
     Writeln;
   End;
 
+  { Pack message bases using NRead. }
   Procedure Pack_Message_Bases( Conf : Byte );
-  Var BDFile : File Of BoardRec;
-      Board : BoardRec;
+  Var BDFile : File Of BoardRec;  { File opened using Cfg.BoardDir }
+      Board : BoardRec;  { Working BoardRec record }
       X : Word;
   Begin
     If Not PackRec.MsgConference[Conf]
@@ -402,6 +413,7 @@ Var TFile,
     Close(BDFile);
   End;
 
+  { Pack all conferences using Show. }
   Procedure Pack_All_Conferences;
   Var X : Byte;
   Begin
@@ -421,10 +433,11 @@ Var TFile,
       End
   End;
 
+  { Pack infoforms and update Size. }
   Procedure Pack_Infoforms;
-  Var UFile : File Of UserRec;
-      User : UserRec;
-      X,Y,Cur,Size : Word;
+  Var UFile : File Of UserRec;  { File opened using Cfg.DataDir }
+      User : UserRec;  { Record position for OldMFile }
+      X,Y,Cur,Size : Word;  { X, y, current and size for Pack_Infoforms }
   Begin
 
     If Not PackRec.Forms
@@ -492,10 +505,11 @@ Var TFile,
     Writeln;
   End;
 
+  { Pack news and update Size. }
   Procedure Pack_News;
-  Var NewsFile : File Of NewsRec;
-      News : NewsRec;
-      X,Y,Size : Word;
+  Var NewsFile : File Of NewsRec;  { File opened using Cfg.DataDir }
+      News : NewsRec;  { Record position for OldMFile }
+      X,Y,Size : Word;  { X, y and size for Pack_News }
   Begin
 
     If Not PackRec.News
@@ -555,10 +569,11 @@ Var TFile,
     Writeln;
   End;
 
+  { Pack BBS list using BBSLIST.DAT. }
   Procedure Pack_BBSList;
-  Var BBSFile : File Of BBSRec;
-      BBS : BBSRec;
-      X,Y,Size : Word;
+  Var BBSFile : File Of BBSRec;  { File opened using Cfg.DataDir }
+      BBS : BBSRec;  { Record position for OldMFile }
+      X,Y,Size : Word;  { X, y and size for Pack_BBSList }
   Begin
 
     If Not PackRec.BBSList
@@ -618,6 +633,7 @@ Var TFile,
     Writeln;
   End;
 
+  { Write a line for Help. }
   Procedure Help;
   Const Space = '                        ';
   Begin
@@ -638,6 +654,7 @@ Var TFile,
     Halt(0);
   End;
 
+  { Write output for No_Use. }
   Procedure No_Use(VAR B : Boolean; S : String);
   Begin
     B := FALSE;

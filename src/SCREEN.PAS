@@ -1,3 +1,5 @@
+{ Open screen using UnCrunch. }
+{ Screen initialization. }
 Procedure OpenScreen;
 const ImageData : array [1..327] of Char = (
     #23,#15,'Ú',#26,#25,'Ä',#0 ,'¿',' ',#15,'Ú',#26,#48,'Ä',#0 ,'¿',#24,

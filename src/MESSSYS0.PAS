@@ -20,8 +20,9 @@ Implementation
 Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
      TextRET, MyComman, UserRET, Mainr2, Mess0, Mess1, Mess2, Mainr1;
 
+  { Call Seekbdfile and NRead from switchboards. }
   procedure switchboards (bnum1,bnum2:integer; var bo:boardorder);
-  var bd1,bd2:boardrec;
+  var bd1,bd2:boardrec;  { Working boardrec record }
       n1:integer;
   begin
     Seekbdfile (bnum1);
@@ -37,6 +38,7 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
     bo[bnum2]:=n1
   end;
 
+    { Retrieve bgen using InputBox. }
     procedure getbgen (txt:mstr; var q);
     var s:lstr absolute q;
     begin
@@ -46,8 +48,9 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
       if length(inpt)>0 then s:=inpt
     end;
 
+    { Retrieve bint using getbgen. }
     procedure getbint (txt:mstr; var i:integer);
-    var a:anystr;
+    var a:anystr;  { Result of strr }
     begin
       a:=strr(i);
       getbgen (txt,a);
@@ -55,14 +58,16 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
       writecurboard
     end;
 
+    { Retrieve bstr using getbgen. }
     procedure getbstr (txt:mstr; var q);
     begin
       getbgen (txt,q);
       writecurboard
     end;
 
+    { Set acc using nread. }
     procedure setacc (ac:accesstype; un:integer);
-    var u:userrec;
+    var u:userrec;  { Working userrec record }
     begin
       seek (ufile,un);
       nread (ufile,u);
@@ -71,18 +76,20 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
       nwrite (ufile,u)
     end;
 
+    { Call nread from queryacc. }
     function queryacc (un:integer):accesstype;
-    var u:userrec;
+    var u:userrec;  { Working userrec record }
     begin
       seek (ufile,un);
       nread (ufile,u);
       queryacc:=getuseraccflag (nscan,curboardnum)
     end;
 
+    { Set nameaccess using getacflag. }
     procedure setnameaccess;
-    var un,n:integer;
-        ac:accesstype;
-        q,unm:mstr;
+    var un,n:integer;  { Un and n for setnameaccess }
+        ac:accesstype;  { Result of queryacc }
+        q,unm:mstr;  { Q and unm for setnameaccess }
     begin
       writestr (^M^P'Change access for user'^O': ');
       un:=lookupuser(inpt);
@@ -106,9 +113,10 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
       writelog (5,n,unm)
     end;
 
+    { Set allaccess using writehdr. }
     procedure setallaccess;
     var cnt:integer;
-        ac:accesstype;
+        ac:accesstype;  { Index into accessstr }
         q:mstr;
     begin
       writehdr ('Set Everyone''s Access');
@@ -122,13 +130,16 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
     end;
 
 
+    { List access. }
     procedure listaccess;
 
+      { List acc using nread. }
       procedure listacc (all:boolean);
       var cnt:integer;
-          a:accesstype;
-          u:userrec;
+          a:accesstype;  { Result of getuseraccflag }
+          u:userrec;  { Working userrec record }
 
+        { Write user using tab. }
         procedure writeuser;
         begin
           if all
@@ -164,12 +175,13 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
       end
     end;
 
+    { Move bulletin and update bnum. }
     procedure movebulletin;
-    var b:bulrec;
-        tcb:boardrec;
-        tcbn,dbn,bnum:integer;
-        tcbname,dbname:sstr;
-        M:Message;
+    var b:bulrec;  { Working bulrec record }
+        tcb:boardrec;  { Working boardrec record }
+        tcbn,dbn,bnum:integer;  { Tcbn, dbn and bnum for movebulletin }
+        tcbname,dbname:sstr;  { Tcbname and dbname for movebulletin }
+        M:Message;  { M for movebulletin }
     begin
       writehdr ('Bulletin Move');
       getbnum ('Move');
@@ -205,9 +217,10 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
       writeln (^B'Done!')
     end;
 
+    { Update Num during Bul_To_Text. }
     Procedure Bul_To_Text;
-    Var B  : BulRec;
-        Num: Integer;
+    Var B  : BulRec;  { Working BulRec record }
+        Num: Integer;  { Number for Bul_To_Text }
     Begin
       Writehdr ('Bulletin -2- Text File!');
       GetBNum ('Convert to text');
@@ -218,14 +231,16 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
       TextToFile(CurBFile1,CurBFile2,B.Line,B.Title,B.LeftBy,B.Sentto);
     End;
 
+    { Edit board and update curboard.shortname. }
     Procedure EditBoard;
     Const NetType:Array[0..2] of String[8] = ('Local','V2_Net','FidoNet');
     VAR K:Char;
-        Done:Boolean;
-        New,Old:Mstr;
-        nfp,nbf:lstr;
-        qf:file; d:Integer;
+        Done:Boolean;  { Signals completion of the loop }
+        New,Old:Mstr;  { New and old for EditBoard }
+        nfp,nbf:lstr;  { Nfp and nbf for EditBoard }
+        qf:file; d:Integer;  { File opened using nfp }
 
+        { Prepare the screen for input. }
         Procedure SetUpScreen;
         Begin
           AnsiCls;
@@ -251,11 +266,12 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
           End
          End;
 
+         { Update Str and Int for EditBoard. }
          Procedure GetS(T,L,X,Y:Byte; VAR S);
-         VAR St:Mstr Absolute S;
-             Ls:Lstr Absolute S;
-             Int:Integer Absolute S;
-             Str:Mstr;
+         VAR St:Mstr Absolute S;  { St for GetS }
+             Ls:Lstr Absolute S;  { Ls for GetS }
+             Int:Integer Absolute S;  { Int from Valu }
+             Str:Mstr;  { String from Strr }
          BEGIN
            Case T Of
             1:Str:=St;
@@ -391,11 +407,12 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
      If Yes then WriteCurBoard Else SetFirstBoard;
    End;
 
+    { Update LastMailFile during killboard. }
     procedure killboard;
     var cnt:integer;
-        f:file;
-        fr:filerec;
-        bd:boardrec;
+        f:file;  { File opened using LastTextFile }
+        fr:filerec;  { Working filerec record }
+        bd:boardrec;  { Working boardrec record }
     begin
       Writestr (^R'Kill Area ('^S+Curboard.BoardName+^R')? !');
       If Not
@@ -454,9 +471,10 @@ Uses Dos, MNET, ConfigRt, GenSubs, Windows, Subs1, Flags, Subs2,
     end;
 *)
 
+    { Update numb and curb during orderboards. }
     procedure orderboards;
-    var numb,curb,newb:integer;
-        bo:boardorder;
+    var numb,curb,newb:integer;  { Numb, curb and newb for orderboards }
+        bo:boardorder;  { Bo for orderboards }
     label exit;
     begin
       clearorder (bo);

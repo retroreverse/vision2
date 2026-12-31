@@ -1,3 +1,5 @@
+{ Draw screen using Uncrunch. }
+{ Protocol selection screen. }
 Procedure DrawScreen;
 const
   IMAGEDATA : array [1..687] of Char = (

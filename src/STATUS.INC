@@ -1,3 +1,5 @@
+{ Draw status using Uncrunch. }
+{ Status screen drawing. }
 Procedure DrawStatus;
 const
   IMAGEDATA : array [1..627] of Char = (

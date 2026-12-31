@@ -1,3 +1,5 @@
+{ Draw sysop menu using Uncrunch. }
+{ Operator menu drawing. }
 Procedure DrawSysopMenu;
 const
   IMAGEDATA_WIDTH=80;

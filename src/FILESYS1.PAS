@@ -15,14 +15,16 @@ Implementation
 Uses Dos, MNET, ConfigRT, GenSubs, Windows, Subs1, Subs2, Flags,
      UserRet, File0, File1, MainR1, FileSys0;
 
+    { Update FWD and BKWD during ModAREA. }
     Procedure ModAREA;
-    Var A   : AreaREC;
+    Var A   : AreaREC;  { Working AreaREC record }
         TMP : Sstr;
         TT  : Char;
         Q   : Integer;
-        Fwd,
-        Bkwd: Boolean;
+        Fwd,  { Fwd for ModAREA }
+        Bkwd: Boolean;  { Bkwd flag for ModAREA }
 
+    { Call Goxy for ModAREA. }
     Procedure AlterNate(X,Y:Byte; VAR B:Boolean);
     Begin
       B := Not B;
@@ -30,6 +32,7 @@ Uses Dos, MNET, ConfigRT, GenSubs, Windows, Subs1, Subs2, Flags,
       Write(YesNo(B));
     End;
 
+    { Call Goxy and PromptFlag for ModAREA. }
     Procedure Flag(X,Y:Byte; VAR M:Mstr);
     Begin
       Goxy(X,Y);
@@ -135,11 +138,12 @@ Uses Dos, MNET, ConfigRT, GenSubs, Windows, Subs1, Subs2, Flags,
     End;
   End;
 
+  { Update DefYES and OldName during KillArea. }
   Procedure KillArea(Which:Byte);
-  Var A : Arearec;
-      Cnt, N : Integer;
-      Oldname, Newname : sstr;
-      F : File;
+  Var A : Arearec;  { Working Arearec record }
+      Cnt, N : Integer;  { Count and n for KillArea }
+      Oldname, Newname : sstr;  { Oldname and newname for KillArea }
+      F : File;  { File opened using Cfg.DataDir }
   Begin
     WriteHDR('Area Deletion: '+Area.Name);
     DefYES := FALSE;
@@ -168,11 +172,12 @@ Uses Dos, MNET, ConfigRT, GenSubs, Windows, Subs1, Subs2, Flags,
     SetAREA(1,False);
   End;
 
+  { Update Numa and cura during ReorderAreas. }
   Procedure ReorderAreas;
-  Var NumA, CurA, NewA : Integer;
-      a1,a2:arearec;
-      f1,f2:File;
-      fn1,fn2:sstr;
+  Var NumA, CurA, NewA : Integer;  { Number a, current a and new a for ReorderAreas }
+      a1,a2:arearec;  { Working arearec record }
+      f1,f2:File;  { Binary file handle for ReorderAreas }
+      fn1,fn2:sstr;  { Fn1 and fn2 for ReorderAreas }
   Begin
     Writelog(16,9,'');
     Writehdr('Re-order Areas');
@@ -220,13 +225,15 @@ Uses Dos, MNET, ConfigRT, GenSubs, Windows, Subs1, Subs2, Flags,
     End;
   End;
 
+  { Update OldArea and Buflen during OffLineSearch. }
   Procedure OffLineSearch;
-  VAR X,OldArea:Byte;
-      Abort:Boolean;
+  VAR X,OldArea:Byte;  { X and old area for OffLineSearch }
+      Abort:Boolean;  { Set when the operation is interrupted }
 
+    { Update DefYes and Buflen for OffLineSearch. }
     Function CheckOffLine : Boolean;
-    Var UD:UDRec;
-        W:Integer;
+    Var UD:UDRec;  { Working UDRec record }
+        W:Integer;  { Record position for UdFile }
     Begin
       CheckOffline := True;
       For W := 0 to NumUds-1

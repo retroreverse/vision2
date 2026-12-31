@@ -1,3 +1,4 @@
+{ User list ordering and settings. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 Unit UserList;
@@ -10,34 +11,36 @@ Implementation
 
 Uses Crt, MNeT, Dos, GenTypes, ConfigRt, Gensubs, Subs1, Subs2;
 
+{ Access USERLIST.TOP and USERLIST.MID. }
 Procedure UserListUtils;
 
 Type Use = Record
-       Handle : Mstr;
-       Unum   : Integer;
+       Handle : Mstr;  { +0x00 Handle in Use }
+       Unum   : Integer;  { Unum in Use }
      End;
 
      UseArray = Array[1..500] Of Use;
 
      WhichWayType = (Forward,Backward,EqualTo,Null);
 
-Var U       : UserRec;
-    BoardAC,
+Var U       : UserRec;  { Working UserRec record }
+    BoardAC,  { Board ac for UserListUtils }
     S       : String[3];
     T,
-    Start,
-    Finish,
-    Tot,
-    Level   : Integer;
-    Users   : UseArray;
-    Who     : Mstr;
-    AC      : String[4];
-    Which   : WhichWayType;
+    Start,  { Start for UserListUtils }
+    Finish,  { Finish for UserListUtils }
+    Tot,  { Tot for UserListUtils }
+    Level   : Integer;  { Level for UserListUtils }
+    Users   : UseArray;  { Record position for UFile }
+    Who     : Mstr;  { Who for UserListUtils }
+    AC      : String[4];  { Ac for UserListUtils }
+    Which   : WhichWayType;  { Which for UserListUtils }
 
 
+  { Update Bottom and Top for UserListUtils. }
   Procedure Alphabetize(VAR U:UseArray; N:Integer);
   Var
-    I, J, Bottom, Top, Middle : Integer;
+    I, J, Bottom, Top, Middle : Integer;  { I, j, bottom, top and middle for Alphabetize }
     Temp : Use;
 
   Begin
@@ -59,9 +62,11 @@ Var U       : UserRec;
     End
   End;
 
+  { Retrieve list setup using ShowStats. }
   Procedure Get_List_Setup;
   Var K : Char;
 
+    { Show stats. }
     Procedure ShowStats;
     Begin
       Write(^S'N'^R'ame Search : '^S);
@@ -85,18 +90,21 @@ Var U       : UserRec;
         End
       End;
 
+      { Retrieve name. }
       Procedure GetName;
       Begin
         WriteStr(^R'Partial/Full Name to Search For ('^S'Cr/All'^R') : *');
         Who := Inpt;
       End;
 
+      { Retrieve ac. }
       Procedure GetAC;
       Begin
         WriteStr(^R'Area Code to Search For ('^S'Cr/All'^R') : *');
         AC := Inpt;
       End;
 
+      { Retrieve level and update Which. }
       Procedure GetLevel;
       Begin
         Which := Null;
@@ -128,9 +136,10 @@ Var U       : UserRec;
     Until (HungUpOn) Or (K = #13);
   End;
 
+  { Load list using ClearBreak. }
   Procedure LoadList;
-  Var Cnt, Endnum : Integer;
-      Perc : Sstr;
+  Var Cnt, Endnum : Integer;  { Count and endnum for LoadList }
+      Perc : Sstr;  { Data written to Direct }
   Begin
     Tot:=0;
     Write(^M^R'Alphabetizing User List; ('^S'%'^R') Complete'^A': '^S);
@@ -158,6 +167,7 @@ Var U       : UserRec;
     Reset(UFile);
   End;
 
+  { Check whether the entry may appear in the listing. }
   Function Ok_To_List : Boolean;
   Begin
     Ok_To_List := False;
@@ -177,7 +187,7 @@ Var U       : UserRec;
     Ok_To_List := True;
   End;
 
-Var Top, NumLd, Cnt : Integer;
+Var Top, NumLd, Cnt : Integer;  { Top, number ld and count for Ok_To_List }
 
 Begin
 

@@ -1,3 +1,4 @@
+{ Top user list retrieval and display. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 Unit TopUser;
@@ -15,19 +16,21 @@ Uses Crt, DoS, MNet, PAVT150, ConfigRT, GenSubs, Modem, Windows,
      Subs1, SubsOvr, Subs2;
 
 
+{ View top ten and update Break. }
 Procedure ViewTopTen(Which:Byte);
 Type HighestPCR=record
-        Name:mstr;
-        PCR:longint;
+        Name:mstr;  { +0x00 Name in HighestPCR }
+        PCR:longint;  { Pcr in HighestPCR }
      end;
 
     Tp=Array[1..10] of HighestPCR;
 
 Var I:Byte;
-    TopTen:File of Tp;
-    TT:Tp;
+    TopTen:File of Tp;  { File of Tp records }
+    TT:Tp;  { Tt for ViewTopTen }
     B:Boolean;
 
+    { Read top ten using TOPTEN.DAT. }
     Procedure ReadTopTen(What:Byte);
     Begin
       FillChar(Tt,SizeOf(tt),0);
@@ -38,14 +41,16 @@ Var I:Byte;
       Close(TopTen)
     End;
 
+    { Show something using ReadTopTen. }
     Procedure ShowSomething(T:Byte; ToSay,Header:Mstr);
-    Var Cnt,R:Integer;
+    Var Cnt,R:Integer;  { Count and r for ShowSomething }
 
+     { Show stats and update Save. }
      Procedure ShowStats;
-     Var F : Text;
+     Var F : Text;  { File opened using Cfg.TextFileDir }
          K : Char;
-         C : String[2];
-         Save : Byte;
+         C : String[2];  { C for ShowStats }
+         Save : Byte;  { Save from Valu }
      Begin
        Assign(F,Cfg.TextFileDir+'TOPTEN'+Strr(T)+'.ANS');
        Reset(F);
@@ -100,6 +105,7 @@ Var I:Byte;
        TextClose(F);
      End;
 
+     { Update LineCount for ShowSomething. }
      Procedure Normal;
      Var X, A : Byte;
      Begin
@@ -118,6 +124,7 @@ Var I:Byte;
        ListingFile(Cfg.TextFileDir + 'TOPFIVE.' + Strr(T) + 'B',False);
      End;
 
+     { Call TabUl and AnsiColor for ShowSomething. }
      Procedure Box;
      Var Cnt:Byte;
      Begin
@@ -143,6 +150,7 @@ Var I:Byte;
        Writeln(^M);
      End;
 
+     { Call AnsiColor and TabUl for ShowSomething. }
      Procedure ShadowBox;
      Var Cnt:Byte;
      Begin
@@ -210,6 +218,7 @@ Begin
     End;
 End;
 
+{ View which and update NoBreak. }
 Procedure ViewWhich;
 VAR K:Char;
     i:Byte;

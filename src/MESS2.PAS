@@ -17,9 +17,10 @@ Implementation
 Uses Dos, MNET, ConfigRT, Gensubs, StatRet, Subs1, Subs2, Mainr1,
      Mainr2, Mess0, Mess1;
 
+  { List boards and update OldCurBoard. }
   procedure listboards;
-  var cnt,oldcurboard,Total : Integer;
-      printed:boolean;
+  var cnt,oldcurboard,Total : Integer;  { Count, oldcurboard and total for listboards }
+      printed:boolean;  { Printed flag for listboards }
       A : Byte;
   begin
     OldCurBoard := CurBoardNum;
@@ -63,11 +64,13 @@ Uses Dos, MNET, ConfigRT, Gensubs, StatRet, Subs1, Subs2, Mainr1,
       NRead (bdfile,curboard)
   End;
 
+  { Set active and update curbul. }
   procedure setactive (nn:sstr; Show:Boolean);
-  var per:real;
+  var per:real;  { Per for setactive }
 
+      { Update per for setactive. }
       Procedure ConfigEnterArea;
-      var per:real;
+      var per:real;  { Per for ConfigEnterArea }
       BEGIN
         per:=round(percentage(lastreadnum,numbuls));
         Sr.C[1] := '|B'; Sr.S[1] := CurBoard.Boardname;
@@ -85,6 +88,7 @@ Uses Dos, MNET, ConfigRT, Gensubs, StatRet, Subs1, Subs2, Mainr1,
         DataFile(Cfg.TextFileDir+'MSGAREA.HDR');
       end;
 
+    { Access MSGAREA.HDR in setactive. }
     Procedure DoSwitch;
     Var A : Word;
     begin
@@ -97,11 +101,13 @@ Uses Dos, MNET, ConfigRT, Gensubs, StatRet, Subs1, Subs2, Mainr1,
       WriteCurBoard;
     end;
 
+    { Update curboardname and curboardnum for setactive. }
     procedure tryswitch;
     var n,s:integer;
 
+      { Call reqlevel and setfirstboard for tryswitch. }
       procedure denyaccess;
-      var b:bulrec;
+      var b:bulrec;  { Working bulrec record }
       begin
         reqlevel (curboard.level);
         setfirstboard
@@ -115,7 +121,7 @@ Uses Dos, MNET, ConfigRT, Gensubs, StatRet, Subs1, Subs2, Mainr1,
         else denyaccess
     end;
 
-  var b:bulrec;
+  var b:bulrec;  { Working bulrec record }
   begin
     curbul:=0;
     if isopen(bfile) then
@@ -144,6 +150,7 @@ Uses Dos, MNET, ConfigRT, Gensubs, StatRet, Subs1, Subs2, Mainr1,
     end
   end;
 
+  { Update inpt during activeboard. }
   procedure activeboard;
   begin
     if length(inpt)>1
@@ -165,8 +172,9 @@ Uses Dos, MNET, ConfigRT, Gensubs, StatRet, Subs1, Subs2, Mainr1,
         end
   end;
 
+  { Set firstboard using error. }
   procedure setfirstboard; { FORWARD }
-  var fbn:sstr;
+  var fbn:sstr;  { Fbn for setfirstboard }
   begin
     if filesize(bdfile)=0 then exit;
     if not haveaccess(0)
@@ -176,9 +184,10 @@ Uses Dos, MNET, ConfigRT, Gensubs, StatRet, Subs1, Subs2, Mainr1,
     setactive (fbn,false)
   end;
 
+  { Move to the next accessible board in the requested direction. }
   procedure nextsubboard(Forward:Boolean);
-  var cb:integer;
-      obn:sstr;
+  var cb:integer;  { Record position for bifile }
+      obn:sstr;  { Obn for nextsubboard }
   Const WhichWay:Array [False..True] Of SStr = ('First','Last');
   Label Later;
   begin

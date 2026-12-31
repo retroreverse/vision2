@@ -12,14 +12,15 @@ Uses Dos,
      MDosIO,
      General;
 
-Var TextFile : File Of Lstr;
-    MailFile : File Of MailPtrRec;
-    LastMailFile,
-    LastTextFile : Lstr;
+Var TextFile : File Of Lstr;  { File of Lstr records }
+    MailFile : File Of MailPtrRec;  { File of MailPtrRec records }
+    LastMailFile,  { Last mail file for NEWMSGS }
+    LastTextFile : Lstr;  { Last text file in NEWMSGS }
 
+  { Set up the file name for subsequent I/O. }
   Procedure AssignName(Txt,MailName : Sstr);
-  Var CurTextFile,
-      CurMailFile : Lstr;
+  Var CurTextFile,  { Current text file for AssignName }
+      CurMailFile : Lstr;  { Current mail file for AssignName }
   Begin
     CurTextFile := Cfg.TextDir + Txt;
     CurMailFile := Cfg.Textdir + MailName;
@@ -38,15 +39,16 @@ Var TextFile : File Of Lstr;
     LastMailFile := CurMailFile;
   End;
 
+  { Return Size after calling AssignName. }
   Function MakeText (Txt,MailName : SStr; OverRide : Lstr) : LongInt;
-  Var Size : Longint;
-      X,Line : Byte;
+  Var Size : Longint;  { Record position for TextFile }
+      X,Line : Byte;  { X and line for MakeText }
       Temp : Word;
-      T : Text;
+      T : Text;  { File opened using OverRide }
       S : String;
-      L : LStr;
-      TooLong : Boolean;
-      Mail : MailPtrRec;
+      L : LStr;  { Data written to TextFile }
+      TooLong : Boolean;  { Too long flag for MakeText }
+      Mail : MailPtrRec;  { Data written to MailFile }
   Begin
 
     AssignName(Txt,MailName);
@@ -91,6 +93,7 @@ Var TextFile : File Of Lstr;
     MakeText := Size;
   End;
 
+  { Extract the filename from the supplied path. }
   Function FName(Sector : LongInt) : Sstr;
   Var N : Sstr;
   Begin
@@ -98,11 +101,12 @@ Var TextFile : File Of Lstr;
     FName := N + '.MSG';
   End;
 
+  { Change base and update Bul.Line. }
   Procedure Change_Base( Name : Mstr; CurFileName : Sstr; Conf : Byte );
-  Var BulFile : File Of BulRec;
-      Bul : BulRec;
+  Var BulFile : File Of BulRec;  { File opened using Cfg.BoardDir }
+      Bul : BulRec;  { Data read from BulFile }
       X,Y : Word;
-      S1,S2 : Lstr;
+      S1,S2 : Lstr;  { S1 and s2 for Change_Base }
   Begin
     If Not Dos_Exists(Cfg.BoardDir + CurFileName + '.' + Strr(Conf))
       Then Exit;
@@ -134,9 +138,10 @@ Var TextFile : File Of Lstr;
     Close(MailFile);
   End;
 
+  { Change message bases using Change_Base. }
   Procedure Change_Message_Bases( Conf : Byte );
-  Var BDFile : File Of BoardRec;
-      Board : BoardRec;
+  Var BDFile : File Of BoardRec;  { File opened using Cfg.BoardDir }
+      Board : BoardRec;  { Data read from BDFile }
       X : Word;
   Begin
     If Not Dos_Exists(Cfg.BoardDir + 'BOARDDIR.' + Strr(Conf))
@@ -152,6 +157,7 @@ Var TextFile : File Of Lstr;
     Close(BDFile);
   End;
 
+  { Change all conferences using Change_Message_Bases. }
   Procedure Change_All_Conferences;
   Var X : Byte;
   Begin
@@ -166,9 +172,10 @@ Var TextFile : File Of Lstr;
       End
   End;
 
+  { Change e mail using EMAIL.TXT and EMAIL.MAP. }
   Procedure Change_EMail;
-  Var EMailFile : File Of MailRec;
-      EMail : MailRec;
+  Var EMailFile : File Of MailRec;  { File opened using Cfg.DataDir }
+      EMail : MailRec;  { Data read from EMailFile }
       X,Y : Word;
   Begin
     If Not Dos_Exists(Cfg.DataDir + 'MAIL.')
@@ -193,9 +200,10 @@ Var TextFile : File Of Lstr;
     Close(MailFile);
   End;
 
+  { Change feed back using FEEDBACK.TXT and FEEDBACK.MAP. }
   Procedure Change_FeedBack;
-  Var EMailFile : File Of MailRec;
-      EMail : MailRec;
+  Var EMailFile : File Of MailRec;  { File opened using Cfg.DataDir }
+      EMail : MailRec;  { Data read from EMailFile }
       X,Y : Word;
   Begin
     If Not Dos_Exists(Cfg.DataDir + 'FEEDBACK.')
@@ -220,9 +228,10 @@ Var TextFile : File Of Lstr;
     Close(MailFile);
   End;
 
+  { Change news using NEWS.TXT and NEWS.MAP. }
   Procedure Change_News;
-  Var NewsFile : File Of NewsRec;
-      News : NewsRec;
+  Var NewsFile : File Of NewsRec;  { File opened using Cfg.DataDir }
+      News : NewsRec;  { Data read from NewsFile }
       X,Y : Word;
   Begin
     If Not Dos_Exists(Cfg.DataDir + 'NEWS.')
@@ -248,9 +257,10 @@ Var TextFile : File Of Lstr;
     Close(MailFile);
   End;
 
+  { Access STATUS.DAT. }
   Procedure Nuke_AutoMess;
-  Var SFile : File Of StatRec;
-      Stat : StatRec;
+  Var SFile : File Of StatRec;  { File opened using Cfg.VisionDir }
+      Stat : StatRec;  { Data read from SFile }
   Begin
     If Not Dos_Exists(Cfg.VisionDir + 'STATUS.DAT')
       Then Exit;
@@ -263,9 +273,10 @@ Var TextFile : File Of Lstr;
     Close(SFile);
   End;
 
+  { Update U.EmailAnnounce during Nuke_Forms. }
   Procedure Nuke_Forms;
-  Var UFile : File Of UserRec;
-      U : UserRec;
+  Var UFile : File Of UserRec;  { File opened using Cfg.DataDir }
+      U : UserRec;  { Data read from UFile }
       X,Y : Byte;
   Begin
     If Not Dos_Exists(Cfg.DataDir + 'USERS.')
@@ -286,8 +297,9 @@ Var TextFile : File Of Lstr;
     Close(UFile);
   End;
 
+  { Access BBSLIST.DAT. }
   Procedure Nuke_BBS;
-  Var F : File;
+  Var F : File;  { File opened using Cfg.Datadir }
   Begin
     Assign(F,Cfg.Datadir + 'BBSLIST.DAT');
     Erase(F);

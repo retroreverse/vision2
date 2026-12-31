@@ -1,3 +1,4 @@
+{ Conference editing and removal. }
 {$M 9024,0,1024}
 
 Program ConfEd;
@@ -11,19 +12,20 @@ Const ConfFile : Array[1..2] Of String[12]
                = ('XFERCONF.DAT','MSGCONF.DAT');
 
 Type ConfRec = Record
-       Name,
-       Password : Lstr;
-       Flags : String[26];
-       Minlevel,
-       Maxlevel : integer;
-       OpenTime,
-       CloseTime : Sstr;
+       Name,  { Name in ConfRec }
+       Password : Lstr;  { Password in ConfRec }
+       Flags : String[26];  { Flags in ConfRec }
+       Minlevel,  { Minlevel in ConfRec }
+       Maxlevel : integer;  { Maxlevel in ConfRec }
+       OpenTime,  { Open time in ConfRec }
+       CloseTime : Sstr;  { Close time in ConfRec }
      End;
 
-Var Fd : File Of ConfRec;
-    C : ConfRec;
-    Total : Word;
+Var Fd : File Of ConfRec;  { File of ConfRec records }
+    C : ConfRec;  { Working ConfRec record }
+    Total : Word;  { Total in CONFED }
 
+{ Update pcolor and normcolor during def_colors. }
 procedure def_colors;
 begin
   pcolor    := 31;
@@ -32,6 +34,7 @@ begin
   def_fill  := #32;
 end;
 
+{ Call readscr and color from message. }
 procedure message(m : lstr; beep : boolean);
 var s : screens;
     x : word;
@@ -57,12 +60,13 @@ begin
   writeScr(S);
 end;
 
+{ Update NS.NewScanConfig and NS.Access1 during Nuke_Msg_Conf. }
 Procedure Nuke_Msg_Conf(X : Byte);
-Var F     : File;
-    BFile : File of BoardRec;
-    BDir  : BoardRec;
-    NSFile: File of NewScanRec;
-    NS    : NewScanRec;
+Var F     : File;  { File opened using Cfg.BoardDir }
+    BFile : File of BoardRec;  { File opened using Cfg.BoardDir }
+    BDir  : BoardRec;  { Working BoardRec record }
+    NSFile: File of NewScanRec;  { File opened using Cfg.DataDir }
+    NS    : NewScanRec;  { Working NewScanRec record }
     I,P   : Integer;
 Begin
   ClrScr;
@@ -116,6 +120,7 @@ Begin
   Close(NSFile);
 End;
 
+{ Prompt for colors and update PColor. }
 Procedure Ask_Colors;
 Begin
   PColor := 5 * 16 + 14;
@@ -124,6 +129,7 @@ Begin
   Def_Fill := #32;
 End;
 
+{ Call ReadScr and Ask_Colors from Ask. }
 Procedure Ask(X1,Y1,X2,Y2 : Byte;     { Where }
               Title       : Lstr;     { Title of Box }
               Question    : Lstr;     { Da Question }
@@ -150,8 +156,10 @@ Begin
   Def_Colors;
 End;
 
+{ Prepare the screen for input. }
 Procedure SetUpScreen(Title : Mstr);
 
+  { Call Disp for SetUpScreen. }
   Procedure Message(X,Y : Byte; M : LStr);
   Begin
     GotoXy(X,Y);
@@ -170,18 +178,20 @@ Begin
   Message(54,18,'F2 = Add Conference');
 End;
 
+{ Edit conference and update Total. }
 Procedure EditConf( W : Byte );
 Label
     Start;
 Const
     MaxEnt = 7;
 Var
-    PEntry : Integer;
-    Entry : Integer;
-    Current : Integer;
+    PEntry : Integer;  { P entry for EditConf }
+    Entry : Integer;  { Entry for EditConf }
+    Current : Integer;  { Record position for Fd }
     K : Char;
 
 
+    { Process the selected editor entry. }
     Procedure Proc_Entry(Func : Edit_Functions);
     Begin
       Case Entry Of
@@ -196,6 +206,7 @@ Var
       Select_Next_Entry(Func,Entry,MaxEnt,K);
     End;
 
+    { Call Disp for EditConf. }
     Procedure WhichConf;
     Begin
       GotoXy(33,18);
@@ -208,6 +219,7 @@ Var
       Disp(']');
     End;
 
+    { Create file and update C.Name. }
     Procedure Create_File;
     Begin
       ReWrite(FD);
@@ -222,7 +234,7 @@ Var
 
 
 Var X   : Byte;
-    Yes : String[1];
+    Yes : String[1];  { Yes for Create_File }
     S   : Screens;
 Begin
   ReadScr(s);
@@ -328,12 +340,14 @@ Begin
   Close(Fd);
 End;
 
+{ Update Entry during Select. }
 Procedure Select;
 Var
-  PEntry : Integer;
+  PEntry : Integer;  { P entry for Select }
   Entry : Integer;
   K : Char;
 
+  { Process the selected editor entry. }
   Procedure Proc_Entry(Func : Edit_Functions);
   Begin
     Case Entry Of
@@ -344,6 +358,7 @@ Var
     select_next_entry(func,entry,3,k);
   End;
 
+    { Update pcolor and normcolor for Select. }
     procedure def_colors;
     begin
       pcolor    := 16 * 15 + 0;
@@ -373,6 +388,7 @@ Begin
   Clear_Screen;
 End;
 
+{ Start screen using CONFIG.BBS. }
 procedure start_screen;
 begin
   fill_screen('²',7,1);

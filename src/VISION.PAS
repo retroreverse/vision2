@@ -154,8 +154,8 @@ Uses
                                                                               {
  ! [ ViSiON/2 MAIN BEGIN-END BLOCK ] !                                         }
 
-Var GotoVisionTerm : Boolean;
-    Temp : Byte;
+Var GotoVisionTerm : Boolean;  { Goto vision term flag }
+    Temp : Byte;  { Temporary in VISION }
 
 Const No_Modem : Boolean = False;
 

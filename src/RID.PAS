@@ -1,9 +1,10 @@
+{ AREA file maintenance. }
 Program Rid;
 
 Uses Dos;
 
-Var F : File;
-    S : SearchRec;
+Var F : File;  { Binary file handle }
+    S : SearchRec;  { Working SearchRec record }
 
 Begin
   FindFirst('AREA*.*',$17,S);

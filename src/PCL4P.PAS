@@ -1,3 +1,4 @@
+{ Serial port constants and external driver bindings. }
 unit PCL4P;
 
 interface

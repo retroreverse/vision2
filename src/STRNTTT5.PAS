@@ -54,6 +54,7 @@ Function Real_to_SciStr(Number:real; D:byte):string;
 
 implementation
 
+ { Use Fillchar for Squeeze. }
  Function Squeeze(L:Char; Str:string;Width:byte): string;
  {}
  const more:string[1] = #26;
@@ -84,9 +85,10 @@ implementation
      Squeeze := Temp;
  end; {of func Squeeze}
 
+ { Return StrPos. }
  Function First_Capital_Pos(Str : string): byte;
  {}
- var StrPos : byte;
+ var StrPos : byte;  { Index into Str }
  begin
      StrPos := 1;
      While (StrPos <= length(Str))  and ((Str[StrPos] in ['A'..'Z']) = false) do
@@ -97,9 +99,10 @@ implementation
         First_Capital_Pos := StrPos;
  end; {of func First_Capital_Pos}
 
+ { Capitalize the supplied text. }
  Function First_capital(Str : string): char;
  {}
- var B : byte;
+ var B : byte;  { Result of First_Capital_Pos }
  begin
      B := First_Capital_Pos(Str);
      If B > 0 then
@@ -108,6 +111,7 @@ implementation
         First_Capital := #0;
  end; {of func First_capital}
 
+{ Pad the string on the left to the requested width. }
 Function PadLeft(Str:string;Size:byte;Pad:char):string;
 var temp : string;
 begin
@@ -120,9 +124,10 @@ begin
     PadLeft := Temp;
 end;
 
+{ Center the string between padding characters. }
 Function PadCenter(Str:string;Size:byte;Pad:char):string;
 var temp : string;
-L : byte;
+L : byte;  { Size of Str }
 begin
     Fillchar(Temp[1],Size,Pad);
     Temp[0] := chr(Size);
@@ -134,10 +139,11 @@ begin
     PadCenter := temp;
 end; {center}
 
+{ Pad the string on the right to the requested width. }
 Function PadRight(Str:string;Size:byte;Pad:char):string;
 var
   temp : string;
-  L : integer;
+  L : integer;  { Size of Str }
 begin
     Fillchar(Temp[1],Size,Pad);
     Temp[0] := chr(Size);
@@ -149,6 +155,7 @@ begin
     PadRight := Temp;
 End;
 
+{ Return Temp. }
 Function Last(N:byte;Str:string):string;
 var Temp : string;
 begin
@@ -159,6 +166,7 @@ begin
     Last := Temp;
 end;  {Func Last}
 
+{ Return Temp. }
 Function First(N:byte;Str:string):string;
 var Temp : string;
 begin
@@ -169,6 +177,7 @@ begin
     First := Temp;
 end;  {Func First}
 
+{ Convert the string to uppercase. }
 Function Upper(Str:string):string;
 var
   I : integer;
@@ -178,6 +187,7 @@ begin
     Upper := Str;
 end;  {Func Upper}
 
+{ Convert the string to lowercase. }
 Function Lower(Str:string):string;
 var
   I : integer;
@@ -188,10 +198,11 @@ begin
     Lower := Str;
 end;  {Func Lower}
 
+{ Update SpaceBefore and Str during Proper. }
 Function Proper(Str:string):string;
 var
   I : integer;
-  SpaceBefore: boolean;
+  SpaceBefore: boolean;  { Space before flag for Proper }
 begin
     SpaceBefore := true;
     Str := lower(Str);
@@ -207,11 +218,12 @@ begin
     Proper := Str;
 end;
 
+{ Use Fillchar for OverType. }
 Function OverType(N:byte;StrS,StrT:string):string;
 {Overlays StrS onto StrT at Pos N}
 var
-  L : byte;
-  StrN : string;
+  L : byte;  { Size of StrT }
+  StrN : string;  { String n for OverType }
 begin
     L := N + pred(length(StrS));
     If L < length(StrT) then
@@ -228,6 +240,7 @@ begin
     end;
 end;  {Func OverType}
 
+{ Call Delete from Strip. }
 Function Strip(L,C:char;Str:string):string;
 {L is left,center,right,all,ends}
 var I :  byte;
@@ -260,6 +273,7 @@ begin
     Strip := Str;
 end;  {Func Strip}
 
+{ Evaluate LastPos using succ and Pred. }
 Function LastPos(C:Char;Str:string):byte;
 Var I : byte;
 begin
@@ -270,11 +284,12 @@ begin
     LastPos := I;
 end;  {Func LastPos}
 
+{ Return StartAT. }
 Function LocWord(StartAT,Wordno:byte;Str:string):byte;
 {local proc used by PosWord and Extract word}
 var
   W,L: integer;
-  Spacebefore: boolean;
+  Spacebefore: boolean;  { Spacebefore flag for LocWord }
 begin
     If (Str = '') or (wordno < 1) or (StartAT > length(Str)) then
     begin
@@ -303,15 +318,17 @@ begin
        LocWord := 0;
 end;
 
+{ Return the result of LocWord. }
 Function PosWord(Wordno:byte;Str:string):byte;
 begin
     PosWord := LocWord(1,wordno,Str);
 end;  {Func Word}
 
+{ Update SpaceBefore during WordCnt. }
 Function WordCnt(Str:string):byte;
 var
   W,I: integer;
-  SpaceBefore: boolean;
+  SpaceBefore: boolean;  { Space before flag for WordCnt }
 begin
     If Str = '' then
     begin
@@ -334,8 +351,9 @@ begin
     WordCnt := W;
 end;
 
+{ Extract words and update Start. }
 Function ExtractWords(StartWord,NoWords:byte;Str:string):string;
-var Start, finish : integer;
+var Start, finish : integer;  { Start and finish for ExtractWords }
 begin
     If Str = '' then
     begin
@@ -359,6 +377,7 @@ begin
     ExtractWords := copy(Str,Start,succ(finish-Start));
 end;  {Func ExtractWords}
 
+{ Convert an integer to decimal text. }
 Function Int_to_Str(Number:longint):string;
 var Temp : string;
 begin
@@ -366,9 +385,10 @@ begin
     Int_to_Str := temp;
 end;
 
+{ Parse a real number from text. }
 Function Str_to_Real(Str:string):real;
 var
-  code : integer;
+  code : integer;  { Code for Str_to_Real }
   Temp : real;
 begin
     If length(Str) = 0 then
@@ -389,6 +409,7 @@ begin
     end;
 end;
 
+{ Format a real number as text. }
 function Real_to_str(Number:real;Decimals:byte):string;
 var Temp : string;
 begin
@@ -405,8 +426,9 @@ begin
     Real_to_Str := Temp;
 end;
 
+{ Parse an integer from decimal text. }
 Function  Str_to_Int(Str:string):integer;
-var temp,code : integer;
+var temp,code : integer;  { Temporary and code for Str_to_Int }
 begin
     If length(Str) = 0 then
        Str_to_Int := 0
@@ -420,9 +442,10 @@ begin
     end;
 end;
 
+{ Parse a long integer from text. }
 Function Str_to_Long(Str:string):Longint;
 var
-  code : integer;
+  code : integer;  { Code for Str_to_Long }
   Temp : longint;
 begin
     If length(Str) = 0 then
@@ -438,15 +461,16 @@ begin
     end;
 end;
 
+{ Update Power and Sign during Real_to_SciStr. }
 Function Real_to_SciStr(Number:real; D:byte):string;
 {Credits: Michael Harris, Houston. Thanks!}
 Const
     DamnNearUnity = 9.99999999E-01;
 Var
     Temp : real;
-    Power: integer;
-    Value: string;
-    Sign : char;
+    Power: integer;  { Power for Real_to_SciStr }
+    Value: string;  { Value from Real_To_Str }
+    Sign : char;  { Sign for Real_to_SciStr }
 begin
     If Number = 1.0 then
        Real_to_SciStr := '1.000'

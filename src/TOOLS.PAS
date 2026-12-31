@@ -1,3 +1,4 @@
+{ Multitasker detection and time sharing. }
 {$I PRODEF.INC}
 {$D+,L+}
 
@@ -110,7 +111,7 @@ Type
      Case integer of
        1 : (b: array[1..4] of byte);
        2 : (lsw: integer;
-            msw: integer);
+            msw: integer);  { Msw in Long_int }
    End;
 
 function ltor(long: long_int): real;       (* longint to real conversion *)
@@ -176,8 +177,8 @@ Type
    filearray =    array [1.. maxnumfiles] of varstring;
 
 Var
-   filetable:     filearray;
-   filecount:     integer;
+   filetable:     filearray;  { Filetable in TOOLS }
+   filecount:     integer;  { Filecount in TOOLS }
 
 Procedure getfiles (pattern:       string65;
                     var fdir:      filearray;
@@ -216,10 +217,11 @@ Implementation
 
 Uses MiniCRT, OpenShar;
 
+{ Update tasker and directVideo during determine_tasker. }
 procedure determine_tasker;
    {determine what multi-tasker is active, if any}
 var
-   reg:  registers;
+   reg:  registers;  { Reg for determine_tasker }
 
 begin
    reg.bx := 0;
@@ -244,10 +246,11 @@ end;
 
 (* ------------------------------------------------------------ *)
 
+{ Yield processor time to other tasks. }
 procedure give_up_time;
    {give up unused time under doubledos}
 var
-   reg:  registers;
+   reg:  registers;  { Reg for give_up_time }
 
 begin
 
@@ -271,18 +274,20 @@ begin
    end
 end;
 
+{ Format a real number as text. }
 function ftoa(f: real; width,dec: integer): string20;
 var
-   buf: string20;
+   buf: string20;  { Buffer for ftoa }
 begin
    str(f:width:dec,buf);
    ftoa := buf;
 end;
 
+{ Convert a numeric string to a real value. }
 function atof (asc:anystring): real;
 var
-   code : integer;
-   value : real;
+   code : integer;  { Code for atof }
+   value : real;  { Value for atof }
 begin
    while copy(asc,1,1) = ' ' do
       delete(asc,1,1);
@@ -290,11 +295,12 @@ begin
    atof := value;
 end;
 
+{ Convert a numeric string to a long integer. }
 function atol (asc:anystring): longint;
 var
    i : integer;
-   value : longint;
-   num : anystring;
+   value : longint;  { Value for atol }
+   num : anystring;  { Number for atol }
 
 begin
    num := '';
@@ -310,45 +316,51 @@ begin
    atol := value;
 end;
 
+{ Parse a decimal integer from text. }
 function atoi (asc:anystring): integer;
 begin
    atoi := integer(atol(asc));
 end;
 
+{ Evaluate atow using atol and FFFF. }
 function atow (asc:anystring): word;
 begin
    atow := word(atol(asc) and $FFFF);
 end;
 
+{ Return tstr. }
 function itoa (int: integer): string8;
 var
-   tstr: string8;
+   tstr: string8;  { Tstr for itoa }
 begin
    str(int, tstr);
    itoa := tstr;
 end;
 
+{ Return tstr. }
 function ltoa (int: longint): string8;
 var
-   tstr: string8;
+   tstr: string8;  { Tstr for ltoa }
 begin
    str(int, tstr);
    ltoa := tstr;
 end;
 
+{ Return tstr. }
 function wtoa (w: word): string8;
 var
-   tstr: string8;
+   tstr: string8;  { Tstr for wtoa }
 begin
    str(w, tstr);
    wtoa := tstr;
 end;
 
+{ Return PasReal. }
 function stof(B: single): real;
    {convert 4 byte single to real}
 var
-   PasReal:  real;
-   R: array [0..5] of byte absolute PasReal;
+   PasReal:  real;  { Pas real for stof }
+   R: array [0..5] of byte absolute PasReal;  { R table for stof }
 begin
    R[0] := B[3];
    R[1] := 0;
@@ -357,18 +369,20 @@ begin
    stof := PasReal;
 end;
 
+{ Use move for ftos. }
 procedure ftos(PasReal: real; var B: single);
    {convert real to 4 byte single}
 var
-   R: array [0..5] of byte absolute PasReal;
+   R: array [0..5] of byte absolute PasReal;  { R table for ftos }
 begin
    B[3] := R[0];
    move(R[3],B[0],3);
 end;
 
+{ Parse a long integer from text. }
 function stol(s: single): longint;
 var
-   f: real;
+   f: real;  { Result of int }
 begin
    f := int(stof(s));
    if (f < -$7FFFFFFE) or (f > $7FFFFFFF) then
@@ -380,36 +394,42 @@ begin
    stol := trunc( f );
 end;
 
+{ Format a long integer as text. }
 procedure ltos(l: longint; var B: single);
 begin
    ftos(l,B);
 end;
 
+{ Call ftos from incs. }
 procedure incs(var s: single; n: real);
 begin
    ftos( trunc(stof(s)) + n, s );
 end;
 
+{ Call ltos from zeros. }
 procedure zeros(var B: single);
 begin
    ltos(0, B);
 end;
 
+{ Evaluate stoa using ftoa and stof. }
 function stoa(s: single): string10;
 begin
    stoa := ftoa( stof(s), 0,0 );
 end;
 
+{ Evaluate dtoa using ftoa and dtof. }
 function dtoa(d: double): string10;
 begin
    dtoa := ftoa( dtof(d), 0,0 );
 end;
 
+{ Return PasReal. }
 function dtof(B: double): real;
    {convert 8 byte double to real}
 var
-   PasReal:  real;
-   R:        array [0..5] of byte absolute PasReal;
+   PasReal:  real;  { Pas real for dtof }
+   R:        array [0..5] of byte absolute PasReal;  { R table for dtof }
 begin
    PasReal := 0;
    move(B[2],R[1],5);
@@ -417,32 +437,37 @@ begin
    dtof := PasReal;
 end;
 
+{ Evaluate dtol using trunc and dtof. }
 function dtol(B: double): longint;
    {convert 8 byte double to long integer}
 begin
    dtol := trunc(dtof(B));
 end;
 
+{ Use fillchar for ftod. }
 procedure ftod(PasReal: real; var B: double);
    {convert real to 8 byte double}
 var
-   R: array [0..5] of byte absolute PasReal;
+   R: array [0..5] of byte absolute PasReal;  { R table for ftod }
 begin
    fillchar(B[0],8,0);
    B[7] := R[0];
    move(R[1],B[2],5);
 end;
 
+{ Call ftod from incd. }
 procedure incd(var d: double; n: real);
 begin
    ftod( int(dtof(d)) + n, d );
 end;
 
+{ Format the integer as hexadecimal. }
 function itoh(i: longint): string8;   {integer to hex conversion}
 var
-   h:   string8;
+   h:   string8;  { H for itoh }
    w:   word;
 
+   { Test for a decimal digit. }
    procedure digit(ix: integer; ii: word);
    begin
       ii := ii and 15;
@@ -461,43 +486,48 @@ begin
    itoh := h;   
 end;
 
+{ Evaluate i_to_ur for TOOLS. }
 function i_to_ur(i: integer): real;  {integer to unsigned-real conversion}
 var
-   u: word absolute i;
+   u: word absolute i;  { U for i_to_ur }
 begin
    i_to_ur := u;
 end;
 
+{ Evaluate ur_to_i using trunc and FFFF. }
 function ur_to_i(v: real): integer;  {unsigned-real to integer conversion}
 var
    i: integer;
-   u: word absolute i;
+   u: word absolute i;  { U for ur_to_i }
 begin
    u := trunc(v) and $FFFF;
    ur_to_i := i;
 end;
 
+{ Convert a long integer to a real value. }
 function ltor(long: long_int): real;
 var
-   l: longint absolute long;
+   l: longint absolute long;  { L for ltor }
 begin
    ltor := l;
 end;
 
+{ Convert a real value to a long integer. }
 procedure rtol(r: real;
                var long: long_int);
 var
-   l: longint absolute long;
+   l: longint absolute long;  { L for rtol }
 begin
    l := trunc(r);
 end;
 
+{ Remove path using delete. }
 function remove_path(name: filenames): filenames;
 
 {$IFDEF TP40}
 
 var
-   n: filenames;
+   n: filenames;  { N for remove_path }
    i: integer;
 
 begin
@@ -529,7 +559,7 @@ end;
 {$ELSE}
 
 var
-   d,n,e:   filenames;
+   d,n,e:   filenames;  { D, n and e for remove_path }
 begin
    if ((length(name) > 2) and (name[2] <> ':') and (name[1] <> '\')) or (name[1] < 'A') then
       remove_path := name
@@ -548,12 +578,13 @@ end;
  *             (does NOT include trailing \!)
  *)
 
+{ Decrease the counter for path_only. }
 function path_only(name: filenames): filenames;
 
 {$IFDEF TP40}
 
 var
-   n: filenames;
+   n: filenames;  { N for path_only }
    i: integer;
 
 begin
@@ -579,7 +610,7 @@ end;
 {$ELSE}  {TP 5.0}
 
 var
-   d,n,e:   filenames;
+   d,n,e:   filenames;  { D, n and e for path_only }
 
 begin
    FSplit(name,d,n,e);
@@ -595,9 +626,10 @@ end;
  * name_only - return name prefix from a filename (without path or .ext)
  *)
 
+{ Extract the filename from the supplied path. }
 function name_only(name: filenames): filenames;
 var
-   d,n,e:  filenames;
+   d,n,e:  filenames;  { D, n and e for name_only }
 begin
    FSplit(name,d,n,e);
    name_only := n;
@@ -609,9 +641,10 @@ end;
  *
  *)
 
+{ Remove extension. }
 function remove_ext(name: filenames): filenames;
 var
-   n: filenames;
+   n: filenames;  { N for remove_ext }
    i: integer;
 begin
    n := name;
@@ -631,6 +664,7 @@ end;
  *
  *)
 
+{ Decrease the counter for ext_only. }
 function ext_only(name: filenames): filenames;
 
 {$IFDEF TP40}
@@ -650,7 +684,7 @@ end;
 {$ELSE}  {TP 5.0}
 
 var
-   d,n,e: filenames;
+   d,n,e: filenames;  { D, n and e for ext_only }
 begin
    FSplit(name,d,n,e);
    ext_only := e;
@@ -663,6 +697,7 @@ end;
  * cons_path - construct a pathname from a directory and a filename
  *
  *)
+{ Update path during cons_path. }
 procedure cons_path(var path: filenames;
                     dir,name: filenames);
 begin
@@ -681,6 +716,7 @@ end;
  * cons_name - construct a filename from three parts
  *
  *)
+{ Update resu during cons_name. }
 procedure cons_name(var resu:          filenames;
                     name1,name2,ext:   filenames);
 begin
@@ -688,6 +724,7 @@ begin
    stoupper(resu);
 end;
 
+{ Check is_wild for the caller. }
 function is_wild(filename: anystring): boolean;
 var
    i: integer;
@@ -705,6 +742,7 @@ begin
    is_wild := false;
 end;
 
+      { Convert the string to uppercase. }
 {$F+} procedure stoupper(var st: string); {$F-}
 begin
 
@@ -734,6 +772,7 @@ begin
                             {ends:}
 end;
 
+      { Convert the string to lowercase. }
 {$F+} procedure stolower(var st: string); {$F-}
 begin
 
@@ -763,6 +802,7 @@ begin
                             {ends:}
 end;
 
+{ Capitalize the supplied text. }
 procedure capstr(var s: string);
 var
    i:    integer;
@@ -778,9 +818,10 @@ begin
    end;
 end;
 
+{ Return the file size. }
 function file_size(name: string65): longint;
 var
-   DirInfo: SearchRec;
+   DirInfo: SearchRec;  { Working SearchRec record }
 
 begin
    FindFirst(name,$21,DirInfo);
@@ -802,14 +843,15 @@ end;
    pattern matching operation.  *)
 
 var
-   PAT_pattern:        string13;
-   PAT_pc:             integer;
-   PAT_line:           string13;
-   PAT_lc:             integer;
+   PAT_pattern:        string13;  { Pat pattern for file_size }
+   PAT_pc:             integer;  { Pat pc for file_size }
+   PAT_line:           string13;  { Pat line for file_size }
+   PAT_lc:             integer;  { Pat lc for file_size }
 
 
 (* matching engine - uses pointers into static pattern and line strings *)
 
+{ Test whether PAT_lc = ENDSTR. }
 function PAT_match (patpos,
                     linpos:             integer): boolean;
 const
@@ -899,6 +941,7 @@ continue :
    until false;
 end;
 
+{ Update PAT_pattern and PAT_line during wildcard_match. }
 function wildcard_match (var pattern,
                          line:               string65): boolean;
                            {pattern must be upper case; line is not case 
@@ -934,15 +977,16 @@ begin
    wildcard_match := PAT_match (1, 1);
 end;   
 
+{ Retrieve files and update curdir. }
 procedure getfiles (pattern:       string65;
                     var fdir:      filearray;
                     var num:       integer);
 var
    i:             integer;
-   curdir:        string65;
-   keyword:       string13;
+   curdir:        string65;  { Curdir from path_only }
+   keyword:       string13;  { Keyword from remove_path }
    doscan:        boolean;    {can dos do this wildcard?}
-   DirInfo:       SearchRec;
+   DirInfo:       SearchRec;  { Working SearchRec record }
 
 begin
    stoupper(pattern);
@@ -997,57 +1041,64 @@ begin
 
 end;                     {getfiles}
 
+{ Parse a decimal integer from text. }
 function strval (i: integer): string2;
 begin
    strval := chr(((i div 10) mod 10) + ord('0')) +
              chr((i mod 10) + ord('0'));
 end;
 
+{ Read the day from the system date. }
 function system_dd: string2;
 var
-   reg:           registers;
+   reg:           registers;  { Reg for system_dd }
 begin
    reg.ax := $2a00;
    msdos(reg);
    system_dd := strval(lo(reg.dx));
 end;
 
+{ Read the month from the system date. }
 function system_mm: string2;
 var
-   reg:           registers;
+   reg:           registers;  { Reg for system_mm }
 begin
    reg.ax := $2a00;
    msdos(reg);
    system_mm := strval(hi(reg.dx));
 end;
 
+{ Read the year from the system date. }
 function system_yy: string2;
 var
-   reg:           registers;
+   reg:           registers;  { Reg for system_yy }
 begin
    reg.ax := $2a00;
    msdos(reg);
    system_yy := strval(reg.cx-1900);
 end;
 
+{ Read the system date. }
 function system_date: string8;   {format: mm-dd-yy}
 begin
    system_date := system_mm + '-' + system_dd + '-' + system_yy;
 end;
 
 
+{ Read the system time. }
 function system_time: string8;   {format: hh:mm}
 var
-   reg:       registers;
+   reg:       registers;  { Reg for system_time }
 begin
    reg.ax := $2c00;
    msdos(reg);
    system_time := strval(hi(reg.cx)) +  ':' + strval(lo(reg.cx));
 end;
 
+{ Retrieve time using GetTime. }
 function get_time: real;
 var
-   h,m,s,s1: word;
+   h,m,s,s1: word;  { H, m, s and s1 for get_time }
 begin
    GetTime(h,m,s,s1);
    get_time := int(s1)/ 100.0 +   {seconds/100}
@@ -1056,9 +1107,10 @@ begin
                int(h) * 3600.0;   {hours}
 end;
 
+{ Call GetTime and longint from lget_time. }
 function lget_time: longint;
 var
-   h,m,s,s1: word;
+   h,m,s,s1: word;  { H, m, s and s1 for lget_time }
 begin
    GetTime(h,m,s,s1);
    lget_time := longint(s) +                  {seconds}
@@ -1066,9 +1118,10 @@ begin
                 longint(h) * longint(3600);   {hours}
 end;
 
+{ Call GetTime and longint from lget_ms. }
 function lget_ms: longint;
 var
-   h,m,s,s1: word;
+   h,m,s,s1: word;  { H, m, s and s1 for lget_ms }
 begin
    GetTime(h,m,s,s1);
    lget_ms  := longint(s1)* longint(10) +      {seconds/100}
@@ -1077,21 +1130,23 @@ begin
                longint(h) * longint(3600000);  {hours}
 end;
 
+{ Retrieve mins using GetTime. }
 function get_mins: integer;
 var
-   h,m,s,s1: word;
+   h,m,s,s1: word;  { H, m, s and s1 for get_mins }
 begin
    GetTime(h,m,s,s1);
    get_mins := m + 60 * h;
 end;
 
+{ Update start and finish during delay. }
 procedure delay(ms: longint);
    (* delay for a specified number of miliseconds; give up time while
       delaying *)
 var
-   finish:  longint;
-   start:   longint;
-   now:     longint;
+   finish:  longint;  { Finish for delay }
+   start:   longint;  { Start for delay }
+   now:     longint;  { Now for delay }
 
 begin
    start := lget_ms;
@@ -1104,6 +1159,7 @@ begin
          (now < start);       {midnight rolover!}
 end;
 
+{ Delete spaces using delete. }
 procedure delete_spaces(var line: string);
 var
    p: integer;
@@ -1116,23 +1172,26 @@ begin
    end;
 end;
 
+{ Delete trailing spaces. }
 procedure delete_trailing_spaces(var line: string);
 begin
    while (length(line) > 0) and (line[length(line)] <= ' ') do
       dec(line[0]);
 end;
 
+{ Delete leading spaces using delete. }
 procedure delete_leading_spaces(var line: string);
 begin
    while (length(line) > 0) and (line[1] <= ' ') do
       delete(line,1,1);
 end;
 
+{ Replace string. }
 procedure replace_string( var line: longstring; oldstr, newstr: string65);
    (* perform string replacement if possible *)
 var
    k: integer;
-   max: integer;
+   max: integer;  { Maximum for replace_string }
 begin
    max := 10;
    k := pos(oldstr,line);
@@ -1144,14 +1203,15 @@ begin
    end;
 end;
 
+{ Retrieve environment var and update envseg. }
 function get_environment_var(id: string20): anystring;
 
 
 {$IFDEF TP40}
 var
-   envseg:  integer;
+   envseg:  integer;  { Envseg for get_environment_var }
    i:       integer;
-   env:     anystring;
+   env:     anystring;  { Env for get_environment_var }
 
 begin
    envseg := memw[PrefixSeg:$2c];
@@ -1188,21 +1248,23 @@ end;
 {$ENDIF}
 
 
+{ Update value during environment_on. }
 function environment_on(id: string20): boolean;
 var
-   value:   string20;
+   value:   string20;  { Value from GetEnv }
 begin
    value := GetEnv(id);
    stoupper(value);
    environment_on := (value = 'ON');
 end;
 
+{ Update die and olen during releasestr. }
 procedure releasestr( var str:  varstring);
    (* release the memory used by a varstring variable.  variable MUST
       be pre-allocated or the program may crash!!! *)
 var
-   olen: integer;
-   die : Byte;
+   olen: integer;  { Olen for releasestr }
+   die : Byte;  { Die for releasestr }
 begin
    die := 0;
    if str <> nil then
@@ -1222,6 +1284,7 @@ writeln(^G'release: [',str^,'] ',olen,^G^G^G);
 end;
 
 
+{ Save string using releasestr. }
 procedure savestr( var tostr: varstring;
                    from:      longstring);
    (* save a regular string in a varstring; new allocation of varstring *)
@@ -1236,6 +1299,7 @@ begin
    tostr^[length(from)+1] := chr(length(from));
 end;
 
+{ Left-align text in the target field. }
 function ljust(s: string80; w: integer): string80;
 begin
    if w > sizeof(s)-1 then
@@ -1247,6 +1311,7 @@ begin
    ljust := copy(s,1,w);
 end;
 
+{ Right-align text in the target field. }
 function rjust(s: string80; w: integer): string80;
 begin
    if w > sizeof(s)-1 then
@@ -1256,22 +1321,24 @@ begin
    rjust := s;
 end;
 
+{ Read the selected bit. }
 function getbit(map: bitmap; bitnum: bitnumber): boolean;
    {return true/false for specified bit 0..39 in a bitmap}
 var
-   byteno:  integer;
-   bitno:   integer;
+   byteno:  integer;  { Index into bits }
+   bitno:   integer;  { Bitno for getbit }
 begin
    byteno := bitnum shr 3;    {0..4}
    bitno  := bitnum mod 8;    {0..7}
    getbit := odd(map.bits[byteno] shr bitno);
 end;
 
+{ Set or clear the selected bit without changing its neighbors. }
 procedure setbit(var map: bitmap; bitnum: bitnumber; value: boolean);
    {set the specified bit in a bitmap}
 var
-   byteno:  integer;
-   bitno:   integer;
+   byteno:  integer;  { Index into bits }
+   bitno:   integer;  { Bitno for setbit }
 begin
    byteno := bitnum shr 3;    {0..4}
    bitno  := bitnum mod 8;    {0..7}
@@ -1281,12 +1348,14 @@ begin
       map.bits[byteno] := map.bits[byteno] and (255 - (1 shl bitno));
 end;
 
+{ Retrieve flag. }
 function getflag(flag: byte; bitval: byte): boolean;
    {return true/false for specified is set}
 begin
    getflag := (flag and bitval) <> 0;
 end;
 
+{ Set flag. }
 procedure setflag(var flag: byte; bitval: byte; value: boolean);
    {set the specified bit in a flagbyte}
 begin
@@ -1296,30 +1365,33 @@ begin
       flag := flag and (255 - bitval);
 end;
 
+{ Invert the selected flag. }
 function toggleflag(var flag: byte; bitval: byte): boolean;
    {toggle the specified bit and return new setting}
 var
-   value:  boolean;
+   value:  boolean;  { Value flag for toggleflag }
 begin
    value := not getflag(flag,bitval);
    setflag(flag,bitval,value);
    toggleflag := value;
 end;
 
+{ Call savestr from vappends. }
 procedure vappends(var line: varstring; s: anystring);
 begin
    savestr(line,line^ + s);
 end;
 
+{ Update space and bpcl during disk_space. }
 function disk_space(disk: char): word;
    {report space on drive in k bytes}
    {should work even wth partitions over 32meg}
    {dos.diskfree fails on large partitions as of tp5.0}
 
 var
-   reg:     registers;
-   space:   longint;
-   bpcl:    word;
+   reg:     registers;  { Reg for disk_space }
+   space:   longint;  { Space for disk_space }
+   bpcl:    word;  { Bpcl for disk_space }
 
 begin
    reg.ah := $36;
@@ -1345,6 +1417,7 @@ begin
       disk_space := space;
 end;
 
+{ Update disp_mem during qWrite. }
 procedure qWrite(x,y: integer; s: string);
    {very fast dma string display}
 var
@@ -1362,15 +1435,15 @@ const
 
 type
    screenloc = record
-      character: char;
-      attribute: byte;
+      character: char;  { +0x00 Character in screenloc }
+      attribute: byte;  { Attribute in screenloc }
    end;
 
    videoram = array [1..2000] of screenloc;
    videoptr = ^videoram;
 
 var
-   disp_mem:   videoptr;
+   disp_mem:   videoptr;  { Disp mem for qWrite }
    i:          integer;
    bx:         integer;
 

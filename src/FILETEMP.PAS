@@ -1,3 +1,4 @@
+{ Archived batch transfer routines, disabled as a single comment. }
 (*
   Procedure Batch_Upload;
   Var ud:udrec;

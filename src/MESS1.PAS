@@ -18,10 +18,11 @@ Implementation
 Uses Dos, MNET, ConfigRT, GenSubs, statret, Mess0, Subs1, Subs2,
      UserRet, TextRet, Mainr2;
 
+  { Call seekbfile and nread from delbul. }
   procedure delbul (bn:integer; deltext:boolean);
-  var c,un:integer;
-      b:bulrec;
-      u:userrec;
+  var c,un:integer;  { C and un for delbul }
+      b:bulrec;  { Working bulrec record }
+      u:userrec;  { Working userrec record }
   begin
     if (bn<1) or (bn>numbuls) then exit;
     seekbfile (bn);
@@ -39,10 +40,11 @@ Uses Dos, MNET, ConfigRT, GenSubs, statret, Mess0, Subs1, Subs2,
     getlastreadnum
   end;
 
+  { Update nbds and Status.totalmsgs during delboard. }
   procedure delboard (bdn:integer);
-  var bd1:boardrec;
-      cnt,nbds:integer;
-      bo:boardorder;
+  var bd1:boardrec;  { Working boardrec record }
+      cnt,nbds:integer;  { Count and nbds for delboard }
+      bo:boardorder;  { Bo for delboard }
   begin
     clearorder (bo);
     nbds:=filesize(bdfile)-1;
@@ -66,9 +68,10 @@ Uses Dos, MNET, ConfigRT, GenSubs, statret, Mess0, Subs1, Subs2,
     carryout (bo)
   end;
 
+  { List buls and update curbul. }
   procedure listbuls;
-  var max,r1,r2,cnt,bn:integer;
-      q,onlyme:boolean;
+  var max,r1,r2,cnt,bn:integer;  { Maximum, r1, r2, count and bn for listbuls }
+      q,onlyme:boolean;  { Q and onlyme flag for listbuls }
       A : Char;
   begin
     If NumBuls<=0 then Begin
@@ -130,6 +133,7 @@ Uses Dos, MNET, ConfigRT, GenSubs, statret, Mess0, Subs1, Subs2,
       Writeln;
   end;
 
+  { Retrieve bnum and update curbul. }
   procedure getbnum (txt:mstr);
   var q:boolean;
       I:Sstr;
@@ -147,9 +151,10 @@ Uses Dos, MNET, ConfigRT, GenSubs, statret, Mess0, Subs1, Subs2,
     q:=checkcurbul
   end;
 
+  { Update curbul and u.nbu during killbul. }
   procedure killbul;
-  var un:integer;
-      u:userrec;
+  var un:integer;  { Record position for ufile }
+      u:userrec;  { Working userrec record }
       A:integer;
   begin
     A:=curbul;
@@ -185,8 +190,9 @@ Uses Dos, MNET, ConfigRT, GenSubs, statret, Mess0, Subs1, Subs2,
     If A>1 then curbul:=a-1 else curbul:=1;
   end;
 
+  { Edit bul and update me.title. }
   procedure editbul;
-  var me:message;
+  var me:message;  { Me for editbul }
   begin
     getbnum ('Edit');
     if not checkcurbul then exit;

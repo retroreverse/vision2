@@ -41,21 +41,21 @@ type
 
           Key_Hooks = record
 {$IFNDEF VER40}
-                           Idle_Hook:    Key_Idle_Type;
-                           Pressed_Hook: Key_Pressed_Type;
+                           Idle_Hook:    Key_Idle_Type;  { +0x00 Idle hook in Key_Hooks }
+                           Pressed_Hook: Key_Pressed_Type;  { Pressed hook in Key_Hooks }
 {$ENDIF}
                            Click       : Boolean;           {tactile keyboard click}
                       end;
 
 
 var
-  Moused : boolean;
-  Horiz_Sensitivity : integer;
+  Moused : boolean;  { Moused flag }
+  Horiz_Sensitivity : integer;  { Horiz sensitivity in KEYTTT5 }
   KTTT : Key_Hooks;      {used in getkey to jump to external procedure}
 
 {$IFDEF VER40}
-  Idle_Hook   : pointer;
-  Pressed_Hook: pointer;
+  Idle_Hook   : pointer;  { Pointer to idle hook storage }
+  Pressed_Hook: pointer;  { Pointer to pressed hook storage }
 {$ENDIF}
 
 {$IFDEF K_FULL}
@@ -172,23 +172,27 @@ Procedure DelayKey(Time : integer);
 Implementation
 
 var
-   Key_Status_Bits : word absolute $0040:$0017;
+   Key_Status_Bits : word absolute $0040:$0017;  { Key status bits in KEYTTT5 }
 
 {$IFDEF VER40}
+   { Invoke the idle callback. }
    Procedure Call_Idle_Hook;
           Inline($FF/$1E/Idle_Hook);
 
+   { Invoke the key press callback. }
    Procedure Call_Pressed_Hook(Var CH : char);
           Inline($FF/$1E/Pressed_Hook);
 
 {$ENDIF}
 
 {$F+}
+ { Leave the caller state unchanged in this empty hook. }
  Procedure No_Idle_Hook;
  {empty procs}
  begin
  end; {of proc No_Idle_Hook}
 
+ { Leave the caller state unchanged in this empty hook. }
  Procedure No_Pressed_Hook(var Ch:char);
  {empty procs}
  begin
@@ -196,23 +200,27 @@ var
 {$F-}
 
 {$IFNDEF VER40}
+ { Install the pressed callback. }
  Procedure Assign_Pressed_Hook(PassedProc : Key_pressed_Type);
  begin
      KTTT.Pressed_Hook := PassedProc;
  end;
 
+ { Install the idle callback. }
  Procedure Assign_Idle_Hook(PassedProc : Key_Idle_Type);
  begin
      KTTT.Idle_Hook := PassedProc;
  end;
 {$ENDIF}
 
+ { Set clicking and update KTTT.Click. }
  Procedure Set_Clicking(Clicking : boolean);
  begin
      KTTT.Click := Clicking;
  end;
 
 
+    { Update Idle_Hook and Pressed_Hook during Default_Settings. }
     Procedure Default_Settings;
     begin
          With KTTT do
@@ -229,10 +237,12 @@ var
    end; {of proc Default_Settings}
 
 
+{ Return Interrupt_loaded. }
 Function Mouse_Installed:Boolean;
 var
-  Reg: registers;
+  Reg: registers;  { Reg for Mouse_Installed }
 
+    { Test whether Reg.Ax <> 0. }
     Function Interrupt_loaded:boolean;
     begin
         Reg.Ax := 0;
@@ -247,25 +257,28 @@ begin
        Mouse_Installed := Interrupt_loaded;
 end; {Func Mouse_Installed}
 
+{ Show mouse cursor using Intr. }
 Procedure Show_Mouse_Cursor;
 var
-  Reg: registers;
+  Reg: registers;  { Reg for Show_Mouse_Cursor }
 begin
     Reg.Ax := 1;
     Intr($33,Reg);
 end; {Proc Show_Mouse_Cursor}
 
+{ Hide mouse cursor using Intr. }
 Procedure Hide_Mouse_Cursor;
 var
-  Reg : registers;
+  Reg : registers;  { Reg for Hide_Mouse_Cursor }
 begin
     Reg.Ax := 2;
     Intr($33,Reg);
 end; {Proc Hide_Mouse_Cursor}
 
+{ Retrieve mouse action using Intr. }
 Procedure Get_Mouse_Action(var But: button; var Hor,Ver: integer);
 var
-  Reg: registers;
+  Reg: registers;  { Reg for Get_Mouse_Action }
 begin
     with Reg do
     begin
@@ -292,9 +305,10 @@ begin
     end; {with}
 end;   {Get_Mouse_Action}
 
+{ Move mouse using Intr. }
 Procedure Move_Mouse(Hor,Ver: integer);
 var
-  Reg: registers;
+  Reg: registers;  { Reg for Move_Mouse }
 begin
     Reg.Ax := 4;
     Reg.Cx := pred(Hor*8);
@@ -302,9 +316,10 @@ begin
     Intr($33,Reg);
 end; {Proc Move_mouse}
 
+{ Limit horizontal mouse movement. }
 Procedure Confine_Mouse_Horiz(Left,Right:integer);
 var
- Reg: registers;
+ Reg: registers;  { Reg for Confine_Mouse_Horiz }
 begin
     Reg.Ax := 7;
     Reg.Cx := pred(Left*8);
@@ -312,9 +327,10 @@ begin
     Intr($33,Reg);
 end;
 
+{ Limit vertical mouse movement. }
 Procedure Confine_Mouse_Vert(Top,Bot:integer);
 var
- Reg: registers;
+ Reg: registers;  { Reg for Confine_Mouse_Vert }
 begin
     Reg.Ax := 8;
     Reg.Cx := pred(Top*8);
@@ -322,9 +338,10 @@ begin
     Intr($33,Reg);
 end;
 
+{ Set mouse cursor style using Intr. }
 Procedure Set_Mouse_Cursor_Style(OrdChar: integer);
 var
-  Reg: registers;
+  Reg: registers;  { Reg for Set_Mouse_Cursor_Style }
 begin
    Reg.Ax := 10;
    Reg.Bx := 0;        {software text cursor}
@@ -333,9 +350,10 @@ begin
    Intr($33,Reg);
 end;
 
+ { Test for a mouse button release. }
  Function Mouse_Released(Button:integer):boolean;
  {}
- var Reg : Registers;
+ var Reg : Registers;  { Reg for Mouse_Released }
  begin
      Reg.Ax := 6;
      Reg.Bx := Button;
@@ -343,9 +361,10 @@ end;
      Mouse_Released := (Reg.BX > 0);
  end; {of proc Mouse_Released}
 
+ { Test for a mouse button press. }
  Function Mouse_Pressed(Button:integer):boolean;
  {}
- var Reg : Registers;
+ var Reg : Registers;  { Reg for Mouse_Pressed }
  begin
      Reg.Ax := 5;
      Reg.Bx := Button;
@@ -357,70 +376,79 @@ end;
 
 {++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++}
 
+ { Update AltW during Alt_Pressed. }
  Function Alt_Pressed:Boolean;
  var
-   AltW : word;
+   AltW : word;  { Alt w from swap }
  begin
      AltW := swap(Key_Status_Bits);
      Alt_Pressed := (AltW and $0800) <> 0;
  end;
 
+ { Update CtrlW during Ctrl_Pressed. }
  Function Ctrl_Pressed:Boolean;
  var
-   CtrlW : word;
+   CtrlW : word;  { Ctrl w from swap }
  begin
      CtrlW := swap(Key_Status_Bits);
      Ctrl_Pressed := (CtrlW and $0400) <> 0;
  end;
 
+ { Update LSW during LeftShift_Pressed. }
  Function LeftShift_Pressed: Boolean;
  {}
- var LSW : word;
+ var LSW : word;  { Lsw from swap }
  begin
      LSW := swap(Key_Status_Bits);
      LeftShift_Pressed := (LSW and $0200) <> 0;
  end; {of func LeftShift_Pressed}
 
+ { Update RSW during RightShift_Pressed. }
  Function RightShift_Pressed: Boolean;
  {}
- var RSW : word;
+ var RSW : word;  { Rsw from swap }
  begin
      RSW := swap(Key_Status_Bits);
      RightShift_Pressed := (RSW and $0100) <> 0;
  end; {of func RightShift_Pressed}
 
+ { Test the keyboard shift state. }
  Function Shift_Pressed: Boolean;
  {}
- var SW : word;
+ var SW : word;  { Result of swap }
  begin
      SW := swap(Key_Status_Bits);
      Shift_Pressed := ((SW and $0200) <> 0) or ((SW and $0100) <> 0);
  end; {of func LeftShift_Pressed}
 
+ { Update CapsOnW during CapsOn. }
  Function CapsOn: Boolean;
  {}
- var CapsOnW : word;
+ var CapsOnW : word;  { Caps on w from swap }
  begin
      CapsOnW := swap(Key_Status_Bits);
      CapsOn := (CapsOnW and $4000) <> 0;
  end; {of func CapsOn}
 
+ { Update NumOnW during NumOn. }
  Function NumOn: Boolean;
  {}
- var NumOnW : word;
+ var NumOnW : word;  { Number on w from swap }
  begin
      NumOnW := swap(Key_Status_Bits);
      NumOn := (NumOnW and $2000) <> 0;
  end; {of func NumOn}
 
+ { Update ScrollOnW during ScrollOn. }
  Function ScrollOn: Boolean;
  {}
- var ScrollOnW : word;
+ var ScrollOnW : word;  { Scroll on w from swap }
  begin
      ScrollOnW := swap(Key_Status_Bits);
      ScrollOn := (ScrollOnW and $1000) <> 0;
  end; {of func ScrollOn}
 
+ { Set caps and update Key_Status_Bits. }
  Procedure Set_Caps(On : boolean);
  {}
  begin
@@ -430,6 +458,7 @@ end;
         Key_Status_Bits := (Key_Status_Bits and $BF);
  end; {of proc Set_Caps}
 
+ { Set number and update Key_Status_Bits. }
  Procedure Set_Num(On : boolean);
  {}
  begin
@@ -439,6 +468,7 @@ end;
         Key_Status_Bits := (Key_Status_Bits and $DF);
  end; {of proc Set_Num}
 
+ { Set scroll and update Key_Status_Bits. }
  Procedure Set_Scroll(On : boolean);
  {}
  begin
@@ -450,6 +480,7 @@ end;
 
 {+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++}
 
+   { Sound the keyboard click. }
    Procedure KeyClick;
    begin
        If KTTT.Click then
@@ -461,6 +492,7 @@ end;
        end;
    end; {of proc KeyClick}
 
+{ Read the next input key. }
 Function GetKey:char;
 {waits for keypress or mouse activity}
 
@@ -480,10 +512,10 @@ Const
  MouseEsc   =  #132;
  MouseEnter =  #133;
 var
-  Action,
-  Finished : boolean;
-  Hor, Ver : integer;
-  B : button;
+  Action,  { Action for GetKey }
+  Finished : boolean;  { Finished flag for GetKey }
+  Hor, Ver : integer;  { Hor and ver for GetKey }
+  B : button;  { B for GetKey }
   Ch : char;
 begin
     Finished := false;
@@ -574,10 +606,11 @@ begin
     GetKey := Ch;
 end;
 
+{ Update ChD during DelayKey. }
 Procedure DelayKey(Time : integer);
 var
   I : Integer;
-  ChD : char;
+  ChD : char;  { Character d for DelayKey }
 begin
     I := 1;
     While I < Time DIV 100 do

@@ -1,3 +1,4 @@
+{ Main menu and status commands. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+ }
 
 unit mainmenu;
@@ -43,6 +44,7 @@ uses Crt,MNeT,Dos,gentypes,configrt,statret,textret,userret,mailret,
      Gensubs,Subs1,subsovr,subs2,windows,modem,chatstuf,mainr1,email0,
      Mainr2,overret1,rumors,MyComman,Chat;
 
+{ Show credits and update CurATTRIB. }
 Procedure ShowCREDITS;
 BEGIN
 Write(
@@ -82,10 +84,12 @@ Write(
   Writeln(^R^R'Registered BBS  '^A': '^S+RegBBS); }
 END;
 
+{ Edit status using CONFIG.BBS. }
 Procedure EditStatus;
-VAR Done:Boolean;
-    FN:File Of ConfigSetType;
+VAR Done:Boolean;  { Signals completion of the loop }
+    FN:File Of ConfigSetType;  { File opened using cfg.visiondir }
 
+    { Display status using Header. }
     Procedure DisplayStatus;
     Begin
       Header('System Status');
@@ -135,13 +139,15 @@ BEGIN
   ReadStatus;
 End;
 
+{ Update Buflen and inpt during BlackList. }
 Procedure BlackList;
-var fn:text;
-    Num:Integer;
-    Loozers:Array[1..100] of Mstr;
-    dummystr:mstr;
+var fn:text;  { File opened using cfg.textfiledir }
+    Num:Integer;  { Number for BlackList }
+    Loozers:Array[1..100] of Mstr;  { Loozers table for BlackList }
+    dummystr:mstr;  { Reserved storage }
     Ch:Char;
 
+  { Show loozers using AnsiCls. }
   Procedure ShowLoozers;
   Var Cnt:Integer;
   Begin
@@ -155,6 +161,7 @@ var fn:text;
    Writeln;
   End;
 
+  { Add loozers and update Buflen. }
   Procedure AddLoozers;
   Begin
     Buflen:=30;
@@ -165,6 +172,7 @@ var fn:text;
     End;
   End;
 
+  { Delete loozer. }
   Procedure DeleteLoozer;
   Var Cnt:Integer;
   Begin
@@ -175,6 +183,7 @@ var fn:text;
       Dec(Num);
     End;
 
+  { Save loozers. }
   Procedure SaveLoozers;
   Var Cnt:Integer;
   Begin
@@ -184,6 +193,7 @@ var fn:text;
    TextClose(Fn);
    End;
 
+  { Read loozers. }
   Procedure ReadLoozers;
   Begin
     Assign(Fn,Cfg.TextFileDir+'BlackLst');
@@ -219,15 +229,18 @@ begin
   saveloozers;
 end;
 
+{ Edit users and update eunum. }
 procedure editusers;
-var eunum:integer;
-    matched:boolean;
+var eunum:integer;  { Eunum from lookupuser }
+    matched:boolean;  { Matched flag for editusers }
 
+  { Update matched for editusers. }
   procedure elistusers (getspecs:boolean);
-  var cnt,f,l:integer;
-      u:userrec;
-      us:userspecsrec;
+  var cnt,f,l:integer;  { Count, f and l for elistusers }
+      u:userrec;  { Working userrec record }
+      us:userspecsrec;  { Working userspecsrec record }
 
+    { List user using ansicolor. }
     procedure listuser;
     begin
       ansicolor(Urec.Color1);
@@ -272,9 +285,10 @@ var eunum:integer;
         else writeln (^R'('^S'No users found in that range!'^R')')
   end;
 
+ { Update Buflen for editusers. }
  procedure globalnew;
- var cnt,f,l:integer;
-     U:userrec;
+ var cnt,f,l:integer;  { Count, f and l for globalnew }
+     U:userrec;  { Working userrec record }
  begin
  f:=1;
  L:=numusers;
@@ -299,11 +313,13 @@ var eunum:integer;
  writeln(^B^R'End of user list! ['^P,cnt,^R'] Match(s) found!');
  end;
 
+ { Update Total and Buflen for editusers. }
  Procedure GlobalLevel;
- VAR Which:Byte;
-     Level,Start,Fin,T,Total:Integer;
-     U:UserRec;
+ VAR Which:Byte;  { Which for GlobalLevel }
+     Level,Start,Fin,T,Total:Integer;  { Level, start, fin, t and total for GlobalLevel }
+     U:UserRec;  { Working UserRec record }
 
+     { Update Buflen for GlobalLevel. }
      Procedure QueryEdit;
      Begin
        Repeat
@@ -435,8 +451,9 @@ begin
 end;
 *)
 
+{ Access CHAT.ANS. }
 procedure summonsysop;
-var tf:text;
+var tf:text;  { File opened using cfg.textfiledir }
     k:char;
 begin
   If (No_Chat in Urec.Config) Then Begin
@@ -537,9 +554,10 @@ begin
   clearbreak
 end;
 
+    { Update DefYes and M.Add_AutoSig during Auto_Message. }
     Procedure Auto_Message;
-    Var q:longint;
-        m:message;
+    Var q:longint;  { Result of Editor }
+        m:message;  { M for Auto_Message }
     Begin
       DefYes:=False;
       WriteStr(Strng^.ChangeAutoMsgStr);
@@ -558,10 +576,11 @@ end;
       End
     End;
 
+{ End the current caller session. }
 procedure Logoff;
 var n:integer;
-    tn:file of integer;
-    b:boolean;
+    tn:file of integer;  { File of integer records }
+    b:boolean;  { Result of Exist }
 begin
   Repeat
   B:=Exist(Cfg.TextFileDir+'LOGOFF.ANS');
@@ -604,9 +623,10 @@ begin
     Disconnect
 end;
 
+{ Update ulvl and Dots during transfername. }
 procedure transfername;
-var un,nlvl,ntime,tmp:integer;
-    u:userrec;
+var un,nlvl,ntime,tmp:integer;  { Un, nlvl, ntime and tmp for transfername }
+    u:userrec;  { Working userrec record }
 begin
   if tempsysop then begin
     writeln ('Disabling temporary sysop powers...');
@@ -679,10 +699,12 @@ begin
   end;
 end;
 
+{ Edit news and update numnews. }
 procedure editnews;
-var nn,numnews:integer;
-    nf:file of NewsRec;
+var nn,numnews:integer;  { Nn and numnews for editnews }
+    nf:file of NewsRec;  { File opened using Cfg.datadir }
 
+  { Handle getnn using writestr and valu. }
   procedure getnn (txt:mstr);
   begin
     writestr (^P'News number to '+txt+^O': *');
@@ -690,10 +712,11 @@ var nn,numnews:integer;
     if (nn<1) or (nn>numnews) then nn:=0
   end;
 
+    { Update numnews for editnews. }
     Procedure delnews;
     Var cnt:Integer;
       r:Integer;
-      NTmp:newsrec;
+      NTmp:newsrec;  { Working newsrec record }
     Begin
       If nn=0 Then getnn('delete');
       If nn<>0 Then Begin
@@ -715,10 +738,12 @@ var nn,numnews:integer;
       End
     End;
 
+  { Update Buflen and inpt for editnews. }
   Procedure NewsEditor;
-  VAR News:NewsRec;
-      Me:Message;
+  VAR News:NewsRec;  { Working NewsRec record }
+      Me:Message;  { Me for NewsEditor }
 
+     { Show news using Header. }
      Procedure ShowNews;
      Begin
        Writeln;
@@ -777,11 +802,12 @@ var nn,numnews:integer;
     NWrite(Nf,News);
   End;
 
+  { List news using clearbreak. }
   Procedure listnews;
     Var cnt:Integer;
-      l:anystr;
+      l:anystr;  { L for listnews }
       k:Char;
-      Ntmp:newsrec;
+      Ntmp:newsrec;  { Working newsrec record }
     Begin
       clearbreak;
       Header('News  Title                         Min Level  Max Level  Shown    ');
@@ -798,6 +824,7 @@ var nn,numnews:integer;
       End;
     End;
 
+  { Add dnews using addnews. }
   procedure adddnews;
   begin
     close (nf);
@@ -849,9 +876,10 @@ begin
   close (nf)
 end;
 
+{ Show daily log using DAILYLOG.DAT and DAILYLOG.TOP. }
 Procedure ShowDailyLog;
-VAR Cnt,Back:Byte;
-    DFile:File Of DailyLogRec;
+VAR Cnt,Back:Byte;  { Count and back for ShowDailyLog }
+    DFile:File Of DailyLogRec;  { File opened using Cfg.VisionDir }
     Temp:DailyLogRec;
 
   {
@@ -895,13 +923,15 @@ Begin
 
 End;
 
+{ Call PrintFile from YourStatus. }
 Procedure YourStatus;
 Begin
   PrintFile(Cfg.TextFileDir + 'YOURSTAT.ANS')
 End;
 
+{ Remove the error log. }
 procedure delerrlog;
-var e:text;
+var e:text;  { File opened using Cfg.datadir }
     i:integer;
 begin
   writestr ('Delete error log? !');
@@ -921,15 +951,17 @@ begin
     end
 end;
 
+{ Update Quoting.AllowQuote and Me.Add_AutoSig during Feedback. }
 Procedure Feedback;
-Var M : Mailrec;
-    Me : Message;
-    Sys_Num : Array[1..50] Of Integer;
-    Total_Sys : Byte;
+Var M : Mailrec;  { Working Mailrec record }
+    Me : Message;  { Me for Feedback }
+    Sys_Num : Array[1..50] Of Integer;  { Sys number table for Feedback }
+    Total_Sys : Byte;  { Total sys for Feedback }
 
+    { Show all sys ops and update Total_Sys. }
     Procedure Show_All_SysOps;
     Var X : Integer;
-        U : UserRec;
+        U : UserRec;  { Working UserRec record }
     Begin
       Total_Sys := 0;
       Writeln;
@@ -950,6 +982,7 @@ Var M : Mailrec;
       Writeln;
     End;
 
+    { Call Show_All_SysOps and SendMailTo for Feedback. }
     Procedure Send_To_Whom;
     Var I : Integer;
     Begin
@@ -989,11 +1022,12 @@ Begin
   Writeln
 End;
 
+{ Set time using InputBox. }
 procedure settime;
 var t:integer;
     n:longint;
-    r:registers;
-    d:datetime;
+    r:registers;  { R for settime }
+    d:datetime;  { D for settime }
 begin
   writeln (^R'Current time'^O': '^S+timestr(now));
   writeln (^R'Current date'^O': '^S+datestr(now));
@@ -1034,6 +1068,7 @@ begin
   writelog (2,4,'')
 end;
 
+{ Change pwd and update dots. }
 procedure changepwd;
 var t:sstr;
 begin
@@ -1106,10 +1141,11 @@ begin
 end;
 *)
 
+{ Build user and update u.udlevel. }
 procedure makeuser;
-var u:userrec;
-    un,ln,udlvl:integer;
-    note:mstr;
+var u:userrec;  { Working userrec record }
+    un,ln,udlvl:integer;  { Un, ln and udlvl for makeuser }
+    note:mstr;  { Note for makeuser }
 begin
   writehdr ('Add a user');
   Writeln;
@@ -1158,6 +1194,7 @@ begin
   writelog (2,8,u.handle)
 end;
 
+{ Call showinfoforms from infoformhunt. }
 procedure infoformhunt;
 begin
   writestr (^R'User to search for'^A': *');
@@ -1183,11 +1220,13 @@ begin
     end
 end;
 *)
+{ Update NonStop during viewsyslog. }
 procedure viewsyslog;
-var n:integer;
-    l:logrec;
+var n:integer;  { Record position for logfile }
+    l:logrec;  { Data read from logfile }
     ii:byte;
 
+  { Evaluate lookupsyslogdat using numsyslogdat and syslogdat. }
   function lookupsyslogdat (m,s:integer):integer;
   var cnt:integer;
   begin
@@ -1199,11 +1238,13 @@ var n:integer;
     lookupsyslogdat:=0
   end;
 
+  { Evaluate firstentry using menu and subcommand. }
   function firstentry:boolean;
   begin
     firstentry:=(l.menu=0) and (l.subcommand in [1..2])
   end;
 
+  { Use seek for viewsyslog. }
   procedure backup;
   begin
     while n<>0 do begin
@@ -1215,6 +1256,7 @@ var n:integer;
     n:=-1
   end;
 
+  { Show entry using AnsiColor. }
   procedure showentry (includedate:boolean);
   var q:lstr;
       p:integer;
@@ -1246,7 +1288,7 @@ var n:integer;
     End;
   End;
 
-var b,NonStop:boolean;
+var b,NonStop:boolean;  { B and non stop flag for showentry }
     k:char;
 begin
   writehdr ('Viewing system log');
@@ -1288,6 +1330,7 @@ begin
   until xpressed
 end;
 
+{ Remove the system log. }
 procedure delsyslog;
 begin
   If Not Match(Urec.Handle,Cfg.SysopName) Then Begin
@@ -1302,6 +1345,7 @@ begin
   writelog (2,7,unam)
 end;
 
+{ Write text at the supplied screen coordinates. }
 Procedure PrintXy(X,Y:Byte; L:AnyStr);
 Begin
   If break then exit;
@@ -1309,13 +1353,15 @@ Begin
   Write(L);
 End;
 
+{ Show systemstatus using RUMORS.DAT and SYSSTATS.ANS. }
 procedure showsystemstatus;
-var totalused,totalidle,totalup,totaldown,totalmins,callsday,a,b:real;
+var totalused,totalidle,totalup,totaldown,totalmins,callsday,a,b:real;  { Totalused through b for showsystemstatus }
     D:Word; NumQuotes,numrumors:Integer;
     i:BaudRatetype;
 
+  { Compute the percentage for the display. }
   procedure percent (top,bot:real);
-  var p:real;
+  var p:real;  { P for percent }
   begin
     if bot<1 then begin
       writeln ('N/A');
@@ -1325,10 +1371,11 @@ var totalused,totalidle,totalup,totaldown,totalmins,callsday,a,b:real;
     writeln (p:0:1,'%')
   end;
 
+        { Check locals and update Total. }
         Function CheckLocals:Integer;
-        VAR A,Y:String[3];
-            X,X2,Total:Integer;
-            U:UserRec;
+        VAR A,Y:String[3];  { A and y for CheckLocals }
+            X,X2,Total:Integer;  { X, x2 and total for CheckLocals }
+            U:UserRec;  { Working UserRec record }
         BEGIN
           Total:=0;
           A[0]:=CHR(0);
@@ -1347,8 +1394,9 @@ var totalused,totalidle,totalup,totaldown,totalmins,callsday,a,b:real;
           CheckLocals:=X;
         End;
 
+  { Access SYSSTATS.ANS in showsystemstatus. }
   Procedure SystemStats;
-  VAR T:Text;
+  VAR T:Text;  { File opened using Cfg.textfiledir }
       K:Char;
   BEGIN
     ClearBreak;
@@ -1427,18 +1475,21 @@ begin
   Writelog(0,0,'Viewed System Status');
 end;
 
+{ Show allforms. }
 procedure showallforms;
 var a:byte;
 begin
   For a:=1 to 5 do showinfoforms ('',a)
 end;
 
+{ Show allsysops. }
 procedure showallsysops;
-var n:integer;
-    u:userrec;
-    q:set of configtype;
+var n:integer;  { Record position for ufile }
+    u:userrec;  { Data read from ufile }
+    q:set of configtype;  { Q for showallsysops }
     s:configtype;
 
+  { Show user. }
   procedure showuser;
 {  const sectionnames:array [udsysop..databasesysop] of string[20]=
          ('File transfer','Bulletin section','Voting booths',
@@ -1464,6 +1515,7 @@ begin
   end
 end;
 
+{ Read errlog using AnsiCls. }
 procedure readerrlog;
 begin
   AnsiCls;
@@ -1481,17 +1533,20 @@ begin
 end;
 *)
 
+{ Set lastcall and update laston. }
 procedure setlastcall;
 
+  { Test for a decimal digit. }
   function digit (k:char):boolean;
   begin
     digit:=ord(k) in [48..57]
   end;
 
+  { Check the time format. }
   function validtime (inp:sstr):boolean;
   var c,s,l:integer;
-      d1,d2,d3,d4:char;
-      ap,m:char;
+      d1,d2,d3,d4:char;  { D1, d2, d3 and d4 for validtime }
+      ap,m:char;  { Ap and m for validtime }
   begin
     validtime:=false;
     l:=length(inp);
@@ -1514,9 +1569,11 @@ procedure setlastcall;
          then validtime:=true
   end;
 
+  { Validate the calendar date. }
   function validdate (inp:sstr):boolean;
-  var k,l:char;
+  var k,l:char;  { K and l for validdate }
 
+    { Call delete for validdate. }
     function gchar:char;
     begin
       if length(inp)=0 then begin
@@ -1573,9 +1630,10 @@ begin
       else writeln('Invalid time!')
 end;
 
+{ Remove allforms and update ndel. }
 procedure removeallforms;
-var a,cnt,ndel:integer;
-    u:userrec;
+var a,cnt,ndel:integer;  { A, count and ndel for removeallforms }
+    u:userrec;  { Data read from ufile }
 begin
   writestr ('Erase ALL info-forms..  Are you sure? !');
   if not yes then exit;
@@ -1601,6 +1659,7 @@ begin
   readurec
 end;
 
+{ Update Dots during RemoteDosShell. }
 Procedure RemoteDosShell;
 Begin
   If Cfg.DosPassword<>'' then

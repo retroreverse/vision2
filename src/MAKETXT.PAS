@@ -1,13 +1,14 @@
+{ String table export to text. }
 Program MakeTxt;
 
 Uses ConfigRt;
 
 Type Lstr = String[80];
 
-Var F:File Of Lstr;
-    T:Text;
-    X:Byte;
-    L:Lstr;
+Var F:File Of Lstr;  { File of Lstr records }
+    T:Text;  { Text stream }
+    X:Byte;  { X in MAKETXT }
+    L:Lstr;  { L in MAKETXT }
 Begin
   Writeln('þ STRINGS.DAT to STRINGS.TXT Utility'#13#10);
   Assign(F,'STRINGS.DAT');

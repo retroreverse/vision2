@@ -1,3 +1,4 @@
+{ Operator unit dependencies. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit sysop;

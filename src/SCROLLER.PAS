@@ -20,15 +20,16 @@ const linelength = 79;
 type  line       = string[linelength];
       lptr       = ^linerec;
       linerec    = record
-                     last : lptr;
-                     data : line;
-                     next : lptr;
+                     last : lptr;  { +0x00 Last in linerec }
+                     data : line;  { Data in linerec }
+                     next : lptr;  { Next in linerec }
                    end;
 
-var   b1,b2      : byte;
-      last_change: longint;
-      ln, lastln, nextln, firstln, endln : lptr;
+var   b1,b2      : byte;  { B1 and b2 }
+      last_change: longint;  { Last change in SCROLLER }
+      ln, lastln, nextln, firstln, endln : lptr;  { Ln, lastln, nextln, firstln and endln }
 
+{ Show the cursor. }
 Procedure Cursor_On;
 Begin
   ASM
@@ -39,6 +40,7 @@ Begin
   END
 End;
 
+{ Hide the cursor. }
 Procedure Cursor_Off;
 Begin
   ASM
@@ -49,8 +51,9 @@ Begin
   END;
 End;
 
+{ Update where during fastwrite. }
 procedure fastwrite(col,row,attrib:byte; str:long_str);
-var x,where : word;
+var x,where : word;  { X and where for fastwrite }
 begin
   for x := 1 to length(str) do
     begin
@@ -60,9 +63,10 @@ begin
     end;
 end;
 
+{ Call GetTime and longint from lget_ms. }
 function lget_ms: longint;
   var
-     h,m,s,s1: word;
+     h,m,s,s1: word;  { H, m, s and s1 for lget_ms }
   begin
      GetTime(h,m,s,s1);
      lget_ms  := longint(s1) * longint(10) +      {seconds/100}
@@ -72,10 +76,12 @@ function lget_ms: longint;
   end;
 
 
+{ Update line and update center. }
 procedure update_line;
 
+  { Go ahead. }
   function go_ahead : boolean;
-  var now : longint;
+  var now : longint;  { Now for go_ahead }
   begin
     now := lget_ms;
     go_ahead := false;
@@ -87,7 +93,7 @@ procedure update_line;
         go_ahead := now > (last_change + 1000);
   end;
 
-var center : byte;
+var center : byte;  { Center for go_ahead }
 begin
   if not go_ahead then exit;
   inc(b2);
@@ -102,11 +108,13 @@ begin
   last_change := lget_ms;
 end;
 
+{ Draw some and update start. }
 procedure draw_some (current : word);
-var x, start, finish : word;
+var x, start, finish : word;  { X, start and finish for draw_some }
     y : byte;
     s : long_str;
 
+    { Evaluate tab using succ. }
     function tab(var s : long_str; len : byte) : long_str;
     begin
       while length(s) < len do
@@ -117,6 +125,7 @@ var x, start, finish : word;
       tab := s;
     end;
 
+    { Show bar using fastwrite. }
     procedure show_bar;
     var t,x : integer;
         s : string;
@@ -154,16 +163,18 @@ begin
   show_bar;
 end;
 
+{ Check for input without consuming it. }
 function keypressed:boolean;
-var r:registers;
+var r:registers;  { R for keypressed }
 begin
   r.ah:=1;
   intr ($16,r);
   keypressed:=(r.flags and 64)=0
 end;
 
+{ Read keyboard state through the BIOS. }
 function bioskey : char;
-var r : registers;
+var r : registers;  { R for bioskey }
 begin
   r.ah := 0;
   intr ($16,r);
@@ -172,10 +183,12 @@ begin
     else bioskey := chr(r.al)
 end;
 
+{ Dispatch a key from the waiting screen. }
 procedure do_keys;
 var k : char;
     x : integer;
 
+    { Scroll lines using draw_some. }
     procedure scroll_lines(total:word; up:boolean);
     var i : byte;
     begin
@@ -229,12 +242,13 @@ begin
   until k = #27;
 end;
 
+{ Load file and update firstln. }
 procedure load_file;
-var f : text;
+var f : text;  { File opened using readfile }
     s : string;
     x : byte;
-    overflow : boolean;
-    max : word;
+    overflow : boolean;  { Overflow flag for load_file }
+    max : word;  { Maximum for load_file }
 begin
   assign(f,readfile);
   reset(f);
@@ -275,6 +289,7 @@ begin
   close(f);
 end;
 
+{ Draw line. }
 procedure draw_line(line : byte);
 var x : byte;
 begin
@@ -282,12 +297,14 @@ begin
     do fastwrite(x,line,9,#196);
 end;
 
+{ Clear screen. }
 procedure clear_screen;
 var x : word;
 begin
   for x := 0 to 3999 do mem[$B800:x] := 0;
 end;
 
+{ Call clear_screen and fastwrite from setup_screen. }
 procedure setup_screen;
 begin
   clear_screen;

@@ -1,3 +1,5 @@
+{ Draw choose using Uncrunch. }
+{ Selection screen drawing. }
 Procedure DrawChoose;
 const
   IMAGEDATA_WIDTH=80;

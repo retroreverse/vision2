@@ -27,8 +27,8 @@ interface
 
    type
       pointer_rec = record
-         offset:  word;
-         segment: word;
+         offset:  word;  { +0x00 Offset in pointer_rec }
+         segment: word;  { Segment in pointer_rec }
       end;
 
 {  var
@@ -41,9 +41,10 @@ interface
 
 implementation
 
+   { Call msdos from dos_maxavail. }
    function dos_maxavail: longint;
    var
-      reg:     registers;
+      reg:     registers;  { Reg for dos_maxavail }
    begin
       reg.ah := $48;    {allocate memory}
       reg.bx := $FFFF;  {more than available, force return of freespace}
@@ -51,10 +52,11 @@ implementation
       dos_maxavail := longint(reg.bx) shl 4;
    end;
 
+   { Update block.segment and block.offset during dos_getmem. }
    procedure dos_getmem(var ptrvar; size: word);
    var
-      block:   pointer_rec absolute ptrvar;
-      reg:     registers;
+      block:   pointer_rec absolute ptrvar;  { Block for dos_getmem }
+      reg:     registers;  { Reg for dos_getmem }
    begin
       reg.ah := $48;    {allocate memory}
       reg.bx := (size+15) div 16;
@@ -70,10 +72,11 @@ implementation
       block.offset := 0;
    end;
 
+   { Update block.segment and block.offset during dos_freemem. }
    procedure dos_freemem(var ptrvar);
    var
-      block:   pointer_rec absolute ptrvar;
-      reg:     registers;
+      block:   pointer_rec absolute ptrvar;  { Block for dos_freemem }
+      reg:     registers;  { Reg for dos_freemem }
    begin
       if (block.segment = 0) and (block.offset = 0) then
          exit;

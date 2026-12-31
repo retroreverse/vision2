@@ -37,6 +37,7 @@ implementation
 {$F+}
 
 (* -------------------------------------------------------- *)
+{ Update F.BufEnd and F.BufPos during text_read. }
 function text_read(var F:  TextRec):  word;
 begin
   {dos_name := F.Name;}
@@ -47,6 +48,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update F.BufPos and F.BufEnd during text_write. }
 function text_write(var F:  TextRec):  word;
 begin
   {dos_name := F.Name;}
@@ -58,6 +60,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update F.BufPos and F.BufEnd during text_close. }
 function text_close(var F:  TextRec):  word;
 begin
   {dos_name := F.Name;}
@@ -69,6 +72,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Provide a placeholder entry point for OPENSHAR. }
 function do_nothing(var F:  TextRec):  word;
 begin
    do_nothing := 0;
@@ -76,9 +80,10 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Return dos_regs.AX after calling dos_find_eof. }
 function text_open(var F:  TextRec):  word;
 var
-   fname: dos_filename;
+   fname: dos_filename;  { Fname for text_open }
 
 begin
    F.CloseFunc := @text_close;       {Set close function}
@@ -122,11 +127,12 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update P.Handle and P.Mode during AssignText. }
 procedure AssignText(var F:  text; FileName:  dos_filename);
    (* use instead of Assign() for shared text files *)
 var
    I:  integer;
-   P:  TextRec absolute F;
+   P:  TextRec absolute F;  { P for AssignText }
 
 begin
    P.Handle   := $FFFF;

@@ -1,3 +1,4 @@
+{ Idle screen and incoming calls. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit waitcall;
@@ -12,22 +13,24 @@ Function WaitForACall : Boolean;
 
 Implementation
 
+{ Run the idle screen until a call or local action interrupts it. }
 Function Waitforacall:boolean;
 
 Type ScreenType = array [0..3999] of Byte;
 
-Var ScreenAddr : ScreenType Absolute $B800:$0000;
-    OverRide   : Mstr;
-    Mustgetbaud,
-    Switch,
-    SaveScreen : Boolean;
-    Waiting    : MinuteRec;
-    Ring       : String;
+Var ScreenAddr : ScreenType Absolute $B800:$0000;  { Screen address for Waitforacall }
+    OverRide   : Mstr;  { Over ride for Waitforacall }
+    Mustgetbaud,  { Mustgetbaud for Waitforacall }
+    Switch,  { Switch for Waitforacall }
+    SaveScreen : Boolean;  { Save screen flag for Waitforacall }
+    Waiting    : MinuteRec;  { Working MinuteRec record }
+    Ring       : String;  { Ring for Waitforacall }
 
 {$I WFCMENU1.INC}
 
+  { Call Intr for Waitforacall. }
   Procedure Cursor(ON:Boolean);
-  Var Regs : Registers;
+  Var Regs : Registers;  { Regs for Cursor }
   Begin
     If Not On Then
     Begin
@@ -44,9 +47,10 @@ Var ScreenAddr : ScreenType Absolute $B800:$0000;
     End
   End;
 
+  { Return TempSprt. }
   function suporterd:boolean;
-  var brated:baudratetype;
-      TempSprt:Boolean;
+  var brated:baudratetype;  { Brated for suporterd }
+      TempSprt:Boolean;  { Temporary sprt from Match }
       cnt:byte;
   begin
      case connectbaud of
@@ -75,20 +79,23 @@ Var ScreenAddr : ScreenType Absolute $B800:$0000;
    Suporterd:=TempSprt;
 end;
 
+  { Send string. }
   Procedure SendString(S:Lstr);
   Var I:Integer;
   Begin
     For I:=1 to Length(S) Do SendChar(S[I]);
   End;    
 
+  { Update local and online for Waitforacall. }
   Procedure ReceiveCall(AlreadyConnected:Boolean);
   var b:byte;
-      timeout,autoswitch:integer;
+      timeout,autoswitch:integer;  { Timeout and autoswitch for ReceiveCall }
       k:char;
-      brate:baudratetype;
+      brate:baudratetype;  { Index into baudarray }
 
+    { Handle nextrate using succ and b57600. }
     procedure nextrate (var b:baudratetype);
-    var ob:baudratetype;
+    var ob:baudratetype;  { Ob for nextrate }
     begin
       ob:=b;
       repeat
@@ -98,6 +105,7 @@ end;
       until b in cfg.supportedrates
     end;
 
+    { Update baudrate and parity for ReceiveCall. }
     procedure disconnect;
     begin
       if carrier then hangupmodem;
@@ -107,8 +115,9 @@ end;
       setupmodem
     end;
 
+    { Return r.dh after calling intr. }
     function seconds:integer;
-    var r:registers;
+    var r:registers;  { R for seconds }
     begin
       r.ah:=$2c;
       intr ($21,r);
@@ -116,8 +125,8 @@ end;
     end;
 
   LABEL ABORT,CONNECTED;
-  Var Tempchar:char;
-      Speed:Boolean;
+  Var Tempchar:char;  { Tempchar for seconds }
+      Speed:Boolean;  { Speed flag for seconds }
   Begin
     local:=false;
     online:=false;
@@ -314,6 +323,7 @@ end;
   end;
   end;
 
+  { Check kermie using window. }
   Procedure CheckKermie;
   Begin
     if (not match(cfg.DszLog,getenv('DSZLOG'))) then begin
@@ -330,9 +340,11 @@ end;
     end;
   End;
 
+  { Call TextMode and Color for Waitforacall. }
   procedure exitprog;
   Var X : Byte;
 
+    { Show BBS. }
     Procedure ShowBBS(S,P : Lstr);
     Begin
       TextAttr := 8;
@@ -374,6 +386,7 @@ end;
     Halt(4)
   End;
 
+  { Check day and update Status.Lastdayup. }
   Procedure CheckDay;
   Begin
     If Status.Lastdayup <> DateStr(now)
@@ -385,8 +398,9 @@ end;
     End
   End;
 
+  { Access DOOR.BAT in Waitforacall. }
   procedure dotimedevent;
-  var tf:text;
+  var tf:text;  { Text stream for dotimedevent }
   begin
     window (1,1,80,25);
     clrscr;
@@ -403,8 +417,10 @@ end;
     halt (3)
   end;
 
+  { Update Waiting.Started and Waiting.Startedat for Waitforacall. }
   function statusscreen:char;
 
+    { Compute the percentage for the display. }
     Function percent (r1,r2:real):Sstr;
     Begin
       If (r2 < 1)
@@ -413,21 +429,23 @@ end;
       Percent := Streal(r2)+'%'  {:0:1,'%')}
     End;
 
+    { Handle Color using TextColor and TextBackground. }
     Procedure Color(A,B:Byte);
     BEGIN
       TextColor(A);
       TextBackground(B);
     END;
 
-  var cnt,numsmail:integer;
+  var cnt,numsmail:integer;  { Count and numsmail for Color }
       k:char;
       tmp:mstr;
-      b,sl:byte;
-      savestatus,done:boolean;
+      b,sl:byte;  { B and sl for Color }
+      savestatus,done:boolean;  { Savestatus and done flag for Color }
 
+    { Return the result of Copy. }
     function slide:string;
     var s:string;
-        left:Boolean;
+        left:Boolean;  { Left flag for slide }
         i:byte;
     Begin
       S:='                                                                               '+
@@ -461,13 +479,15 @@ end;
       If sl>=159 then left:=not left;
     End;
 
+    { Compute done or carrier for the caller. }
     function shouldexit:boolean;
     begin
       shouldexit:=done or carrier
     end;
 
+    { Update statusscreen for statusscreen. }
     procedure handlekey (k:char; beforeabout:boolean);
-    var M : String[10];
+    var M : String[10];  { M for handlekey }
     begin
       b:=ord(k)-128;
       case b of
@@ -489,6 +509,7 @@ end;
       end;
     end;
 
+    { Test for an interruption. }
     function interrupted (beforeabout:boolean):boolean;
     Var X,Y:Integer;
         { But:Button; }
@@ -525,6 +546,7 @@ end;
 
 *)
 
+    { Send string using sendchar. }
     procedure sendstring (x:lstr);
     var cnt:integer;
         k:char;
@@ -537,16 +559,18 @@ end;
       while numchars>0 do k:=getchar
     end;
 
+    { Handle an incoming ring while waiting for a call. }
     procedure phonesringing;
     begin
       sendstring ('  ATA'#13)
     end;
 
+    { Update parity and baudrate for statusscreen. }
     procedure connectcode (k:char);
-    var timer:word absolute $40:$6c;
+    var timer:word absolute $40:$6c;  { Timer for connectcode }
         t:word;
         k2:char;
-        bd:baudratetype;
+        bd:baudratetype;  { Index into baudarray }
     begin
       T := Timer + 18;
       Repeat
@@ -599,12 +623,14 @@ end;
 
 {$I NEWWFC.INC}
 
+  { Update TotalMins and TotalIdle for statusscreen. }
   Procedure NewWFC;
-  Var TotalMins,
-      TotalUp,
-      TotalIdle : Real;
+  Var TotalMins,  { Total mins for NewWFC }
+      TotalUp,  { Total up for NewWFC }
+      TotalIdle : Real;  { Total idle for NewWFC }
       X : Sstr;
 
+    { Position the cursor for NewWFC. }
     Procedure Place(X,Y : Byte; S : Lstr);
     Begin
      GotoXy(X,Y);
@@ -696,10 +722,10 @@ end;
   Label Cycle;
   Const Chars : Array[1..4] Of Char = ('/','-','\','|');
   Var Ch,
-      Tme : Integer;
-      Wait : Word;
+      Tme : Integer;  { Tme for Place }
+      Wait : Word;  { Wait for Place }
       C : Longint;
-      Return : String;
+      Return : String;  { Return for Place }
   Begin
 
     Waiting.Started := false;
@@ -808,17 +834,19 @@ end;
     Cycle :
   End;
 
+  { View sysoplog using Dos_GetMEM. }
   Procedure VIEW_SYSOPLOG;
 
   TYPE
      BigArray = ARRAY [1..800] OF LSTR;
 
   VAR
-     Big   : ^BigArray;
-     L     : LogREC;
-     Total : Word;
+     Big   : ^BigArray;  { Pointer to big storage }
+     L     : LogREC;  { Working LogREC record }
+     Total : Word;  { Total for VIEW_SYSOPLOG }
      N     : Integer;
 
+    { Evaluate LookUpSysLogDat using NumSysLogDat and SysLogDat. }
     Function LookUpSysLogDat (M,S : Integer) : Integer;
     VAR CNT : Integer;
     BEGIN
@@ -830,11 +858,13 @@ end;
       Lookupsyslogdat:=0
     END;
 
+    { Evaluate FirstEntry using Menu and SubCommand. }
     Function FirstEntry : Boolean;
     BEGIN
       FirstEntry := (L.Menu=0) and (L.SubCommand in [1..2])
     END;
 
+    { Decrease the counter for VIEW_SYSOPLOG. }
     Procedure BackUP;
     BEGIN
       While N<>0 DO BEGIN
@@ -846,6 +876,7 @@ end;
       N := -1
     END;
 
+    { Retrieve line. }
     Function Get_Line : LSTR;
     VAR Q:Lstr;
         P:Integer;
@@ -867,6 +898,7 @@ end;
       GET_LINE := Q;
     End;
 
+    { Load log and update Total. }
     Procedure Load_Log;
     VAR S : LSTR;
         B : BOOLEAN;
@@ -898,6 +930,7 @@ end;
       UNTIL 0=1;
     END;
 
+    { Update line. }
     Procedure UpdateLine(Cur:Word);
     BEGIN
       GotoXY(60,25);
@@ -905,6 +938,7 @@ end;
       Write(USR,'Line '+Strr(Cur) + ' of ' + Strr(Total) + #32);
     END;
 
+    { Initialize screen using Window. }
     Procedure Init_Screen;
     Var Y : Byte;
     Begin
@@ -922,8 +956,9 @@ end;
       Write(USR,' Log Viewer ³ Up/Dn/PgUp/PgDn Moves ³ ESC Exits Viewer ³ ');
     End;
 
+    { Draw some and update START. }
     Procedure Draw_Some (Current:Word);
-    VAR X, Start, Finish : Word;
+    VAR X, Start, Finish : Word;  { X, start and finish for Draw_Some }
     BEGIN
       START    := Current;
       FINISH   := Start + 21;
@@ -941,6 +976,7 @@ end;
       END;
     END;
 
+    { Dispatch a key from the waiting screen. }
     Procedure DO_KEYS;
     VAR K : CHAR;
         X : INTEGER;
@@ -994,10 +1030,11 @@ end;
     Dos_FreeMEM(Big);
   END;
 
+  { Update Str for Waitforacall. }
   Procedure Execute(D0S:Boolean);
   Var S   : Sstr;
       St  : Word;
-      Str : Lstr;
+      Str : Lstr;  { String for Execute }
   Begin
     TextMode(CO80);
     Window (1,1,80,25);
@@ -1014,6 +1051,7 @@ end;
       ExecuteWithSwap('CONFIG.EXE','',False);
   End;
 
+    { Update Finished for Waitforacall. }
     Function Menu : Byte;
 
     Const Name:Array [1..12] Of String[21] =
@@ -1024,8 +1062,9 @@ end;
       X = 31;
 
    VAR I:Byte;
-       Finished:Boolean;
+       Finished:Boolean;  { Finished flag for Menu }
 
+    { Draw the selection bar. }
     Procedure PlaceBar(X,Y:Byte;Hi:Boolean);
     BEGIN
       If Hi then TextAttr:=5*16+15 Else TextAttr:=31;
@@ -1068,6 +1107,7 @@ end;
     { If Cfg.WFCHiRes Then TextMode(Co80+Font8x8); }
   END;
 
+  { Send stringto modem using Window. }
   Procedure SendStringtoModem;
   VAR s:String;
   BEGIN
@@ -1082,6 +1122,7 @@ end;
     End;
   END;
 
+  { Build account and update unum. }
   Procedure MakeAccount;
   Begin
     unum:=1;
@@ -1103,6 +1144,7 @@ end;
     Bottomline;
   End;
 
+  { Update unum and ulvl for Waitforacall. }
   Procedure UnDoAccount;
   Begin
     unum:=-1;
@@ -1114,6 +1156,7 @@ end;
     logofftime := timer + 999;
   End;
 
+  { Update DefYes for Waitforacall. }
   Procedure OffHook;
   Begin
     ClrScr;
@@ -1149,7 +1192,7 @@ end;
 
 var k:char;
     a:byte;
-    T,Temp:Integer;
+    T,Temp:Integer;  { T and temporary for OffHook }
     O : Mstr;
 label exit,Xfer;
 Begin

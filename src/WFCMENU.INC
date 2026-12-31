@@ -1,3 +1,5 @@
+{ Draw the waiting screen from the embedded character data. }
+{ Waiting for calls screen. }
 Procedure DrawWFCScreen3;
 Const
   IMAGEDATA : array [1..609] of Char = (

@@ -1,3 +1,4 @@
+{ Configuration screens and defaults. }
 {$V-,I-,B-,R-}
 {$M 65000,1024,10024}
 
@@ -8,10 +9,11 @@ Uses Dos, Crt, MDosIO, GenTypes, Configrt, General, Mnet, DispEdit, Video,
 
 {$R-,S+,I-,F-,V-,B-}
 
-Var TopScreen : Screens;
+Var TopScreen : Screens;  { Top screen in CONFIG }
 
+{ Save configuration settings. }
 procedure writeconfig;
-var c : file of configsettype;
+var c : file of configsettype;  { File of configsettype records }
 begin
   assign(c,'CONFIG.BBS');
   rewrite(c);
@@ -19,6 +21,7 @@ begin
   close(c);
 end;
 
+{ Format config and update cfg.versioncode. }
 procedure formatconfig;
 var cnt : integer;
     x   : byte;
@@ -167,6 +170,7 @@ begin
   writeconfig
 end;
 
+{ Update pcolor and normcolor during def_colors. }
 procedure def_colors;
 begin
   pcolor    := 31;
@@ -175,6 +179,7 @@ begin
   def_fill  := #32;
 end;
 
+{ Call readscr and color from message. }
 procedure message(m : lstr; beep : boolean);
 var s : screens;
     x : word;
@@ -200,6 +205,7 @@ begin
   writeScr(S);
 end;
 
+{ Prompt for colors and update PColor. }
 Procedure Ask_Colors;
 Begin
   PColor := 5 * 16 + 14;
@@ -208,6 +214,7 @@ Begin
   Def_Fill := #32;
 End;
 
+{ Call ReadScr and Ask_Colors from Ask. }
 Procedure Ask(X1,Y1,X2,Y2 : Byte;     { Where }
               Title       : Lstr;     { Title of Box }
               Question    : Lstr;     { Da Question }
@@ -234,6 +241,7 @@ Begin
   Def_Colors;
 End;
 
+{ Create box using color. }
 procedure create_box(top,bottom:byte; title:mstr);
 begin
   color(1,15);
@@ -247,16 +255,19 @@ begin
   write(']');
 end;
 
+{ Edit main config using start_screen. }
 Procedure Edit_Main_Config;
 
+{ Edit stuff and update entry. }
 procedure edit_stuff(curfield : byte);
 const maxfield = 13;
-var pentry,
+var pentry,  { Pentry for edit_stuff }
     entry : integer;
-    current : word;
+    current : word;  { Current for edit_stuff }
     k : char; x : byte;
     s : screens;
 
+    { Process main using select_next_entry. }
     procedure process_main(func:edit_functions);
     begin
       case entry of
@@ -268,6 +279,7 @@ var pentry,
       select_next_entry(func,entry,4,k);
     end;
 
+    { Process dirs using select_next_entry. }
     procedure process_dirs(func:edit_functions);
     begin
       case entry of
@@ -284,6 +296,7 @@ var pentry,
       select_next_entry(func,entry,9,k);
     end;
 
+    { Process modem using select_next_entry. }
     procedure process_modem(func:edit_functions);
     begin
       case entry of
@@ -306,6 +319,7 @@ var pentry,
       select_next_entry(func,entry,15,k);
     end;
 
+    { Write text at the supplied screen coordinates. }
     procedure writeat(x,y,f,b:byte;s:string);
     begin
       gotoxy(x,y);
@@ -313,15 +327,17 @@ var pentry,
       write(s);
     end;
 
+    { Update newbaud for edit_stuff. }
     procedure dobaud(var newbaud:baudset; title:mstr);
     const baud : array[1..7] of string[5] =
                  ('1200','2400','4800','9600','19200','38400','57600');
-    var b,x,globalb : baudratetype;
+    var b,x,globalb : baudratetype;  { B, x and globalb for dobaud }
         a : byte;
-        old : baudset;
+        old : baudset;  { Old for dobaud }
 
+        { Draw the selection bar. }
         procedure placebar(b:baudratetype; hi:boolean);
-        var c1,c2 : byte;
+        var c1,c2 : byte;  { C1 and c2 for placebar }
         begin
           if not hi then begin
             c1 := 15;
@@ -337,6 +353,7 @@ var pentry,
           writeat(23,a+9,c1,c2,baud[a]);
         end;
 
+        { Set box using color. }
         procedure setbox;
         begin
           color(1,15);
@@ -355,6 +372,7 @@ var pentry,
           a:=1;
         end;
 
+        { Change baud and update newbaud. }
         procedure changebaud(b:baudratetype);
         begin
           if b in newbaud then
@@ -410,24 +428,28 @@ var pentry,
         if k = #13 then k := pgdn;
     end;
 
+    { Update Cfg.DefColor1 and Cfg.DefColor2 for edit_stuff. }
     procedure docolors;
     const colorstr : array [0..15] of string[8] =
       ('Black   ','Blue    ','Green   ','Cyan    ','Red     ','Purple  ',
        'Brown   ','White    ','Gray    ','Hi Blue ','Hi Green','Hi Cyan ',
        'Hi Red  ','Magenta ','Yellow  ','Hi White ');
     var x,a,b : byte;
-        c : array[1..15] of byte;
-        done : boolean;
+        c : array[1..15] of byte;  { C table for docolors }
+        done : boolean;  { Signals completion of the loop }
 
+        { Call color for docolors. }
         procedure rcolor(x,y:byte);
         begin
           color(x,y);
         end;
 
+         { Update Color for docolors. }
          procedure doattrib(VAR Color:Byte);
 
+           { Return color after calling readscr. }
            function demo : integer;
-           var loc,hic : integer;
+           var loc,hic : integer;  { Loc and hic for demo }
                it : byte;
                k  : char;
                s  : screens;
@@ -493,15 +515,16 @@ var pentry,
              writescr(s);
            end;
 
-      var cnt,v,back:integer;
+      var cnt,v,back:integer;  { Count, v and back for demo }
           k:char;
       begin
         v:=demo;
         Color:=v;
       end;
 
+       { Write color using writeat. }
        procedure writecolor(hi:boolean; color:integer);
-       var c1,c2 : byte;
+       var c1,c2 : byte;  { C1 and c2 for writecolor }
        begin
          if hi then writeat(33,X+4,14,1,'>')
          else writeat(33,x+4,15,1,#32);
@@ -573,6 +596,7 @@ var pentry,
       until done;
     End;
 
+    { Process systemvars using select_next_entry. }
     procedure process_systemvars(func:edit_functions);
     begin
       case entry of
@@ -596,6 +620,7 @@ var pentry,
       select_next_entry(func,entry,16,k);
     end;
 
+    { Process levels using select_next_entry. }
     procedure process_levels(func:edit_functions);
     begin
       case entry of
@@ -617,6 +642,7 @@ var pentry,
       select_next_entry(func,entry,14,k);
     end;
 
+    { Process forms using select_next_entry. }
     procedure process_forms(func:edit_functions);
     begin
       case entry of
@@ -637,6 +663,7 @@ var pentry,
       select_next_entry(func,entry,13,k);
     end;
 
+    { Process password and update cfg.dotchar. }
     procedure process_password(func:edit_functions);
     var s : string[1];
     begin
@@ -655,6 +682,7 @@ var pentry,
       select_next_entry(func,entry,6,k);
     end;
 
+    { Process filesec using select_next_entry. }
     procedure process_filesec(func:edit_functions);
     begin
       case entry of
@@ -671,6 +699,7 @@ var pentry,
       select_next_entry(func,entry,9,k);
     end;
 
+    { Process nuv using select_next_entry. }
     procedure process_nuv(func:edit_functions);
     begin
       case entry of
@@ -690,6 +719,7 @@ var pentry,
       select_next_entry(func,entry,12,k);
     end;
 
+    { Process misc and update cfg.boxchar. }
     procedure process_misc(func:edit_functions);
     var s : string[1];
     begin
@@ -822,11 +852,13 @@ begin
   until k = #27;
 end;
 
+{ Choose something and update entry. }
 procedure pick_something;
-var pentry, entry : integer;
+var pentry, entry : integer;  { Pentry and entry for pick_something }
     k : char;
-    yes : string[1];
+    yes : string[1];  { Yes for pick_something }
 
+    { Process entry using select_next_entry. }
     procedure process_entry(func:edit_functions);
     begin
       case entry of
@@ -848,6 +880,7 @@ var pentry, entry : integer;
       select_next_entry(func,entry,14,k);
     end;
 
+    { Update pcolor and normcolor for pick_something. }
     procedure def_colors;
     begin
       pcolor    := 16 * 15 + 0;
@@ -879,6 +912,7 @@ begin
   if upcase(yes[1]) = 'Y' then writeconfig;
 end;
 
+{ Start screen using CONFIG.BBS. }
 procedure start_screen;
 begin
   writescr(topscreen);
@@ -905,16 +939,19 @@ end;             (* Edit_Main_Config *)
 
 (***********************************************************************)
 
+{ Edit transfer protocol settings. }
 Procedure Protocol_Editor;
 Const Files : Array[1..4] Of String[12]
       = ('PROT_S.DAT','PROT_R.DAT','PROT_D.DAT','PROT_U.DAT');
 
-Var CurFile : File Of ProtoRec;
-    Total : Byte;
-    Prot : Array[1..15] Of ProtoRec;
+Var CurFile : File Of ProtoRec;  { File of ProtoRec records }
+    Total : Byte;  { Total for Protocol_Editor }
+    Prot : Array[1..15] Of ProtoRec;  { Working Array[1..15] Of ProtoRec record }
 
+{ Prepare the screen for input. }
 Procedure SetUpScreen(Title : Mstr);
 
+  { Call Disp for SetUpScreen. }
   Procedure Message(X,Y : Byte; M : LStr);
   Begin
     GotoXy(X,Y);
@@ -933,21 +970,23 @@ Begin
   Message(54,15,'F2 - Add a Protocol');
 End;
 
+{ Edit prot and update Total. }
 Procedure EditProt( W : Byte );
 Label
     Start;
 Const
     MaxEnt = 4;
 Var
-    PEntry : Integer;
-    Entry : Integer;
-    Current : Integer;
+    PEntry : Integer;  { P entry for EditProt }
+    Entry : Integer;  { Entry for EditProt }
+    Current : Integer;  { Record position for CurFile }
     K : Char;
-    P : ProtoRec;
+    P : ProtoRec;  { Working ProtoRec record }
 
 
+    { Process the selected editor entry. }
     Procedure Proc_Entry(Func : Edit_Functions);
-    Var Khar : String[1];
+    Var Khar : String[1];  { Khar for Proc_Entry }
     Begin
       Case Entry Of
         1 : Begin
@@ -962,8 +1001,9 @@ Var
       Select_Next_Entry(Func,Entry,MaxEnt,K);
     End;
 
+  { Write file using nWrite. }
   Procedure WriteFile(X : Byte);
-  Var A : Byte;
+  Var A : Byte;  { Index into Prot }
   Begin
     Rewrite(CurFile);
     For A := 1 to (Total + 1) Do
@@ -971,6 +1011,7 @@ Var
     Close(CurFile);
   End;
 
+    { Call Disp for EditProt. }
     Procedure WhichProt;
     Begin
       GotoXy(33,15);
@@ -983,8 +1024,9 @@ Var
       Disp(']');
     End;
 
+    { Create file using DSZ.EXE. }
     Procedure Create_File;
-    var p : protorec;
+    var p : protorec;  { Working protorec record }
     Begin
       ReWrite(curfile);
       P.Letter := 'Z';
@@ -1001,8 +1043,9 @@ Var
       NWrite(curfile,p);
     End;
 
+  { Load file and update Total. }
   Procedure LoadFile( X : Byte );
-  Var A : Byte;
+  Var A : Byte;  { Index into Prot }
   Begin
     Assign(CurFile,Cfg.DataDir + Files[W]);
     If Not Dos_Exists(Cfg.DataDir + Files[w])
@@ -1021,7 +1064,7 @@ const titles : array[1..4] of mstr =
       ('Upload Protocols','Download Protocols','Batch Uploads','Batch Downloads');
 
 Var X   : Byte;
-    Yes : String[1];
+    Yes : String[1];  { Yes for LoadFile }
     S   : Screens;
 Begin
   ReadScr(s);
@@ -1113,12 +1156,14 @@ Begin
   WriteScr(s);
 End;
 
+{ Update Entry for Protocol_Editor. }
 Procedure Select;
 Var
-  PEntry : Integer;
+  PEntry : Integer;  { P entry for Select }
   Entry : Integer;
   K : Char;
 
+  { Process the selected editor entry. }
   Procedure Proc_Entry(Func : Edit_Functions);
   Begin
     Case Entry Of
@@ -1131,6 +1176,7 @@ Var
     select_next_entry(func,entry,5,k);
   End;
 
+    { Update pcolor and normcolor for Select. }
     procedure def_colors;
     begin
       pcolor    := 16 * 15 + 0;
@@ -1160,6 +1206,7 @@ Begin
   Until K = ESC;
 End;
 
+{ Start screen using writescr. }
 procedure start_screen;
 begin
   writescr(topscreen);
@@ -1180,30 +1227,32 @@ end;           (* Protocol Editor *)
 
 (*************************************************************************)
 
+{ Edit conferences using start_screen. }
 Procedure Edit_Conferences;
 Const ConfFile : Array[1..2] Of String[12]
                = ('XFERCONF.DAT','MSGCONF.DAT');
 
 Type ConfRec = Record
-       Name,
-       Password : Lstr;
-       Flags : String[26];
-       Minlevel,
-       Maxlevel : integer;
-       OpenTime,
-       CloseTime : Sstr;
+       Name,  { Name in ConfRec }
+       Password : Lstr;  { Password in ConfRec }
+       Flags : String[26];  { Flags in ConfRec }
+       Minlevel,  { Minlevel in ConfRec }
+       Maxlevel : integer;  { Maxlevel in ConfRec }
+       OpenTime,  { Open time in ConfRec }
+       CloseTime : Sstr;  { Close time in ConfRec }
      End;
 
-Var Fd : File Of ConfRec;
-    C : ConfRec;
-    Total : Word;
+Var Fd : File Of ConfRec;  { File of ConfRec records }
+    C : ConfRec;  { Working ConfRec record }
+    Total : Word;  { Total for Edit_Conferences }
 
+  { Update NS.NewScanConfig and NS.Access1 for Edit_Conferences. }
   Procedure Nuke_Msg_Conf(X : Byte);
-  Var F     : File;
-      BFile : File of BoardRec;
-      BDir  : BoardRec;
-      NSFile: File of NewScanRec;
-      NS    : NewScanRec;
+  Var F     : File;  { File opened using Cfg.BoardDir }
+      BFile : File of BoardRec;  { File opened using Cfg.BoardDir }
+      BDir  : BoardRec;  { Working BoardRec record }
+      NSFile: File of NewScanRec;  { File opened using Cfg.DataDir }
+      NS    : NewScanRec;  { Working NewScanRec record }
       I,P   : Integer;
   Begin
     ClrScr;
@@ -1258,8 +1307,10 @@ Var Fd : File Of ConfRec;
   End;
 
 
+{ Prepare the screen for input. }
 Procedure SetUpScreen(Title : Mstr);
 
+  { Call Disp for SetUpScreen. }
   Procedure Message(X,Y : Byte; M : LStr);
   Begin
     GotoXy(X,Y);
@@ -1278,18 +1329,20 @@ Begin
   Message(54,18,'F2 = Add Conference');
 End;
 
+{ Edit conference and update Total. }
 Procedure EditConf( W : Byte );
 Label
     Start;
 Const
     MaxEnt = 7;
 Var
-    PEntry : Integer;
-    Entry : Integer;
-    Current : Integer;
+    PEntry : Integer;  { P entry for EditConf }
+    Entry : Integer;  { Entry for EditConf }
+    Current : Integer;  { Record position for Fd }
     K : Char;
 
 
+    { Process the selected editor entry. }
     Procedure Proc_Entry(Func : Edit_Functions);
     Begin
       Case Entry Of
@@ -1304,6 +1357,7 @@ Var
       Select_Next_Entry(Func,Entry,MaxEnt,K);
     End;
 
+    { Call Disp for EditConf. }
     Procedure WhichConf;
     Begin
       GotoXy(33,18);
@@ -1316,6 +1370,7 @@ Var
       Disp(']');
     End;
 
+    { Create file and update C.Name. }
     Procedure Create_File;
     Begin
       ReWrite(FD);
@@ -1330,7 +1385,7 @@ Var
 
 
 Var X   : Byte;
-    Yes : String[1];
+    Yes : String[1];  { Yes for Create_File }
     S   : Screens;
 Begin
   ReadScr(s);
@@ -1436,12 +1491,14 @@ Begin
   Close(Fd);
 End;
 
+{ Update Entry for Edit_Conferences. }
 Procedure Select;
 Var
-  PEntry : Integer;
+  PEntry : Integer;  { P entry for Select }
   Entry : Integer;
   K : Char;
 
+  { Process the selected editor entry. }
   Procedure Proc_Entry(Func : Edit_Functions);
   Begin
     Case Entry Of
@@ -1452,6 +1509,7 @@ Var
     select_next_entry(func,entry,3,k);
   End;
 
+    { Update pcolor and normcolor for Select. }
     procedure def_colors;
     begin
       pcolor    := 16 * 15 + 0;
@@ -1479,6 +1537,7 @@ Begin
   Until K = ESC;
 End;
 
+{ Start screen using writescr. }
 procedure start_screen;
 begin
   writescr(topscreen);
@@ -1499,12 +1558,14 @@ End;           (* Edit_Conferences *)
 
 (**********************************************************************)
 
+{ Edit emulation using Open_Screen. }
 Procedure Edit_Emulation;
-Var EFile  : File of EmulationRec;
-    Emul   : EmulationRec;
-    EArray : Array[1..20] of EmulationRec;
-    Total  : Byte;
+Var EFile  : File of EmulationRec;  { File of EmulationRec records }
+    Emul   : EmulationRec;  { Working EmulationRec record }
+    EArray : Array[1..20] of EmulationRec;  { Working Array[1..20] of EmulationRec record }
+    Total  : Byte;  { Total for Edit_Emulation }
 
+{ Access EMULATE.DAT in Edit_Emulation. }
 Procedure New_File;
 Begin
   Assign(EFile,Cfg.DataDir + 'EMULATE.DAT');
@@ -1519,6 +1580,7 @@ Begin
   Close(EFile);
 End;
 
+{ Read all using EMULATE.DAT. }
 Procedure Read_All;
 Var X : Byte;
 Begin
@@ -1535,15 +1597,17 @@ Begin
   End
 End;
 
+{ Edit all and update Total. }
 Procedure Edit_All;
 Label Start;
 Const MaxEnt = 7;
 Var
-   PEntry : Integer;
-   Entry : Integer;
-   Current : Word;
+   PEntry : Integer;  { P entry for Edit_All }
+   Entry : Integer;  { Entry for Edit_All }
+   Current : Word;  { Record position for EFile }
    K : Char;
 
+   { Process the selected editor entry. }
    Procedure Proc_Entry(Func : Edit_Functions);
    Begin
      Case Entry Of
@@ -1558,8 +1622,8 @@ Var
      Select_Next_Entry(Func,Entry,MaxEnt,K);
    End;
 
-Var Total,X : Word;
-    Result  : String[3];
+Var Total,X : Word;  { Total and x for Proc_Entry }
+    Result  : String[3];  { Result for Proc_Entry }
 Begin
   Color(1,9);
   GrowBOX(15,8,65,19);
@@ -1621,6 +1685,7 @@ Begin
   End;
 End;
 
+{ Open screen using writescr. }
 Procedure Open_Screen;
 Begin
   writescr(topscreen);
@@ -1642,12 +1707,14 @@ End;         (* Edit_Emulation *)
 
 (********************************************************************)
 
+{ Update Entry during Select. }
 Procedure Select;
 Var
-  PEntry : Integer;
+  PEntry : Integer;  { P entry for Select }
   Entry : Integer;
   K : Char;
 
+  { Process the selected editor entry. }
   Procedure Proc_Entry(Func : Edit_Functions);
   Begin
     Case Entry Of
@@ -1660,6 +1727,7 @@ Var
     select_next_entry(func,entry,5,k);
   End;
 
+    { Update pcolor and normcolor for Select. }
     procedure def_colors;
     begin
       pcolor    := 16 * 15 + 0;
@@ -1696,6 +1764,7 @@ Begin
   Clear_Screen;
 End;
 
+{ Start screen using CONFIG.BBS. }
 procedure start_screen;
 begin
   fill_screen('²',7,1);

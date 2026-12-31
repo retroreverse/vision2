@@ -1,3 +1,4 @@
+{ File import and size lookup. }
 {$I-,V-,R-,S-}
 {$M $AAAA,0,0}
 
@@ -5,14 +6,15 @@ Program Import;
 
 Uses Dos, Crt, GenTypes, ConfigRt, General;
 
-Var AF    : File of UDREC;
-    UD    : UDREC;
-    INF   : File of UDIndexREC;
-    Index : UDIndexREC;
-    TF    : Text;
-    I     : Integer;
-    S     : String;
+Var AF    : File of UDREC;  { File of UDREC records }
+    UD    : UDREC;  { Working UDREC record }
+    INF   : File of UDIndexREC;  { File of UDIndexREC records }
+    Index : UDIndexREC;  { Working UDIndexREC record }
+    TF    : Text;  { Text stream }
+    I     : Integer;  { I in IMPORT }
+    S     : String;  { S in IMPORT }
 
+    { Add file and update UD.IndexPTR. }
     Procedure AddFile;
     Begin
       UD.IndexPTR := FileSize(INF);
@@ -26,6 +28,7 @@ Var AF    : File of UDREC;
       If I <> 0 Then Writeln('IO ERROR! Writing to AREAINDX.1')
     End;
 
+    { Obtain the file name. }
     Function GetFileName : SStr;
     Var X : Byte; Temp : Sstr;
     Begin
@@ -42,8 +45,9 @@ Var AF    : File of UDREC;
       Delete(S,1,X);
     End;
 
+    { Return the result of FileSize. }
     Function Size : Longint;
-    Var F : File;
+    Var F : File;  { File opened using UD.Path }
     Begin
       Assign(F,UD.Path + UD.FileName);
       Reset(F,1);
@@ -53,6 +57,7 @@ Var AF    : File of UDREC;
       Close(F);
     End;
 
+    { Retrieve descrip. }
     Function GetDescrip : Lstr;
     Var X : Byte;
     Begin

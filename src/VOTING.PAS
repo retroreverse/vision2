@@ -1,3 +1,4 @@
+{ Voting topic files and counts. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit voting;
@@ -21,14 +22,16 @@ implementation
 
 uses MNeT,configrt,gentypes,gensubs,subs1,subs2,userret,overret1;
 
-var curtopic : topicrec;
+var curtopic : topicrec;  { Working topicrec record }
 const curtopicnum : integer = 0;
 
+  { Evaluate votefn using strr. }
   function votefn (n:integer):sstr;
   begin
     votefn:='VOTEFILE.'+strr(n)
   end;
 
+  { Open topicdir. }
   procedure opentopicdir;
   var n:integer;
   begin
@@ -41,11 +44,13 @@ const curtopicnum : integer = 0;
     end
   end;
 
+  { Count voting topics. }
   function numtopics:integer;
   begin
     numtopics:=filesize (tofile)
   end;
 
+  { Open topic and update curtopicnum. }
   procedure opentopic (n:integer);
   var q:integer;
   begin
@@ -63,19 +68,22 @@ const curtopicnum : integer = 0;
     nread (tofile,curtopic)
   end;
 
+  { Count the choices for the current topic. }
   function numchoices:integer;
   begin
     numchoices:=filesize (chfile)
   end;
 
+  { Write curtopic using NWrite. }
   procedure writecurtopic;
   begin
     seek (tofile,curtopicnum-1);
     NWrite (tofile,curtopic)
   end;
 
+  { List choices using ListingFile. }
   Procedure Listchoices;
-  Var Ch : Choicerec;
+  Var Ch : Choicerec;  { Data read from chfile }
       Cnt : Integer;
   Begin
     Sr.C[1] := 'QU'; Sr.S[1] := CurTopic.TopicName; Sr.T[1] := 40;
@@ -98,8 +106,9 @@ const curtopicnum : integer = 0;
     ListingFile(Cfg.TextFileDir + 'VCHOICES.BOT',False);
   End;
 
+  { Compute NumChoices + 1 for the caller. }
   Function AddChoice : Integer;
-  Var Ch : Choicerec;
+  Var Ch : Choicerec;  { Working Choicerec record }
   Begin
     AddChoice:=0;
     Write (^M^R'New Selection'^A': ');
@@ -114,10 +123,11 @@ const curtopicnum : integer = 0;
     Writelog (20,2,ch.choice)
   End;
 
+  { Retrieve vote using ListChoices. }
   Procedure GetVote (Mandatory : Boolean);
-  Var Cnt,Chn : Integer;
+  Var Cnt,Chn : Integer;  { Count and chn for GetVote }
       K : Char;
-      Ch : ChoiceRec;
+      Ch : ChoiceRec;  { Working ChoiceRec record }
       Tmp : Lstr;
       A : Boolean;
   Begin
@@ -162,10 +172,11 @@ const curtopicnum : integer = 0;
     Writeln (^P'Thanks for voting!')
   end;
 
+  { Show results and update Tpos. }
   Procedure ShowResults;
-  Var Cnt,TPos,N : Integer;
-      Ch : Choicerec;
-      Percent : Real;
+  Var Cnt,TPos,N : Integer;  { Count, t position and n for ShowResults }
+      Ch : Choicerec;  { Working Choicerec record }
+      Percent : Real;  { Percent for ShowResults }
   Begin
     If Urec.Voted[curtopicnum]=0 Then Begin
       writeln (^S'Sorry, you must vote first!');
@@ -194,6 +205,7 @@ const curtopicnum : integer = 0;
     Writeln (^M^S,percent:0:0,^R'% of '^S+strr(numusers)+^R' users have voted...'^M)
   end;
 
+  { List topics using ListingFile. }
   Procedure ListTopics;
   Var t:topicrec;
       cnt:integer;
@@ -210,11 +222,12 @@ const curtopicnum : integer = 0;
     ListingFile(Cfg.TextFileDir + 'LISTVOTE.BOT',False);
   End;
 
+  { Add topic using InputBox. }
   Procedure AddTopic;
   Var T : TopicRec;
-      Ch : ChoiceRec;
-      U : UserRec;
-      Cnt,Tpn : Integer;
+      Ch : ChoiceRec;  { Working ChoiceRec record }
+      U : UserRec;  { Working UserRec record }
+      Cnt,Tpn : Integer;  { Count and tpn for AddTopic }
   Begin
     If NumTopics >= MaxTopics Then
       Begin
@@ -267,6 +280,7 @@ const curtopicnum : integer = 0;
     Writelog (20,3,strr(tpn)+' ('+t.topicname+')')
   End;
 
+  { Call addtopic from Maybeaddtopic. }
   Procedure Maybeaddtopic;
   Begin
     WriteStr (^R'Create new topic? !');
@@ -274,8 +288,9 @@ const curtopicnum : integer = 0;
       Then addtopic
   End;
 
+  { Select topic and update Inpt. }
   Procedure SelectTopic;
-  Var Ch : Integer;
+  Var Ch : Integer;  { Result of Valu }
   Begin
     Inpt := Copy(inpt,2,255);
     If Inpt = ''
@@ -301,10 +316,11 @@ const curtopicnum : integer = 0;
     OpenTopic (ch)
   end;
 
+  { Call writelog and erase from deltopic. }
   procedure deltopic;
-  var un,cnt:integer;
-      u:userrec;
-      f:file;
+  var un,cnt:integer;  { Un and count for deltopic }
+      u:userrec;  { Working userrec record }
+      f:file;  { File opened using cfg.DATADIR }
       t:topicrec;
       tn:lstr;
   begin
@@ -342,11 +358,12 @@ const curtopicnum : integer = 0;
     if numtopics>0 then opentopic (1)
   end;
 
+  { Remove choice and update curtopic.numvoted. }
   procedure removechoice;
-  var n:integer;
-      delled,c:choicerec;
+  var n:integer;  { Record position for chfile }
+      delled,c:choicerec;  { Working choicerec record }
       cnt:integer;
-      u:userrec;
+      u:userrec;  { Working userrec record }
   begin
     n:=valu(copy(inpt,2,255));
     if (n<1) or (n>numchoices) then n:=0;
@@ -384,6 +401,7 @@ const curtopicnum : integer = 0;
     writeln (^B'Done.')
   end;
 
+  { Advance to the next voting topic. }
   procedure nexttopic;
   begin
     if curtopicnum=numtopics
@@ -391,8 +409,9 @@ const curtopicnum : integer = 0;
       else opentopic (curtopicnum+1)
   end;
 
+  { Update nobreak during voteonmandatory. }
   procedure voteonmandatory;
-  var n:integer;
+  var n:integer;  { Record position for tofile }
       t:topicrec;
   begin
     for n:=1 to numtopics do
@@ -413,6 +432,7 @@ const curtopicnum : integer = 0;
       end
   end;
 
+  { Initialize voting using close_them_all. }
   function init_voting : boolean;
   begin
     init_voting := false;
@@ -440,8 +460,9 @@ const curtopicnum : integer = 0;
 begin
 end.
 
+  { Update dum during sysopvoting. }
   procedure sysopvoting;
-  var q,dum:integer;
+  var q,dum:integer;  { Q and dum for sysopvoting }
   begin
     writelog (19,1,curtopic.topicname);
     repeat
@@ -456,7 +477,7 @@ end.
     until (q=1) or hungupon or (numtopics=0)
   end;
 
-var q:integer;
+var q:integer;  { Result of menu }
 label exit;
 begin
   cursection:=votingsysop;

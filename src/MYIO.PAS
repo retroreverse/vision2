@@ -1,3 +1,4 @@
+{ Cursor and field input routines. }
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S+,V-}
 
 Unit Myio;
@@ -31,13 +32,13 @@ Const
   Infield_Inp_Bkgd : Byte = 1;
 
 Var
-  Infield_Last_Arrow,
-  Infield_Last_Normal : Byte;
-  Infield_Only_Allow : String;
-  Infield_Special_Function_Proc : Infield_Special_Function_Proc_Rec;
-  Infield_Special_Function_Keys : String;
-  Infield_Arrow_Exit_Types : String;
-  Infield_Normal_Exit_Keys : String;
+  Infield_Last_Arrow,  { Infield last arrow for MYIO }
+  Infield_Last_Normal : Byte;  { Infield last normal in MYIO }
+  Infield_Only_Allow : String;  { Infield only allow in MYIO }
+  Infield_Special_Function_Proc : Infield_Special_Function_Proc_Rec;  { Working Infield_Special_Function_Proc_Rec record }
+  Infield_Special_Function_Keys : String;  { Infield special function keys in MYIO }
+  Infield_Arrow_Exit_Types : String;  { Infield arrow exit types in MYIO }
+  Infield_Normal_Exit_Keys : String;  { Infield normal exit keys in MYIO }
 
 procedure cursoron(b:boolean);
 procedure infield1(x,y:byte; var s:string; len:byte);
@@ -59,8 +60,9 @@ procedure movewindow(wind:windowrec; TLX,TLY:integer);
 
 implementation
 
+{ Make the cursor visible. }
 procedure cursoron(b:boolean);
-var reg:registers;
+var reg:registers;  { Reg for cursoron }
 begin
   with reg do begin
     if (b) then begin
@@ -75,17 +77,20 @@ begin
   end
 end;
 
+{ Update sta and ins during InField1. }
 Procedure InField1(X,Y : Byte; Var S : String; Len : Byte);
 Var Os : String;
-    Sta, Sx, Sy,z,i,p:integer;
+    Sta, Sx, Sy,z,i,p:integer;  { Sta through p for InField1 }
     c:char;
-    ins,done,nokeyyet:boolean;
+    ins,done,nokeyyet:boolean;  { Ins, done and nokeyyet flag for InField1 }
 
+  { Position the cursor for InField1. }
   procedure gocpos;
   begin
     gotoxy(x+p-1,y);
   end;
 
+  { Update infield_arrow_exited and infield_last_arrow for InField1. }
   procedure exit_w_arrow;
   var i:integer;
   begin
@@ -101,6 +106,7 @@ Var Os : String;
       s:=os;
   end;
 
+  { Update infield_normal_exited and infield_last_normal for InField1. }
   procedure exit_w_normal;
   var i:integer;
   begin
@@ -245,16 +251,19 @@ begin
   infield_normal_exit_keydefs:=FALSE;
 end; 
 
+{ Call infield1 from infielde. }
 procedure infielde(var s:string; len:byte);
 begin
   infield1(wherex,wherey,s,len);
 end;
 
+{ Handle infield using infielde. }
 procedure infield(var s:string; len:byte);
 begin
   s:=''; infielde(s,len);
 end;
 
+{ Write a line for l_yn. }
 function l_yn:boolean;
 var c:char;
 begin
@@ -268,22 +277,25 @@ begin
   end;
 end;
 
+{ Return l_yn. }
 function l_pynq(s:string):boolean;
 begin
   textcolor(4); write(s); textcolor(11);
   l_pynq:=l_yn;
 end;
 
+{ Handle color using textcolor and textbackground. }
 procedure color(fg,bg:integer);
 begin
   textcolor(fg);
   textbackground(bg);
 end;
 
+{ Update lastb and lastc during cwrite. }
 procedure cwrite(s:string);
 var i:integer;
     c:char;
-    lastb,lastc:boolean;
+    lastb,lastc:boolean;  { Lastb and lastc flag for cwrite }
 begin
   lastb:=FALSE; lastc:=FALSE;
   for i:=1 to length(s) do begin
@@ -305,14 +317,16 @@ begin
   end;
 end;
 
+{ Call cwrite from cwriteat. }
 procedure cwriteat(x,y:integer; s:string);
 begin
   gotoxy(x,y);
   cwrite(s);
 end;
 
+{ Update len during cstringlength. }
 function cstringlength(s:string):integer;
-var len,i:integer;
+var len,i:integer;  { Length and i for cstringlength }
 begin
   len:=length(s); i:=1;
   while (i<=length(s)) do begin
@@ -322,6 +336,7 @@ begin
   cstringlength:=len;
 end;
 
+{ Call cwriteat from cwritecentered. }
 procedure cwritecentered(y:integer; s:string);
 begin
   cwriteat(40-(cstringlength(s) div 2),y,s);
@@ -332,9 +347,10 @@ end;
  *  ³ 1 ³   º 2 º   ° 3 °   ± 4 ±   ² 5 ²   Û 6 Û   º 7 º  ³ 8 ³
  *  ÀÄÄÄÙ   ÈÍÍÍ¼   °°°°°   ±±±±±   ²²²²²   ÛÛÛÛÛ   ÓÄÄÄ½  ÔÍÍÍ¾
  *}
+{ Update vline and hline during box. }
 procedure box(linetype,TLX,TLY,BRX,BRY:integer);
 var i,j:integer;
-    TL,TR,BL,BR,hline,vline:char;
+    TL,TR,BL,BR,hline,vline:char;  { Tl through vline for box }
 begin
   window(1,1,80,25);
   case linetype of
@@ -400,12 +416,14 @@ begin
                   else window(TLX,TLY,BRX,BRY);
 end;
 
+{ Check vidseg. }
 procedure checkvidseg;
 begin
   if (mem[$0000:$0449]=7) then vidseg:=$B000 else vidseg:=$B800;
   ismono:=(vidseg=$B000);
 end;
 
+{ Save screen using checkvidseg. }
 procedure savescreen(var wind:windowrec; TLX,TLY,BRX,BRY:integer);
 var x,y,i:integer;
 begin
@@ -425,6 +443,7 @@ begin
     end;
 end;
 
+{ Set window using savescreen. }
 procedure setwindow(var wind:windowrec; TLX,TLY,BRX,BRY,tcolr,bcolr,boxtype:integer);
 var i:integer;
 begin
@@ -435,8 +454,9 @@ begin
   box(boxtype,TLX,TLY,BRX,BRY);            { Set the border }
 end;
 
+{ Remove window using checkvidseg. }
 procedure removewindow(wind:windowrec);
-var TLX,TLY,BRX,BRY,x,y,i:integer;
+var TLX,TLY,BRX,BRY,x,y,i:integer;  { Tlx through i for removewindow }
 begin
   checkvidseg;
 
@@ -457,8 +477,9 @@ begin
     end;
 end;
 
+{ Update oldx1 and oldy1 during removewindow1. }
 procedure removewindow1(wind:windowrec);
-var oldx1,oldy1,oldx2,oldy2,sx,sy,sz:byte;
+var oldx1,oldy1,oldx2,oldy2,sx,sy,sz:byte;  { Oldx1 through sz for removewindow1 }
 begin
   sx:=wherex; sy:=wherey; sz:=textattr;
   oldx1:=lo(windmin); oldy1:=hi(windmin);
@@ -470,8 +491,9 @@ begin
   gotoxy(sx,sy); textattr:=sz;
 end;
 
+{ Move window using checkvidseg. }
 procedure movewindow(wind:windowrec; TLX,TLY:integer);
-var BRX,BRY,x,y,i:integer;
+var BRX,BRY,x,y,i:integer;  { Brx, bry, x, y and i for movewindow }
 begin
   checkvidseg;
 

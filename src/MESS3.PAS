@@ -13,14 +13,16 @@ Implementation
 
 Uses Dos, MNET, GenSubs, Windows, Subs1, Subs2, Mainr2, Mess0, Mess1;
 
+  { Update Size and TotalPages during FixNewScan. }
   Procedure FixNewScan;
   Const Index : Array[1..10] of Byte = (0,20,40,60,80,100,120,140,160,180);
-  Var Back,Page,i : Byte;
-      TotalPages : Byte;
-      Start,Last : Byte;
-      Size : Integer;
+  Var Back,Page,i : Byte;  { Back, page and i for FixNewScan }
+      TotalPages : Byte;  { Total pages for FixNewScan }
+      Start,Last : Byte;  { Start and last for FixNewScan }
+      Size : Integer;  { Size from FileSize }
       K : Char;
 
+    { Draw the selection bar. }
     Procedure PlaceBar(Hi : Boolean);
     Begin
       If Hi
@@ -30,6 +32,7 @@ Uses Dos, MNET, GenSubs, Windows, Subs1, Subs2, Mainr2, Mess0, Mess1;
       Tab(Strr( i + Index[Page]),2);
     End;
 
+    { Call GoXy for FixNewScan. }
     Procedure TopLines;
     Begin
       GoXy(1,1);
@@ -38,6 +41,7 @@ Uses Dos, MNET, GenSubs, Windows, Subs1, Subs2, Mainr2, Mess0, Mess1;
       Writeln(^O'อออออออออออออออออออออออออ[ '^P'Message NewScan Config'^O' ]อออออออออออออออออออออออออออ');
     End;
 
+    { Update Start and Last for FixNewScan. }
     Procedure Draw20;
     Var X,Y : Byte;
     Begin
@@ -69,6 +73,7 @@ Uses Dos, MNET, GenSubs, Windows, Subs1, Subs2, Mainr2, Mess0, Mess1;
       End;
     End;
 
+    { Update NewScanConfig for FixNewScan. }
     Procedure Tag;
     Begin
       If HaveAccess(i + Index[Page] - 1) Then Begin
@@ -86,6 +91,7 @@ Uses Dos, MNET, GenSubs, Windows, Subs1, Subs2, Mainr2, Mess0, Mess1;
       End;
     End;
 
+    { Call PlaceBar and Draw20 for FixNewScan. }
     Procedure Down;
     Begin
       If (Page=TotalPages) and (i + Index[Page] = Size)
@@ -102,6 +108,7 @@ Uses Dos, MNET, GenSubs, Windows, Subs1, Subs2, Mainr2, Mess0, Mess1;
       PlaceBar(True);
     End;
 
+    { Call PlaceBar and Draw20 for FixNewScan. }
     Procedure Up;
     Begin
       If (Page=1) and (i=1)
@@ -118,6 +125,7 @@ Uses Dos, MNET, GenSubs, Windows, Subs1, Subs2, Mainr2, Mess0, Mess1;
       PlaceBar(True);
     End;
 
+    { Scroll to the previous page. }
     Procedure PageUp;
     Begin
       If (Page=1)
@@ -128,6 +136,7 @@ Uses Dos, MNET, GenSubs, Windows, Subs1, Subs2, Mainr2, Mess0, Mess1;
       PlaceBar(True);
     End;
 
+    { Scroll to the next page. }
     Procedure PageDown;
     Begin
       If (Page>=TotalPages)
@@ -164,6 +173,7 @@ Uses Dos, MNET, GenSubs, Windows, Subs1, Subs2, Mainr2, Mess0, Mess1;
       AnsiCls;
     End;
 
+  { Update nscan.newscanconfig during togglenewscan. }
   procedure togglenewscan;
   begin
     write (^P'Newscan this board'^O': ');

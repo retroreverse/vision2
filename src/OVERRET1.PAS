@@ -1,3 +1,4 @@
+{ Overlay window and password routines. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 Unit OverRet1;
@@ -31,21 +32,22 @@ Function validphone(showstuff:Boolean):boolean;
 Procedure GetPhoneNum;
 
 Type QuoteRec = Record
-       AllowQuote,
-       MsgSec, Anon   : Boolean;
-       MsgNum, When   : Longint;
-       Title, From, SendTo : Mstr;
-       TxtFile,MailFile : SStr;
+       AllowQuote,  { Allow quote in QuoteRec }
+       MsgSec, Anon   : Boolean;  { Message seconds and anon flag in QuoteRec }
+       MsgNum, When   : Longint;  { Message number and when in QuoteRec }
+       Title, From, SendTo : Mstr;  { Title, from and send to in QuoteRec }
+       TxtFile,MailFile : SStr;  { Txt file and mail file in QuoteRec }
      End;
 
-Var Quoting : QuoteRec;
-    QPtr : ^Message;
+Var Quoting : QuoteRec;  { Working QuoteRec record }
+    QPtr : ^Message;  { Pointer to q pointer storage }
 
 Implementation
 
 Uses MNeT, Crt, DosMem, Windows, PAVT150, Modem, ConfigRt,
      GenSubs, Subs1, SubsOvr, Subs2, UserRet, TextRet, Flags, MainR1;
 
+{ Update NoBreak during boxit. }
 procedure boxit(a,b,c,d:integer); { a = starting y pos. }
 var cnt,tmp:integer;              { b = starting x pos. }
 begin                             { c = # of chars across }
@@ -70,6 +72,7 @@ begin                             { c = # of chars across }
   NoBreak := False;
 end;
 
+{ Update Dots and SplitMode during Password. }
 Procedure Password(Info:Lstr);
 Begin
   Dots:=True;
@@ -83,6 +86,7 @@ Begin
   SetScreenSize(80,24);
 End;
 
+{ Close window and update SplitMode. }
 Procedure CloseWindow;
 Begin
   InitWinds;
@@ -90,10 +94,11 @@ Begin
   Dots:=False;
 End;
 
+    { Retrieve string using InputBox. }
     Procedure getstring(t:lstr;Var m);
-    Var q:lstr Absolute m;
+    Var q:lstr Absolute m;  { Q for getstring }
         mm:lstr;
-        ic,i,x:byte;
+        ic,i,x:byte;  { Ic, i and x for getstring }
     Begin
       WriteLn(^R'Old ',t,^A': '^S+q);
       write(^R'New '^A+t+^R' ['^A'CR'^R']/Same: ');
@@ -105,6 +110,7 @@ End;
       WriteLn
     End;
 
+  { Retrieve int using getstring. }
   Procedure getint(t:lstr;Var i:Integer);
     Var s:sstr;
     Begin
@@ -113,6 +119,7 @@ End;
       i:=valu(s)
     End;
 
+  { Retrieve real using GetString. }
   Procedure GetReal(T:Lstr; Var r:real);
   Var s:sstr;
   Begin
@@ -121,6 +128,7 @@ End;
     R:=RealValu(S);
   End;
 
+  { Retrieve boo and update DefYes. }
   Procedure getboo(t:lstr; Var b:Boolean);
   Var s:sstr;
   Begin
@@ -129,19 +137,22 @@ End;
     B := Yes;
   End;
 
+{ Update Quoting.Title and Quoting.From during QuoteMessage. }
 Procedure QuoteMessage(M:Integer);
 var b:bulrec;                       {Note: Qptr^ is intialized here, BUT}
     Me : Message;                   {must be disposed in ansiedit if <> Nil}
-    Str:AnyStr;
-    A,start,finish,i,wo:byte;
+    Str:AnyStr;  { String for QuoteMessage }
+    A,start,finish,i,wo:byte;  { A, start, finish, i and wo for QuoteMessage }
     k:char;
 
+   { Retrieve brec using NRead. }
    procedure getbrec(mess:integer);
    begin
      seek (bfile,mess-1);
      NRead (bfile,b); che
    end;
 
+   { Call Delete for QuoteMessage. }
    Function Filter(S:AnyStr):AnyStr;
    Var i:byte;
    Begin
@@ -165,9 +176,10 @@ var b:bulrec;                       {Note: Qptr^ is intialized here, BUT}
      Filter := S;
    End;
 
+   { Format one line as a quotation. }
    Function QuoteLine(Line:Lstr):Lstr;
    Var I,T,F : Byte;
-       L,Temp : Lstr;
+       L,Temp : Lstr;  { L and temporary for QuoteLine }
    Begin
      i:=0;
      Temp:='';
@@ -190,6 +202,7 @@ var b:bulrec;                       {Note: Qptr^ is intialized here, BUT}
     QuoteLine:=Temp;
   End;
 
+  { Advance the counter for QuoteMessage. }
   Procedure Quote(Start,Finish:Byte);
   Var a,i:Byte;
   Begin
@@ -210,7 +223,7 @@ var b:bulrec;                       {Note: Qptr^ is intialized here, BUT}
 
 Label Exit;
 Var W : Word;
-    Max : Integer;
+    Max : Integer;  { Maximum for Quote }
 Begin
 
   { Dos_GetMem (QPtr,SizeOf(Qptr^)); }
@@ -337,9 +350,10 @@ End;
     End;
 *)
 
+{ Show userstats using AnsiCls. }
 procedure showuserstats(u:userrec);
-var knter:integer;
-    tpstr:lstr;
+var knter:integer;  { Knter for showuserstats }
+    tpstr:lstr;  { Tpstr for showuserstats }
 begin
   AnsiCls;
   BoxIt(1,1,79,5);
@@ -389,22 +403,25 @@ begin
   {HoldScreen;}
 end;
 
+{ Access USEREDIT.NFO. }
 Procedure Real_User_Edit(EUNum:Integer);
 Type XYStruc = Record
-       X,Y,Color : Byte;
-       Key,
-       Command : Char;
+       X,Y,Color : Byte;  { +0x00 X, y and color in XYStruc }
+       Key,  { Key in XYStruc }
+       Command : Char;  { Command being processed }
      End;
-Var  XY : Array[1..50] of XYStruc;
-     Total : Byte;
-     WaitX,WaitY : Byte;
-     EURec : UserRec;
+Var  XY : Array[1..50] of XYStruc;  { Xy table for Real_User_Edit }
+     Total : Byte;  { Total for Real_User_Edit }
+     WaitX,WaitY : Byte;  { Wait x and wait y for Real_User_Edit }
+     EURec : UserRec;  { Working UserRec record }
 
+     { Access USEREDIT.NFO in Real_User_Edit. }
      Procedure Read_In_Data;
-     Var F : Text;
+     Var F : Text;  { File opened using Cfg.TextFileDir }
          S : String;
          Temp : SStr;
 
+         { Retrieve next using Delete. }
          Function Get_Next : SStr;
          Begin
            If Pos(',',S) = 0
@@ -444,11 +461,13 @@ Var  XY : Array[1..50] of XYStruc;
        TextClose(F);
      End;
 
+     { Call GoXY for Real_User_Edit. }
      Procedure Find(X:Byte);
      Begin
        GoXY(Xy[x].X,Xy[x].Y);
      End;
 
+     { Write stuff using AnsiColor. }
      Procedure Write_Stuff;
      Var X : Byte;
      Begin
@@ -488,14 +507,16 @@ Var  XY : Array[1..50] of XYStruc;
        End
      End;
 
+     { Show ANSI using PrintFile. }
      Procedure ShowANSI;
      Begin
        PrintFile(Cfg.TextFileDir + 'USEREDIT.ANS');
        Write_Stuff;
      End;
 
+     { Delete user and update DefYes. }
      Procedure Delete_User;
-     var fnt:text; dummystr:mstr;
+     var fnt:text; dummystr:mstr;  { File opened using Cfg.TextFileDir }
      begin
        Write(^R^S);
        AnsiCls;
@@ -523,8 +544,9 @@ Var  XY : Array[1..50] of XYStruc;
        ShowANSi;
      End;
 
+    { Update Str for Real_User_Edit. }
     Procedure Gs(X,Len:Byte; VAR S:AnyStr);
-    VAR Str:AnyStr;
+    VAR Str:AnyStr;  { String for Gs }
     Begin
       Find(X);
       InputBox(Len);
@@ -535,8 +557,9 @@ Var  XY : Array[1..50] of XYStruc;
       Tab(S,Len);
     End;
 
+    { Update Str for Real_User_Edit. }
     Procedure Gi(X,Len:Byte; VAR S:Integer);
-    VAR Str:integer;
+    VAR Str:integer;  { String from Valu }
     Begin
       Find(X);
       InputBox(Len);
@@ -547,8 +570,9 @@ Var  XY : Array[1..50] of XYStruc;
       If S=0 then Tab('None',Len) Else Tab(Strr(S),Len);
     End;
 
+    { Update Str for Real_User_Edit. }
     Procedure Gli(X,Len:Byte; VAR S:Longint);
-    VAR Str:Longint;
+    VAR Str:Longint;  { String from LongValu }
     Begin
       Find(X);
       InputBox(Len);
@@ -559,6 +583,7 @@ Var  XY : Array[1..50] of XYStruc;
       Tab(Strlong(S),Len);
     End;
 
+    { Update Eurec.Config for Real_User_Edit. }
     Procedure Alternate(X : Byte; C:ConfigType);
     Begin
       If C in Eurec.Config then Eurec.Config:=Eurec.Config-[C] Else
@@ -567,6 +592,7 @@ Var  XY : Array[1..50] of XYStruc;
       Write(YesNo(C in Eurec.Config));
     End;
 
+    { Call Find for Real_User_Edit. }
     Procedure AlternateBoo(X : Byte; VAR B:Boolean);
     Begin
       B := NOT B;
@@ -574,6 +600,7 @@ Var  XY : Array[1..50] of XYStruc;
       Write(YesNo(B));
     End;
 
+    { Update eurec.level and eurec.udpoints for Real_User_Edit. }
     procedure default;
     begin
       eurec.level        := cfg.deflevel;
@@ -589,11 +616,13 @@ Var  XY : Array[1..50] of XYStruc;
         Then EUrec.SysopNote := Cfg.DefUserNote;
     End;
 
+     { Retrieve input using ShowANSi. }
      Procedure Get_Input;
-     Var Done : Boolean;
+     Var Done : Boolean;  { Signals completion of the loop }
          K    : Char;
          X    : Byte;
 
+         { Find number. }
          Function Find_Number(C:Char) : Byte;
          Var X : Byte;
          Begin
@@ -606,6 +635,7 @@ Var  XY : Array[1..50] of XYStruc;
            Find_Number := 0;
          End;
 
+         { View forms and update Inpt. }
          Procedure View_Forms;
          Begin
            Write(^R^S);
@@ -692,30 +722,35 @@ Begin
   Get_Input;
 End;
 
+{ Edit user using writeurec. }
 procedure edituser (eunum:integer);
-var eurec:userrec;
+var eurec:userrec;  { Data read from ufile }
     ca:integer;
     k:char;
 
+  { Call writelog for edituser. }
   procedure truesysops;
   begin
     writeln ('Sorry, you may not do that without true sysop access!');
     writelog (18,17,'')
   end;
 
+  { Test whether ulvl >= cfg.sysoplevel. }
   function truesysop:boolean;
   begin
     truesysop:=ulvl>=cfg.sysoplevel
   end;
 
+  { Retrieve mstr. }
   procedure getmstr (t:mstr; var mm);
-  var m:mstr absolute mm;
+  var m:mstr absolute mm;  { M for getmstr }
   begin
     writeln (^R'Old '^A,t,^R': '^S,m);
     writestr (^R'New '^A+t+^R'? *');
     if length(inpt)>0 then m:=inpt
   end;
 
+  { Retrieve sstr using getmstr. }
   procedure getsstr (t:mstr; var s:sstr);
   var m:mstr;
   begin
@@ -724,14 +759,16 @@ var eurec:userrec;
     s:=m
   end;
 
+  { Retrieve int using getmstr. }
   procedure getint (t:mstr; var i:integer);
-  var m:mstr;
+  var m:mstr;  { Result of strr }
   begin
     m:=strr(i);
     getmstr (t,m);
     i:=valu(m)
   end;
 
+  { Update eurec.config for edituser. }
   procedure euwanted;
   begin
     writeln (^R'Wanted status'^A': '^S+yesno(wanted in eurec.config));
@@ -742,8 +779,9 @@ var eurec:userrec;
     writelog (18,1,yesno(wanted in eurec.config))
   end;
 
+  { Call append and deleteuser for edituser. }
   procedure eudel;
-  var fnt:text; dummystr:mstr;
+  var fnt:text; dummystr:mstr;  { File opened using Cfg.textfiledir }
   begin
     Writestr (^R'Delete User: '^A+eurec.handle+^R'?  !');
     If Yes then Begin
@@ -766,6 +804,7 @@ var eurec:userrec;
     end
   end;
 
+  { Update eurec.handle for edituser. }
   procedure euname;
   var m:mstr;
   begin
@@ -780,6 +819,7 @@ var eurec:userrec;
     writelog (18,6,m)
   end;
 
+  { Update eurec.realname for edituser. }
   Procedure eurealname;
   var m:mstr;
   begin
@@ -788,6 +828,7 @@ var eurec:userrec;
     If m>'' then eurec.realname:=m;
   end;
 
+  { Update eurec.Privatenote for edituser. }
   Procedure euSpecialNote;
   var m:mstr;
   begin
@@ -796,6 +837,7 @@ var eurec:userrec;
     If m>'' then eurec.Privatenote:=m;
   End;
 
+  { Call truesysops and getsstr for edituser. }
   procedure eupassword;
   begin
     if not truesysop
@@ -806,9 +848,10 @@ var eurec:userrec;
       end
   end;
 
+  { Update u.prompt for edituser. }
   procedure mass_change_prompt;
   var x : word;
-      u : userrec;
+      u : userrec;  { Working userrec record }
   begin
     writestr(^R'Change prompts to defaults? !');
     if not yes then exit;
@@ -822,6 +865,7 @@ var eurec:userrec;
       end
   end;
 
+  { Update eurec.level for edituser. }
   procedure eulevel;
   var n:integer;
   begin
@@ -835,6 +879,7 @@ var eurec:userrec;
       end
   end;
 
+  { Update eurec.timetoday for edituser. }
   procedure eutimelimit;
   var n:integer;
   begin
@@ -843,6 +888,7 @@ var eurec:userrec;
     eurec.timetoday:=n;
   end;
 
+  { Update eurec.udfratio for edituser. }
   procedure eudratio;
   var n:integer;
   begin
@@ -851,6 +897,7 @@ var eurec:userrec;
     eurec.udfratio:=n;
   end;
 
+  { Update eurec.udkratio for edituser. }
   procedure eudkratio;
   var n:integer;
   begin
@@ -859,6 +906,7 @@ var eurec:userrec;
     eurec.udkratio:=n;
   end;
 
+  { Update eurec.pcr for edituser. }
   procedure epcratio;
   var n:integer;
   begin
@@ -867,6 +915,7 @@ var eurec:userrec;
     eurec.pcr:=n;
   end;
 
+  { Update eurec.sysopnote for edituser. }
   procedure euusernote;
   var m:mstr;
       p:integer;
@@ -876,9 +925,10 @@ var eurec:userrec;
     eurec.sysopnote:=m;
   end;
 
+  { Update buflen and eurec.phonenum for edituser. }
   procedure euphone;
   var m:mstr;
-      p:integer;
+      p:integer;  { Index into m }
   begin
     m:=eurec.phonenum;
     buflen:=15;
@@ -894,12 +944,14 @@ var eurec:userrec;
     end
   end;
 
+  { Update quit for edituser. }
   procedure boardflags;
-  var quit:boolean;
-      N:NewScanRec;
+  var quit:boolean;  { Quit flag for boardflags }
+      N:NewScanRec;  { Working NewScanRec record }
 
+    { List flags using GetScanRec. }
     procedure listflags;
-    var bd:boardrec;
+    var bd:boardrec;  { Working boardrec record }
         cnt:integer;
     begin
       GetScanRec(n,msgconf);
@@ -913,10 +965,11 @@ var eurec:userrec;
       end
     end;
 
+    { Change flag and update buflen. }
     procedure changeflag;
-    var bn,q:integer;
-        bname:mstr;
-        ac:accesstype;
+    var bn,q:integer;  { Bn and q for changeflag }
+        bname:mstr;  { Bname for changeflag }
+        ac:accesstype;  { Ac for changeflag }
     begin
       buflen:=8;
       writestr (^P'Board to change access'^O': *');
@@ -939,8 +992,9 @@ var eurec:userrec;
       writelog (18,q,bname)
     end;
 
+    { Call GetScanRec and writehdr for boardflags. }
     procedure allflags;
-    var ac:accesstype;
+    var ac:accesstype;  { Index into accessstr }
     begin
       GetScanRec(N,msgconf);
       writehdr ('Set all board access flags');
@@ -973,6 +1027,7 @@ var eurec:userrec;
     WriteScanRec(N,MsgConf)
   end;
 
+  { Update eurec.level and eurec.udpoints for edituser. }
   procedure defualt;
   begin
     eurec.level        := cfg.deflevel;
@@ -1033,6 +1088,7 @@ var eurec:userrec;
 
   *)
 
+  { Retrieve logint using getint. }
   procedure getlogint (prompt:mstr; var i:integer; ln:integer);
   begin
     getint (prompt,i);
@@ -1126,12 +1182,14 @@ begin
   *)
 end;
 
+{ Print news using NEWS.TXT and NEWS.MAP. }
 procedure PrintNews(W:Byte; NewScan:Boolean); {0 - All} {Written 08/17/92}
-var nfile:file of newsrec;
-    ntemp:newsrec;
+var nfile:file of newsrec;  { File opened using Cfg.DATADIR }
+    ntemp:newsrec;  { Working newsrec record }
     cnt:integer;
-    show:boolean;
+    show:boolean;  { Show flag for PrintNews }
 
+    { Call DataFile for PrintNews. }
     Procedure NewsHeader;
     Begin
       Sr.C[1] := '|T'; Sr.S[1] := NTemp.Title;
@@ -1180,9 +1238,10 @@ begin
   close(nfile);
 end;
 
+{ Retrieve lastcaller using nread. }
 function getlastcaller:lstr;
-var qf:file of lastrec;
-    l:lastrec;
+var qf:file of lastrec;  { File opened using Cfg.DATADIR }
+    l:lastrec;  { Working lastrec record }
 begin
   getlastcaller:='';
   assign (qf,Cfg.DATADIR+'Callers');
@@ -1198,10 +1257,11 @@ begin
   close (qf)
 end;
 
+{ Show lastcallers using LASTCALL.TOP and LASTCALL.MID. }
 Procedure showlastcallers;
-Var QF : File of LastRec;
-    Cnt, A : Integer;
-    L : Lastrec;
+Var QF : File of LastRec;  { File opened using Cfg.DATADIR }
+    Cnt, A : Integer;  { Count and a for showlastcallers }
+    L : Lastrec;  { Working Lastrec record }
 Begin
   Assign (qf,Cfg.DATADIR+'CALLERS');
   Reset (qf);
@@ -1235,11 +1295,12 @@ Begin
   Close (QF)
 end;
 
+{ Access FORMS.TXT and FORMS.MAP. }
 procedure infoform(a:byte);
-var ff:text;
+var ff:text;  { File opened using fn }
     fn:lstr;
     k:char;
-    me:message;
+    me:message;  { Me for infoform }
     b:Sstr;
 begin
   writeln;
@@ -1522,12 +1583,14 @@ end;
 
 *)
 
+{ Update C11 and C15 during Notice. }
 Procedure Notice(N:Mstr; Str:Lstr);
-VAR F:Text;
-    C1,C3,C8,C9,C11,C15:Sstr;
-    Check:String;
-    Num:Integer;
+VAR F:Text;  { File opened using Cfg.DataDir }
+    C1,C3,C8,C9,C11,C15:Sstr;  { C1 through c15 for Notice }
+    Check:String;  { Check for Notice }
+    Num:Integer;  { Number from LookUpUser }
 
+    { Create file. }
     Procedure CreateFile;
     Begin
       Assign(F,Cfg.DataDir+'NOTICE.'+Strr(Num));
@@ -1557,8 +1620,9 @@ Begin
   TextClose(F);
 End;
 
+    { Check the telephone number format. }
     Function validphone(showstuff:Boolean):boolean;
-    var p:integer; a,b:byte;
+    var p:integer; a,b:byte;  { Index into inpt }
         k:char;
     begin
       validphone:=false;
@@ -1596,6 +1660,7 @@ End;
       validphone:=true
     end;
 
+    { Retrieve phone number. }
     Procedure GetPhoneNum;
     Begin
       WriteStr(Strng^.Enter_Number);

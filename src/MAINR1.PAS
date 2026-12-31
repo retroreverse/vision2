@@ -1,3 +1,4 @@
+{ Modem output, filenames and board search. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+ }
 
 Unit MainR1;
@@ -14,8 +15,9 @@ Procedure SendModemStr (ss:anystr; endifcarrier:boolean);
 
 implementation
 
+{ Send modem string using sendchar. }
 Procedure SendModemStr (ss:anystr; endifcarrier:boolean);
-Var Cnt,Ptr : Integer;
+Var Cnt,Ptr : Integer;  { Count and pointer for SendModemStr }
     K : Char;
 label exit;
 Begin
@@ -54,12 +56,13 @@ Begin
   break:=keyhit
 End;
 
+{ Update dotfound during validfname. }
 function validfname (name:lstr):boolean;
 const invalid:set of char=[#0..#31,'"',']','[',':','\','>','<','/','?','*',
   '|','+','=',';', ',' ,#127..#255];
-var p,cnt:integer;
+var p,cnt:integer;  { P and count for validfname }
     k:char;
-    dotfound:boolean;
+    dotfound:boolean;  { Dotfound flag for validfname }
 begin
   validfname:=false;
   dotfound:=false;
@@ -76,6 +79,7 @@ begin
   validfname:=not devicename(name)
 end;
 
+{ Search board using nread. }
 function searchboard (name:sstr):integer;
 var bi:sstr;
     cnt:integer;
@@ -91,8 +95,9 @@ begin
   searchboard:=-1
 end;
 
+{ Use assign for numfeedback. }
 function numfeedback:integer;
-var ffile:file of mailrec;
+var ffile:file of mailrec;  { File opened using Cfg.DATADIR }
 begin
   assign (ffile,Cfg.DATADIR+'FEEDBACK');
   reset (ffile);
@@ -103,6 +108,7 @@ begin
   close (ffile)
 end;
 
+{ Update m.numlines during trimmessage. }
 procedure trimmessage (var m:message);
 var cnt:integer;
 begin

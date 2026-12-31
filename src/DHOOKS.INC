@@ -3,8 +3,8 @@
 
 type
   ScreenWord = record
-    chr  : char;
-    attr : byte;
+    chr  : char;  { +0x00 Chr in ScreenWord }
+    attr : byte;  { Attribute in ScreenWord }
   end;
   ScreenPtr = ^Screen;
   Screen = Array[1..25,1..80] of ScreenWord;
@@ -20,6 +20,7 @@ const  { constants found in TP 7.0 }
 
 {$IFDEF DPMI} {$DEFINE VER55} {$ENDIF}
 {$IFDEF VER55}         { TP 5.5 & DPMI version }
+{ Return cseg. }
 Function DV_Get_Video_Buffer(cseg:word): word;
 begin
   if DESQview_version = 0 then DV_Get_Video_Buffer := cseg
@@ -30,6 +31,7 @@ begin
       $8c/$c0);   {  MOV    AX,ES            Return video buffer }
 end; { DV_Get_Video_Buffer }
 {$ELSE}
+{ Invoke interrupt 10H. }
 Function DV_Get_Video_Buffer(cseg:word): word; assembler;
 asm
   MOV    ES,cseg            { Put current segment into ES }
@@ -47,9 +49,10 @@ end; { DV_Get_Video_Buffer }
 {$ENDIF}
 {$IFDEF DPMI} {$UNDEF VER55} {$ENDIF}
 
+{ Set scr pointer. }
 Procedure SetScrPtr;
 var
-  sg : word;
+  sg : word;  { Result of DV_Get_Video_Buffer }
 begin
   if LastMode = 7 then sg := SegB000  { Monochrome video buffer }
     else sg := SegB800;               { Color video buffer }
@@ -60,6 +63,7 @@ end;
 (* Hooks *)
 
 { Identical to FillChar but fills with word values }
+{ Fill word. }
 procedure FillWord(var x; count:integer; w:word);
 begin
   Inline(
@@ -77,6 +81,7 @@ end;
 
 {$IFNDEF VER55}
 { Identical to Move but moves words instead of bytes (faster) }
+{ Implement MoveW in assembly using DX, DI and SI. }
 procedure MoveW(var Source, Dest; count:integer); assembler;
 asm
   MOV  DX,DS           { Save DS }
@@ -98,12 +103,14 @@ asm
   MOV  DS,DX           { restore DS }
 end;
 {$ELSE}
+{ Use Move for MoveW. }
 procedure MoveW(var Source, Dest; count:integer);
 begin
   Move(Source, Dest, count * 2); { a SLOW kludge but it will work }
 end;
 {$ENDIF}
 
+{ Retrieve xy. }
 procedure GetXY(var x,y:byte);
 begin
   x := WhereX;
@@ -111,11 +118,13 @@ begin
 end;
 
 {$F+}
+{ Set xy. }
 procedure SetXY(x,y:byte);
 begin
   GotoXY(x,y);
 end;
 
+{ Write text at the supplied screen coordinates. }
 procedure WriteAT(x,y,a:byte;ch:char);
 begin  { Write char ch on the screen at x,y using attribute a }
   with ScrPtr^[y,x] do begin
@@ -124,9 +133,10 @@ begin  { Write char ch on the screen at x,y using attribute a }
   end;
 end;
 
+{ Fill area and update sw.chr. }
 procedure FillArea(x1,y1,x2,y2,a:byte;ch:char);
 var  { Fill the screen area with char ch and attribute a }
-  sw : screenword;
+  sw : screenword;  { Sw for FillArea }
   w : byte;
 begin
   if x1 > x2 then x1 := x2;
@@ -138,6 +148,7 @@ begin
    FillWord(ScrPtr^[y1,x1],w,word(sw));
 end;
 
+{ Call FillArea and MoveW from Scroll. }
 procedure Scroll(dir,x1,y1,x2,y2,n,a:byte);
 var  { Scroll scrn area dir (1=up,2=dn,3=lt,4=rt) n lines, fill with color a }
   t : byte;
@@ -176,6 +187,7 @@ begin
   end; { case dir }
 end;
 
+{ Retrieve scr character. }
 procedure GetScrChar(x,y:byte;var a:byte;var c:char);
 begin  { retrieve the character and attribute on the screen at x,y }
   with ScrPtr^[y,x] do begin
@@ -184,6 +196,7 @@ begin  { retrieve the character and attribute on the screen at x,y }
   end;
 end;
 
+{ Call GetScrChar and WriteAT from HighArea. }
 procedure HighArea(x1,y1,x2,y2,a:byte);
 var  { change the attribute of the screen area to a }
   i,j,m : byte;
@@ -198,6 +211,7 @@ begin  { Note, this is a slow kludge }
    end;
 end;
 
+{ Update tens during Pause. }
 procedure Pause(tens:word);
 begin  { delay for tens 10ths of a second, abort delay if a key is pressed }
   for tens := tens downto 1 do begin
@@ -206,8 +220,10 @@ begin  { delay for tens 10ths of a second, abort delay if a key is pressed }
   end;
 end;
 
+{ Call SetCursor from ShapeCursor. }
 Procedure ShapeCursor(typ:byte);
 
+ { Set cursor. }
  procedure SetCursor(shape:word);
  begin
    Inline($b4/$01/        { MOV  AH, 01    }
@@ -228,6 +244,7 @@ end;
 
 (* End Hook Definitions *)
 
+{ Set hooks and update Pauseh. }
 procedure SetHooks;
 begin
 { Query_Hook := <defualt null hook for this application> }

@@ -1,3 +1,4 @@
+{ Message area record conversion. }
 {$I- V-}
 
 Program MesFix;
@@ -5,57 +6,58 @@ Program MesFix;
 Uses Dos, Crt, GenTypes, ConfigRt, General;
 
 Type BulRec71 = Record
-       Title,
-       Leftby,
-       Sentto,
-       Status,
-       Realname : Mstr;
-       When,
-       Line : Longint;
-       Anon,
-       Recieved,
-       V2_Net,
-       FidoNet : Boolean;
-       Plevel,
-       Repnumber : Integer;
-       Origin1,
-       Origin2 : Lstr;
-       Replies : Byte;
-       Id : Word
+       Title,  { Title in BulRec71 }
+       Leftby,  { Leftby in BulRec71 }
+       Sentto,  { Sentto in BulRec71 }
+       Status,  { Status in BulRec71 }
+       Realname : Mstr;  { Account holder's real name }
+       When,  { When in BulRec71 }
+       Line : Longint;  { Line in BulRec71 }
+       Anon,  { Anon in BulRec71 }
+       Recieved,  { Recieved in BulRec71 }
+       V2_Net,  { V2 net in BulRec71 }
+       FidoNet : Boolean;  { Fido net flag in BulRec71 }
+       Plevel,  { Plevel in BulRec71 }
+       Repnumber : Integer;  { Repnumber in BulRec71 }
+       Origin1,  { Origin1 in BulRec71 }
+       Origin2 : Lstr;  { Origin2 in BulRec71 }
+       Replies : Byte;  { Replies in BulRec71 }
+       Id : Word  { ID in BulRec71 }
      End;
 
      BulRec = Record
-       Title,
-       Leftby,
-       Sentto,
-       Status,
-       Realname : Mstr;
-       When,
-       Line : Longint;
-       Anon,
-       Recieved,
-       V2_Net,
-       FidoNet,
-       Scanned : Boolean;
-       Plevel,
-       Repnumber : Integer;
-       Origin1,
-       Origin2 : Lstr;
-       Replies : Byte;
-       Id : Word
+       Title,  { Title in BulRec }
+       Leftby,  { Leftby in BulRec }
+       Sentto,  { Sentto in BulRec }
+       Status,  { Status in BulRec }
+       Realname : Mstr;  { Account holder's real name }
+       When,  { When in BulRec }
+       Line : Longint;  { Line in BulRec }
+       Anon,  { Anon in BulRec }
+       Recieved,  { Recieved in BulRec }
+       V2_Net,  { V2 net in BulRec }
+       FidoNet,  { Fido net in BulRec }
+       Scanned : Boolean;  { Scanned flag in BulRec }
+       Plevel,  { Plevel in BulRec }
+       Repnumber : Integer;  { Repnumber in BulRec }
+       Origin1,  { Origin1 in BulRec }
+       Origin2 : Lstr;  { Origin2 in BulRec }
+       Replies : Byte;  { Replies in BulRec }
+       Id : Word  { ID in BulRec }
      End;
 
 Var
-  OldFile : File Of BulREC71;
-  NewFile : File Of BulREC;
-  AFile   : File of BoardREC;
-  Area    : BoardREC;
-  Old     : BulREC71;
-  New     : BulREC;
-  X,Y     : Integer;
+  OldFile : File Of BulREC71;  { File of BulREC71 records }
+  NewFile : File Of BulREC;  { File of BulREC records }
+  AFile   : File of BoardREC;  { File of BoardREC records }
+  Area    : BoardREC;  { Working BoardREC record }
+  Old     : BulREC71;  { Old in 72_MES }
+  New     : BulREC;  { Working BulREC record }
+  X,Y     : Integer;  { X and y }
 
+  { Convert the selected message area to the new record layout. }
   Procedure Convert_Area(Which,Conf : Byte);
-  Var F : File;
+  Var F : File;  { File opened using Cfg.BoardDir }
       X : Byte;
       I : Word;
   Begin

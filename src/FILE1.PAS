@@ -14,15 +14,16 @@ Procedure ScrollForward;
 Procedure ScrollBackward;
 Function Init_FileXfer(DefArea:Byte) : Boolean;
 
-Var EnterPW : Set of Byte;
-    NScan   : NewScanRec;
+Var EnterPW : Set of Byte;  { Enter pw in FILE1 }
+    NScan   : NewScanRec;  { Working NewScanRec record }
 
 Implementation
 
 Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
 
+  { Calculate the post-to-call ratio. }
   Function PCRatio:Boolean;
-  Var X3 : Integer;
+  Var X3 : Integer;  { Result of Ratio }
       Temp : Boolean;
   Begin
     PCRatio := False;
@@ -40,8 +41,9 @@ Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
     PCRatio := Temp;
   End;
 
+  { Check area access and optionally verify its password. }
   Function Allowed_In_Area(N:Byte; CheckPW:Boolean; Where:Arearec) : Boolean;
-  Var C : Boolean;
+  Var C : Boolean;  { Result of CheckFlags }
   Begin
     C := False;
     C := CheckFlags(Urec.Flags,Where.Flag);
@@ -62,9 +64,10 @@ Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
     Allowed_In_Area:=c;
   End;
 
+    { Retrieve a path and update inpt. }
     Function GetAPath : Lstr;
     Var q,r:Integer;
-      f:File;
+      f:File;  { File opened using p }
       b:Boolean;
       p:lstr;
     Begin
@@ -98,10 +101,11 @@ Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
       getapath:=p
     End;
 
+  { Display the available file areas. }
   Procedure ListAreas;
-  Var A : Arearec;
-      Cnt,OldArea,X : Integer;
-      Total : Word;
+  Var A : Arearec;  { Working Arearec record }
+      Cnt,OldArea,X : Integer;  { Count, old area and x for ListAreas }
+      Total : Word;  { Total for ListAreas }
   Begin
 
     OldArea := CurArea;
@@ -145,10 +149,11 @@ Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
     SetArea(OldArea,False);
   End;
 
+  { Build area using InputBox. }
   Function Makearea : Boolean;
-  Var Num,N,Where : Integer;
-      A,BackUp : AreaRec;
-      F : File;
+  Var Num,N,Where : Integer;  { Number, n and where for Makearea }
+      A,BackUp : AreaRec;  { Working AreaRec record }
+      F : File;  { File opened using Cfg.DataDir }
   Begin
     Makearea := False;
     Num := NumAreas + 1;
@@ -258,10 +263,12 @@ Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
     WriteLog(15,4,a.name)
   End;
 
+  { Switch the current file area and optionally display it. }
   Procedure SetArea(n:Integer; Showit:boolean);
   Var C : Boolean;
       Temp : Byte;
 
+    { Report an unavailable file area. }
     Procedure nosucharea;
     Begin
       If showit then
@@ -307,9 +314,10 @@ Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
      End;
    End;
 
+  { Read the requested file area number. }
   Function getareanum:Integer;
-    Var areastr:sstr;
-      areanum:Integer;
+    Var areastr:sstr;  { Areastr for getareanum }
+      areanum:Integer;  { Areanum from valu }
     Begin
       getareanum:=0;
       If Length(inpt)>1
@@ -335,14 +343,16 @@ Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
       End
     End;
 
+  { Retrieve area and update AreaNum. }
   Procedure getarea;
-  Var AreaNum : Integer;
+  Var AreaNum : Integer;  { Area number for getarea }
   Begin
     AreaNum := Getareanum;
     If AreaNum <> 0
       Then SetArea(AreaNum,True)
   End;
 
+  { Scroll forward and update CurArea. }
   Procedure ScrollForward;
   Var A : Byte;
       Temp : AreaREC;
@@ -362,6 +372,7 @@ Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
     SetArea(A,True);
   End;
 
+  { Scroll backward and update CurArea. }
   Procedure ScrollBackward;
   Var A : Byte;
       Temp : AreaREC;
@@ -381,9 +392,10 @@ Uses mnet, configrt, gensubs, subs1, flags, windows, file0, subsovr, subs2;
     SetArea(A,True);
   End;
 
+  { Initialize file transfer and update FileConf. }
   Function Init_FileXfer(DefArea:Byte) : Boolean;
   Label Okay, NotOkay;
-  Var Tzz : Sstr; A:AreaRec; Check : Boolean; i : byte;
+  Var Tzz : Sstr; A:AreaRec; Check : Boolean; i : byte;  { Tzz for Init_FileXfer }
   Begin
     Init_FileXfer := TRUE;
     If (FileConf < 1) OR (FileConf > Cfg.MaxFileConf) Then

@@ -1,3 +1,4 @@
+{ Scan record storage. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+ }
 
 unit flags;
@@ -24,6 +25,7 @@ implementation
 
 uses Dos,MNeT,configrt,gensubs,subs1,subsovr,subs2;
 
+{ Retrieve scan record and update N.NewScanConfig. }
 Procedure GetScanRec(VAR N:NewScanRec; C:Byte);
 Begin
   Assign(ScanFile,Cfg.DataDir+'SCANDATA.'+Strr(C));
@@ -43,8 +45,9 @@ Begin
   Close(ScanFile);
 End;
 
+{ Delete scan record using NWrite. }
 Procedure DeleteScanRec(Num:Integer);
-VAR N:NewScanRec;
+VAR N:NewScanRec;  { Working NewScanRec record }
 Begin
   Assign(ScanFile,Cfg.DataDir+'SCANDATA.1');
   Reset(ScanFile);
@@ -54,6 +57,7 @@ Begin
   Close(ScanFile);
 End;
 
+{ Write scan record and update N.Name. }
 Procedure WriteScanRec(N:NewScanRec; C:Byte);
 VAR X:Integer;
     Temp:NewScanRec;
@@ -79,6 +83,7 @@ Begin
   Close(ScanFile);
 End;
 
+{ Set useraccflag and update n.access1. }
 procedure setuseraccflag (var n:newscanrec; bn:integer; ac:accesstype);
 begin
   if (ord(ac) and 1)=1
@@ -89,17 +94,19 @@ begin
     else n.access2:=n.access2-[bn]
 end;
 
+{ Retrieve useraccflag. }
 function getuseraccflag (var n:newscanrec; bn:integer):accesstype;
-var ac:accesstype;
+var ac:accesstype;  { Ac for getuseraccflag }
 begin
   getuseraccflag:=accesstype(ord(bn in n.access1) or
                              (ord(bn in n.access2) shl 1))
 end;
 
+{ Apply the scan settings to every area in NEWSCAN.DAT. }
 procedure setallflags (bn:integer; ac:accesstype);
 var cnt:integer;
-    u:userrec;
-    N:NewScanRec;
+    u:userrec;  { Working userrec record }
+    N:NewScanRec;  { Working NewScanRec record }
 begin
   Assign(ScanFile,Cfg.DataDir+'NEWSCAN.DAT');
   Reset(ScanFile);
@@ -112,8 +119,9 @@ begin
   end
 end;
 
+{ Set alluserflags. }
 procedure setalluserflags (var n:NewScanRec; ac:accesstype);
-var b1,b2:byte;
+var b1,b2:byte;  { B1 and b2 for setalluserflags }
 begin
   b1:=(ord(ac) and 1)*255;
   b2:=((ord(ac) and 2) shr 1)*255;
@@ -121,8 +129,9 @@ begin
   fillchar (n.access2,32,b2)
 end;
 
+{ Prompt for flag and update OldFlags. }
 Procedure PromptFlag(VAR Flags:Mstr);
-Var OldFlags:Mstr;
+Var OldFlags:Mstr;  { Old flags for PromptFlag }
     I,B:Byte;
 Begin
   OldFlags:=Flags;
@@ -139,10 +148,11 @@ Begin
   Flags:=inpt;
 End;
 
+{ Retrieve flag and update Flags. }
 Procedure GetFlag(VAR Flags:Mstr);
 VAR K:Char;
     P,I:Byte;
-    Done:Boolean;
+    Done:Boolean;  { Signals completion of the loop }
 Begin
   Done:=False;
   For K:='A' to 'Z' Do
@@ -167,9 +177,10 @@ Begin
   Until (Done) or  (HungUpOn);
 End;
 
+{ Check flags. }
 Function CheckFlags(HisFlags,Flags:Mstr):Boolean;
 VAR I:Byte;
-    B,Neg:Boolean;
+    B,Neg:Boolean;  { B and neg flag for CheckFlags }
 Begin
   B:=True;
   If Flags<>'' then Begin;
@@ -195,6 +206,7 @@ Begin
   CheckFlags:=B;
 End;
 
+{ Write flags. }
 Procedure WriteFlags(F:Mstr);
 VAR K:Char;
 Begin

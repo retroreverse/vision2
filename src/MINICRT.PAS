@@ -78,6 +78,7 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Handle StdWrite using directVideo. }
    procedure StdWrite(var s; len: integer);
    begin
       {call fastest bios method if 'directVideo' is enabled}
@@ -115,9 +116,10 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Read key and update key_pending. }
    function ReadKey: Char;
    var
-      reg: registers;
+      reg: registers;  { Reg for ReadKey }
    begin
       if key_pending <> #0 then
       begin
@@ -136,6 +138,7 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Check for input without consuming it. }
    function KeyPressed: Boolean;
 (********
    var
@@ -160,18 +163,21 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Update window_y1 and window_y2 during Window. }
    procedure Window(X1,Y1,X2,Y2: Byte);
    begin
       window_y1 := y1;
       window_y2 := y2;
    end;
 
+   { Update window_y1 and window_y2 during FullScreen. }
    procedure FullScreen;
    begin
       window_y1 := 1;
       window_y2 := scroll_line+2;
    end;
 
+   { Set scroll point and update window_y1. }
    procedure SetScrollPoint(Y2: Byte);
    begin
       window_y1 := 1;
@@ -180,6 +186,7 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Move the cursor to the requested coordinates. }
    procedure GotoXY(X,Y: Byte);
    begin
       Inline(
@@ -196,6 +203,7 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Read the cursor column. }
    function WhereX: Byte;
    begin
       Inline(
@@ -208,6 +216,7 @@ implementation
         $88/$56/<WhereX);      {mov [bp+<WhereX],dl}
    end;
 
+   { Read the cursor row. }
    function WhereY: Byte;
    begin
       Inline(
@@ -222,6 +231,7 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Clear the screen. }
    procedure ClrScr;
    begin
       Inline(
@@ -242,6 +252,7 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Clear from the cursor to the end of the line. }
    procedure ClrEol;
    begin
       Inline(
@@ -259,21 +270,25 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Handle NormalVideo using TextAttr. }
    procedure NormalVideo;
    begin
       TextAttr := $0F;
    end;
 
+   { Handle LowVideo using TextAttr. }
    procedure LowVideo;
    begin
       TextAttr := $07;
    end;
 
+   { Handle ReverseVideo using TextAttr. }
    procedure ReverseVideo;
    begin
       TextAttr := $70;
    end;
 
+   { Handle BlinkVideo using TextAttr. }
    procedure BlinkVideo;
    begin
       TextAttr := $F0;
@@ -281,6 +296,7 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+   { Handle ScrollUp using window_y2 and TextAttr. }
    procedure ScrollUp;
    begin
       Inline(
@@ -297,12 +313,13 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+         { Update F.BufPos during ConFlush. }
    {$F+} function ConFlush(var F: TextRec): integer; {$F-}
    var
       P:    Word;
-      reg:  registers;
+      reg:  registers;  { Reg for ConFlush }
       x,y:  byte;
-      ch:   char;
+      ch:   char;  { Data written to stdout }
 
    begin
       if F.BufPos > 0 then
@@ -382,12 +399,14 @@ implementation
 
 
    (* -------------------------------------------------------- *)
+         { Return the result of ConFlush. }
    {$F+} function ConOutput(var F: TextRec): integer; {$F-}
    begin
       ConOutput := ConFlush(F);
    end;
 
 
+         { Update F.InOutFunc and F.FlushFunc during ConOpen. }
    {$F+} function ConOpen(var F: TextRec): Integer; {$F-}
    begin
       F.InOutFunc := @ConOutput;

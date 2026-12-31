@@ -1,3 +1,4 @@
+{ Menu loading and key dispatch. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+ }
 
 unit newmain;
@@ -61,21 +62,23 @@ Uses
   NodeChat;    { Multi-Node Chatting Stuff }
 
 
+{ Access EVENT.NOW and TIMESUP.ANS. }
 Procedure Do_Menu_System;
 Const Name    : Sstr = 'START';
-Var   F       : File;
-      CurMenu : MenuRec;
-      Total,
-      TotalGlob: Byte;
+Var   F       : File;  { Binary file handle for Do_Menu_System }
+      CurMenu : MenuRec;  { Working MenuRec record }
+      Total,  { Total for Do_Menu_System }
+      TotalGlob: Byte;  { Total glob for Do_Menu_System }
       C2      : Char;
       Temp    : Integer;
-      AutoRun,
-      AutoRunAll : Boolean;
+      AutoRun,  { Auto run for Do_Menu_System }
+      AutoRunAll : Boolean;  { Auto run all flag for Do_Menu_System }
 
-      Command, CurrentCommand, UserInput : Lstr;
+      Command, CurrentCommand, UserInput : Lstr;  { Command, current command and user input for Do_Menu_System }
 
-      Global : ^CommandArray;
+      Global : ^CommandArray;  { Pointer to global storage }
 
+  { Load menu keys and update AutoRun. }
   Procedure Load_Menu_Keys;
   Var O : Word; I:Integer;
       B : Byte;
@@ -98,6 +101,7 @@ Var   F       : File;
     Close(F);
   End;
 
+  { Load menu and update LastMenu. }
   Function Load_Menu : Boolean;
   Var O : Word; I:Integer;
   Begin
@@ -123,8 +127,10 @@ Var   F       : File;
     LastMenu := Name;
   End;
 
+  { Prompt for user and update hot_keys_active. }
   Procedure Prompt_User;
 
+    { Call MultiColor for Prompt_User. }
     Procedure Display(S:String);
     Begin
       If S = '' Then Exit;
@@ -150,6 +156,7 @@ Var   F       : File;
     If UserInput <> '' Then Writeln(Direct);
   end;
 
+  { Find input. }
   Function Find_Input(Start : Integer) : Integer;
   Var X, V : Integer;
   Begin
@@ -178,9 +185,10 @@ Var   F       : File;
       End;
   End;
 
+  { Parse string using Delete. }
   Function Parse_String(VAR P:Lstr) : Lstr;
   Var S : Lstr;
-      B : Byte Absolute S;
+      B : Byte Absolute S;  { Index into S }
       X : Byte;
   Begin
     S[0] := #0;
@@ -197,9 +205,10 @@ Var   F       : File;
 
 Procedure Change_Menus(S:SStr); Forward;
 
+{ Update Pass and Command for Do_Menu_System. }
 Procedure Do_Command(VAR I : Integer; IsGlobal: Boolean);
-Var Param : Lstr;
-    Pass  : Boolean;
+Var Param : Lstr;  { Param for Do_Command }
+    Pass  : Boolean;  { Pass from ACSPass }
 Begin
 
   If I < 1 Then Pass := False Else
@@ -503,6 +512,7 @@ Begin
   END
 END;
 
+  { Check auto run using Do_Command. }
   Procedure Check_AutoRun;
   Var X : Integer;
   Begin
@@ -515,6 +525,7 @@ END;
       End;
   End;
 
+  { Check auto run all using Do_Command. }
   Procedure Check_AutoRunAll;
   Var X : Integer;
   Begin
@@ -527,6 +538,7 @@ END;
       End;
   End;
 
+  { Load global using GLOBAL.CFG. }
   Procedure Load_Global;
   Var O : Word; I:Integer;
       B : Byte;
@@ -545,8 +557,9 @@ END;
     Close(F);
   End;
 
+  { Check global and update UserInput. }
   Function Check_Global : Boolean;
-  Var X, XX : Integer;
+  Var X, XX : Integer;  { X and xx for Check_Global }
   Begin
     Check_Global := False;
     If (TotalGlob < 1) OR (UserInput = '') Then Exit;
@@ -560,6 +573,7 @@ END;
       End;
   End;
 
+  { Check menu dat using PrintFile. }
   Procedure Check_Menu_Dat;
   Begin
     If CurMenu.ClrScrBefore Then AnsiCls;
@@ -569,9 +583,11 @@ END;
     If CurMenu.File_Conf > 0 Then ChangeConf(False,CurMenu.File_Conf);
   End;
 
+  { Change menus and update Last. }
   Procedure Change_Menus(S:SStr);
-  Var Last : SStr;
+  Var Last : SStr;  { Last for Change_Menus }
 
+    { Load original and update Name. }
     Procedure Load_Original;
     Var B : Boolean;
     Begin

@@ -1,3 +1,4 @@
+{ Runtime configuration loading. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+ }
 
 unit configrt;
@@ -7,331 +8,333 @@ interface
 uses GenTypes, DosMem;
 
 Type ConfigSetType=Record
-    Versioncode:byte;
-    Longname,
-    Shortname,
-    Sysopname,
-    Visiondir,
-    Textdir,
-    Uploaddir,
-    Boarddir,
-    Overlaypath,
-    Textfiledir,
-    Doordir,
-    Datadir,
-    ExtractDir,
-    MenuDir,
-    Modemsetupstr,
-    Modemhangupstr,
-    OffHookStr:lstr;
-    Defbaudrate : Word;
-    Boardphone:Sstr;
-    Usecom,
-    Anonymouslevel,
-    NumWelcomes,
-    NumStats,
-    NumPrelogon,
-    Mintimeout,
-    Sysoplevel,
-    Defudlevel,
-    Defudpoints,
-    Deflevel,
-    defudratio,
-    defudkratio,
-    defpcr,
-    defmsglength,
-    defdailykblimit,
-    Uploadfactor : Integer;
-    DefFlags : String[26];
-    Private,
-    Autologin,
-    Useconmode,
-    Escinmsgs,
-    Bkspinmsgs,
-    Maxdosshell,
-    UseEms:boolean;
-    Requiredforms:Sstr;
-    Nuvform:integer;
-    Infoformstr:Array[1..5] of mstr;
-    Infoformlvl:Array[1..5] of integer;
-    Dotchar:char;
-    Barchar,
-    RumChar:String[2];
-    Supportedrates,
-    Downloadrates:baudset;
-    Availtime,
-    UnAvailtime : sstr;
-    Usertime:Array [1..100] of integer;
-    level2nd,
-    udlevel2nd,
-    logonlevel : integer;
-    anonymousstr,
-    systempassword,
-    lowbaudpassword,
-    newuserpassword,
-    sysopmenupassword,
-    dospassword : mstr;
-    remotedoors,
-    allowdoors:boolean;
-    eventtime,
-    eventbatch:sstr;
-    directvideomode,
-    checksnowmode : boolean;
-    defcolor1,
-    defcolor2,
-    defcolor3,
-    defcolor4,
-    defcolor5,
-    defcolor6,
-    defcolor7,
-    matrixtype:Byte;
-    ZipComment,
-    ChangeNote : boolean;
-    DSZLOG:Lstr;
-    ExemptLevel,
-    KPerPoint,
-    MinFreeSpace:Integer;
-    PointCommision,
-    TimePercentBack,
-    PercentLocal : Byte;
-    UseBox,
-    FilterQuote,
-    UseNuv,
-    AutoADDNuv,
-    NUVKill,
-    NUVvalidate:Boolean;
-    BoxChar:Char;
-    BoxAbort:Sstr;
-    NetName:Mstr;
-    NUVY,
-    NUVN,
-    NuvUseLevel,
-    NuvLevel,
-    NuvUDLevel,
-    NUVPoints:Integer;
+    Versioncode:byte;  { +0x00 Versioncode in ConfigSetType }
+    Longname,  { Longname in ConfigSetType }
+    Shortname,  { Shortname in ConfigSetType }
+    Sysopname,  { Sysopname in ConfigSetType }
+    Visiondir,  { Visiondir in ConfigSetType }
+    Textdir,  { Textdir in ConfigSetType }
+    Uploaddir,  { Uploaddir in ConfigSetType }
+    Boarddir,  { Boarddir in ConfigSetType }
+    Overlaypath,  { Overlaypath in ConfigSetType }
+    Textfiledir,  { Textfiledir in ConfigSetType }
+    Doordir,  { Doordir in ConfigSetType }
+    Datadir,  { Datadir in ConfigSetType }
+    ExtractDir,  { Extract directory in ConfigSetType }
+    MenuDir,  { Menu directory in ConfigSetType }
+    Modemsetupstr,  { Modemsetupstr in ConfigSetType }
+    Modemhangupstr,  { Modemhangupstr in ConfigSetType }
+    OffHookStr:lstr;  { Off hook string in ConfigSetType }
+    Defbaudrate : Word;  { Defbaudrate in ConfigSetType }
+    Boardphone:Sstr;  { Boardphone in ConfigSetType }
+    Usecom,  { Usecom in ConfigSetType }
+    Anonymouslevel,  { Anonymouslevel in ConfigSetType }
+    NumWelcomes,  { Number welcomes in ConfigSetType }
+    NumStats,  { Number stats in ConfigSetType }
+    NumPrelogon,  { Number prelogon in ConfigSetType }
+    Mintimeout,  { Mintimeout in ConfigSetType }
+    Sysoplevel,  { Sysoplevel in ConfigSetType }
+    Defudlevel,  { Defudlevel in ConfigSetType }
+    Defudpoints,  { Defudpoints in ConfigSetType }
+    Deflevel,  { Deflevel in ConfigSetType }
+    defudratio,  { Defudratio in ConfigSetType }
+    defudkratio,  { Defudkratio in ConfigSetType }
+    defpcr,  { Defpcr in ConfigSetType }
+    defmsglength,  { Defmsglength in ConfigSetType }
+    defdailykblimit,  { Defdailykblimit in ConfigSetType }
+    Uploadfactor : Integer;  { Uploadfactor in ConfigSetType }
+    DefFlags : String[26];  { Default flags in ConfigSetType }
+    Private,  { Private in ConfigSetType }
+    Autologin,  { Autologin in ConfigSetType }
+    Useconmode,  { Useconmode in ConfigSetType }
+    Escinmsgs,  { Escinmsgs in ConfigSetType }
+    Bkspinmsgs,  { Bkspinmsgs in ConfigSetType }
+    Maxdosshell,  { Maxdosshell in ConfigSetType }
+    UseEms:boolean;  { Use ems flag in ConfigSetType }
+    Requiredforms:Sstr;  { Requiredforms in ConfigSetType }
+    Nuvform:integer;  { Nuvform in ConfigSetType }
+    Infoformstr:Array[1..5] of mstr;  { Infoformstr entries in ConfigSetType }
+    Infoformlvl:Array[1..5] of integer;  { Infoformlvl entries in ConfigSetType }
+    Dotchar:char;  { Dotchar in ConfigSetType }
+    Barchar,  { Barchar in ConfigSetType }
+    RumChar:String[2];  { Rum character in ConfigSetType }
+    Supportedrates,  { Supportedrates in ConfigSetType }
+    Downloadrates:baudset;  { Downloadrates in ConfigSetType }
+    Availtime,  { Availtime in ConfigSetType }
+    UnAvailtime : sstr;  { Un availtime in ConfigSetType }
+    Usertime:Array [1..100] of integer;  { Usertime entries in ConfigSetType }
+    level2nd,  { Level2nd in ConfigSetType }
+    udlevel2nd,  { Udlevel2nd in ConfigSetType }
+    logonlevel : integer;  { Logonlevel in ConfigSetType }
+    anonymousstr,  { Anonymousstr in ConfigSetType }
+    systempassword,  { Systempassword in ConfigSetType }
+    lowbaudpassword,  { Lowbaudpassword in ConfigSetType }
+    newuserpassword,  { Newuserpassword in ConfigSetType }
+    sysopmenupassword,  { Sysopmenupassword in ConfigSetType }
+    dospassword : mstr;  { Dospassword in ConfigSetType }
+    remotedoors,  { Remotedoors in ConfigSetType }
+    allowdoors:boolean;  { Allowdoors flag in ConfigSetType }
+    eventtime,  { Eventtime in ConfigSetType }
+    eventbatch:sstr;  { Eventbatch in ConfigSetType }
+    directvideomode,  { Directvideomode in ConfigSetType }
+    checksnowmode : boolean;  { Checksnowmode flag in ConfigSetType }
+    defcolor1,  { Defcolor1 in ConfigSetType }
+    defcolor2,  { Defcolor2 in ConfigSetType }
+    defcolor3,  { Defcolor3 in ConfigSetType }
+    defcolor4,  { Defcolor4 in ConfigSetType }
+    defcolor5,  { Defcolor5 in ConfigSetType }
+    defcolor6,  { Defcolor6 in ConfigSetType }
+    defcolor7,  { Defcolor7 in ConfigSetType }
+    matrixtype:Byte;  { Matrixtype in ConfigSetType }
+    ZipComment,  { Zip comment in ConfigSetType }
+    ChangeNote : boolean;  { Change note flag in ConfigSetType }
+    DSZLOG:Lstr;  { Dszlog in ConfigSetType }
+    ExemptLevel,  { Exempt level in ConfigSetType }
+    KPerPoint,  { K per point in ConfigSetType }
+    MinFreeSpace:Integer;  { Minimum free space in ConfigSetType }
+    PointCommision,  { Point commision in ConfigSetType }
+    TimePercentBack,  { Time percent back in ConfigSetType }
+    PercentLocal : Byte;  { Percent local in ConfigSetType }
+    UseBox,  { Use box in ConfigSetType }
+    FilterQuote,  { Filter quote in ConfigSetType }
+    UseNuv,  { Use nuv in ConfigSetType }
+    AutoADDNuv,  { Auto add nuv in ConfigSetType }
+    NUVKill,  { Nuv kill in ConfigSetType }
+    NUVvalidate:Boolean;  { Nu vvalidate flag in ConfigSetType }
+    BoxChar:Char;  { Box character in ConfigSetType }
+    BoxAbort:Sstr;  { Box abort in ConfigSetType }
+    NetName:Mstr;  { Net name in ConfigSetType }
+    NUVY,  { Nuvy in ConfigSetType }
+    NUVN,  { Nuvn in ConfigSetType }
+    NuvUseLevel,  { Nuv use level in ConfigSetType }
+    NuvLevel,  { Nuv level in ConfigSetType }
+    NuvUDLevel,  { Nuv ud level in ConfigSetType }
+    NUVPoints:Integer;  { Nuv points in ConfigSetType }
     CC:Array[1..8] of Byte;  (* Rotating Chat Color *)
-    MaxMsgConf,
-    MaxFileConf:Byte;
-    HangUpOnNew,
-    UseAutoAnswer:Boolean;
-    FilePoint,
-    FilePoints,
-    AutoAnswerStr:Mstr;
-    ChatCost : integer;
-    ScreenSave:Byte;
-    DefBottomline,
-    DefTopFive,
-    ExtractCost:Byte;
-    FidoOrigin:Lstr;
-    DefUserNote : Mstr;
-    NodeNum : Byte;
-    TotalNodes : Byte;
-    NodeDir : Lstr;
-    LockDTE, Use_One_Liners : Boolean;
-    LockRate : Array[2..9] Of Word;
-    DefFidoAddress,
-    QWKName : SStr;
-    MaxQuotedLines : Byte;
+    MaxMsgConf,  { Maximum message conference in ConfigSetType }
+    MaxFileConf:Byte;  { Maximum file conference in ConfigSetType }
+    HangUpOnNew,  { Hang up on new in ConfigSetType }
+    UseAutoAnswer:Boolean;  { Use auto answer flag in ConfigSetType }
+    FilePoint,  { File point in ConfigSetType }
+    FilePoints,  { File points in ConfigSetType }
+    AutoAnswerStr:Mstr;  { Auto answer string in ConfigSetType }
+    ChatCost : integer;  { Chat cost in ConfigSetType }
+    ScreenSave:Byte;  { Screen save in ConfigSetType }
+    DefBottomline,  { Default bottomline in ConfigSetType }
+    DefTopFive,  { Default top five in ConfigSetType }
+    ExtractCost:Byte;  { Extract cost in ConfigSetType }
+    FidoOrigin:Lstr;  { Fido origin in ConfigSetType }
+    DefUserNote : Mstr;  { Default user note in ConfigSetType }
+    NodeNum : Byte;  { Node number in ConfigSetType }
+    TotalNodes : Byte;  { Total nodes in ConfigSetType }
+    NodeDir : Lstr;  { Node directory in ConfigSetType }
+    LockDTE, Use_One_Liners : Boolean;  { Lock dte and use one liners flag in ConfigSetType }
+    LockRate : Array[2..9] Of Word;  { Lock rate entries in ConfigSetType }
+    DefFidoAddress,  { Default fido address in ConfigSetType }
+    QWKName : SStr;  { QWK name in ConfigSetType }
+    MaxQuotedLines : Byte;  { Maximum quoted lines in ConfigSetType }
 End;
 
 Type StringRec = Record
-      ConnectionStr,
-      LockedBaudStr,
-      ApplyAsNewStr,
-      GetNupStr,
-      ChatRequestStr,
-      LeaveFBStr,
-      QuoteMessageStr,
-      extra2,
-      Erase5MsgsStr,
-      ChangeBoardStr,
-      newscanboardstr,
-      extra3,
-      extra11,
-      PostOnBoardStr,
-      MsgTitleStr,
-      MsgToStr,
-      UploadMsgStr,
-      MsgAnonStr,
-      SlashStr,
-      QuoteTitle,
-      NewScanningStr,
-      ChangeFileAreaStr,
-      LogOffStr,
-      ChangeAutoMsgStr,
-      NewUserNameStr,
-      CreateAPassword,
-      Pausestring,
-      Whatsyouralias,
-      Whatsyourpw,
-      Sysopworkingstr,
-      Sysopindos,
-      SystemPasswordStr,
-      Defprompt,
-      Enterchat,
-      Exitchat,
-      QuoteStartLine,
-      QuoteEndLine,
-      SysOpIsIn,
-      SysOpIsOut,
-      HeaderStr,
-      Infoform_Prompt,
-      NewInfoForm_Prompt,
-      User_Not_Found,
-      Design_New_Prompt,
-      Your_Current_Prompt,
-      Want_HotKeys,
-      Want_Rumors,
-      Your_UserNum,
-      Welcome_NewUser,
-      Enter_Number_Header,
-      extra7,
-      Enter_Number,
-      Enter_UserNote,
-      CurFileArea,
-      Enter_RealName,
-      ReEnter_Password,
-      QuoteTop,
-      QuoteBottom,
-      Ask_One_Liner,
-      Enter_One_Liner,
-      NewScanDateStr,
-      AddBatchPrompt,
-      ListUsers,
-      ViewArchivePrompt,
-      AreaMsgNewScan,
-      GetInfoPrompt,
-      MsgNewScanPrompt,
-      TypeFilePrompt,
-      ConfPrompt,
-      FileListPrompt,
-      UploadFileStr,
-      DownloadStr,
-      ListRange,
-      ContinueStr,
+      ConnectionStr,  { Connection string in StringRec }
+      LockedBaudStr,  { Locked baud string in StringRec }
+      ApplyAsNewStr,  { Apply as new string in StringRec }
+      GetNupStr,  { Get nup string in StringRec }
+      ChatRequestStr,  { Chat request string in StringRec }
+      LeaveFBStr,  { Leave fb string in StringRec }
+      QuoteMessageStr,  { Quote message string in StringRec }
+      extra2,  { Extra2 in StringRec }
+      Erase5MsgsStr,  { Erase5 messages string in StringRec }
+      ChangeBoardStr,  { Change board string in StringRec }
+      newscanboardstr,  { Newscanboardstr in StringRec }
+      extra3,  { Extra3 in StringRec }
+      extra11,  { Extra11 in StringRec }
+      PostOnBoardStr,  { Post on board string in StringRec }
+      MsgTitleStr,  { Message title string in StringRec }
+      MsgToStr,  { Message to string in StringRec }
+      UploadMsgStr,  { Upload message string in StringRec }
+      MsgAnonStr,  { Message anon string in StringRec }
+      SlashStr,  { Slash string in StringRec }
+      QuoteTitle,  { Quote title in StringRec }
+      NewScanningStr,  { New scanning string in StringRec }
+      ChangeFileAreaStr,  { Change file area string in StringRec }
+      LogOffStr,  { Log off string in StringRec }
+      ChangeAutoMsgStr,  { Change auto message string in StringRec }
+      NewUserNameStr,  { New user name string in StringRec }
+      CreateAPassword,  { Create a password in StringRec }
+      Pausestring,  { Pausestring in StringRec }
+      Whatsyouralias,  { Whatsyouralias in StringRec }
+      Whatsyourpw,  { Whatsyourpw in StringRec }
+      Sysopworkingstr,  { Sysopworkingstr in StringRec }
+      Sysopindos,  { Sysopindos in StringRec }
+      SystemPasswordStr,  { System password string in StringRec }
+      Defprompt,  { Defprompt in StringRec }
+      Enterchat,  { Enterchat in StringRec }
+      Exitchat,  { Exitchat in StringRec }
+      QuoteStartLine,  { Quote start line in StringRec }
+      QuoteEndLine,  { Quote end line in StringRec }
+      SysOpIsIn,  { Sys op is in in StringRec }
+      SysOpIsOut,  { Sys op is out in StringRec }
+      HeaderStr,  { Header string in StringRec }
+      Infoform_Prompt,  { Infoform prompt in StringRec }
+      NewInfoForm_Prompt,  { New info form prompt in StringRec }
+      User_Not_Found,  { User not found in StringRec }
+      Design_New_Prompt,  { Design new prompt in StringRec }
+      Your_Current_Prompt,  { Your current prompt in StringRec }
+      Want_HotKeys,  { Want hot keys in StringRec }
+      Want_Rumors,  { Want rumors in StringRec }
+      Your_UserNum,  { Your user number in StringRec }
+      Welcome_NewUser,  { Welcome new user in StringRec }
+      Enter_Number_Header,  { Enter number header in StringRec }
+      extra7,  { Extra7 in StringRec }
+      Enter_Number,  { Enter number in StringRec }
+      Enter_UserNote,  { Enter user note in StringRec }
+      CurFileArea,  { Current file area in StringRec }
+      Enter_RealName,  { Enter real name in StringRec }
+      ReEnter_Password,  { Re enter password in StringRec }
+      QuoteTop,  { Quote top in StringRec }
+      QuoteBottom,  { Quote bottom in StringRec }
+      Ask_One_Liner,  { Ask one liner in StringRec }
+      Enter_One_Liner,  { Enter one liner in StringRec }
+      NewScanDateStr,  { New scan date string in StringRec }
+      AddBatchPrompt,  { Add batch prompt in StringRec }
+      ListUsers,  { List users in StringRec }
+      ViewArchivePrompt,  { View archive prompt in StringRec }
+      AreaMsgNewScan,  { Area message new scan in StringRec }
+      GetInfoPrompt,  { Get info prompt in StringRec }
+      MsgNewScanPrompt,  { Message new scan prompt in StringRec }
+      TypeFilePrompt,  { Type file prompt in StringRec }
+      ConfPrompt,  { Conference prompt in StringRec }
+      FileListPrompt,  { File list prompt in StringRec }
+      UploadFileStr,  { Upload file string in StringRec }
+      DownloadStr,  { Download string in StringRec }
+      ListRange,  { List range in StringRec }
+      ContinueStr,  { Continue string in StringRec }
       ViewWhichForm,  {ver o.70á stops here}
-      Checking_PhoneNum,
-      Checking_User_Base,
-      Name_Already_Used,
-      Invalid_UserName,
-      Sys_PW_Is,
-      You_Are_Not_Validated,
-      You_Have_Mail,
-      Read_Mail_Now,
-      Delete_Notice,
-      There_Is_Feedback,
-      Read_Feedback,
-      Login_Now,
-      New_Users_Are_Waiting,
-      Vote_On_NewUsers,
-      AddBBS_Name,
-      AddBBS_Number,
-      AddBBS_Baud,
-      AddBBS_Type,
-      AddBBS_Upload,
-      View_Extended_BBS,
-      Joined_Msg_Conf,
-      Joined_File_Conf,
-      BBS_Added,
-      NUV_Voting_On,
-      NUV_Yes_Votes,
-      NUV_No_Votes,
-      NUV_Comment_Header,
-      Enter_NUV_Comment,
-      NUV_Vote_Prompt,
-      NUV_Yes_Cast,
-      NUV_No_Cast,
-      No_NUV_Pending,
-      Get_Rumor_Title,
-      Add_Rumor_Anon,
-      Level_To_See_Rumor,
-      Enter_Your_Rumor,
-      Rumor_Added,
-      Get_Rumor_List,
-      Carbon_Copy_To,
-      Mail_Notify,
-      Send_Mail_To_Who,
-      Announce_Prompt,
-      SysOp_Not_Here,
-      Chat_Request_Will_Cost,
-      Still_Wanna_Chat,
-      No_Chat_No_FP,
-      Use_C_to_Stop_Chat,
-      Use_C_To_Start_Chat,
-      Feedback_Sent,
-      U_Have_Read_Mail,
-      Delete_Mail_Now,
-      Current_Mail_None,
-      List_Current_Mail,
-      Pick_This_Header,
-      Show_Title_Or_Range,
-      No_More_Titles_To_List,
-      List_Messages_For_You,
-      Sub_No_Exist,
-      Msg_NewScan_Aborted,
-      Msg_NewScan_Prompt,
-      Msg_Reading_Prompt,
-      Current_Board_NewScan,
-      Jump_To_Msg_Number,
-      Thread_Which_Way,
-      Adding_Msg_Qwk,
-      Total_QWK_Sent,
-      Sending_QWK_Packet,
-      extra8,
-      extra9,
-      extra10,
+      Checking_PhoneNum,  { Checking phone number in StringRec }
+      Checking_User_Base,  { Checking user base in StringRec }
+      Name_Already_Used,  { Name already used in StringRec }
+      Invalid_UserName,  { Invalid user name in StringRec }
+      Sys_PW_Is,  { Sys pw is in StringRec }
+      You_Are_Not_Validated,  { You are not validated in StringRec }
+      You_Have_Mail,  { You have mail in StringRec }
+      Read_Mail_Now,  { Read mail now in StringRec }
+      Delete_Notice,  { Delete notice in StringRec }
+      There_Is_Feedback,  { There is feedback in StringRec }
+      Read_Feedback,  { Read feedback in StringRec }
+      Login_Now,  { Login now in StringRec }
+      New_Users_Are_Waiting,  { New users are waiting in StringRec }
+      Vote_On_NewUsers,  { Vote on new users in StringRec }
+      AddBBS_Name,  { Add BBS name in StringRec }
+      AddBBS_Number,  { Add BBS number in StringRec }
+      AddBBS_Baud,  { Add BBS baud in StringRec }
+      AddBBS_Type,  { Add BBS type in StringRec }
+      AddBBS_Upload,  { Add BBS upload in StringRec }
+      View_Extended_BBS,  { View extended BBS in StringRec }
+      Joined_Msg_Conf,  { Joined message conference in StringRec }
+      Joined_File_Conf,  { Joined file conference in StringRec }
+      BBS_Added,  { BBS added in StringRec }
+      NUV_Voting_On,  { Nuv voting on in StringRec }
+      NUV_Yes_Votes,  { Nuv yes votes in StringRec }
+      NUV_No_Votes,  { Nuv no votes in StringRec }
+      NUV_Comment_Header,  { Nuv comment header in StringRec }
+      Enter_NUV_Comment,  { Enter nuv comment in StringRec }
+      NUV_Vote_Prompt,  { Nuv vote prompt in StringRec }
+      NUV_Yes_Cast,  { Nuv yes cast in StringRec }
+      NUV_No_Cast,  { Nuv no cast in StringRec }
+      No_NUV_Pending,  { No nuv pending in StringRec }
+      Get_Rumor_Title,  { Get rumor title in StringRec }
+      Add_Rumor_Anon,  { Add rumor anon in StringRec }
+      Level_To_See_Rumor,  { Level to see rumor in StringRec }
+      Enter_Your_Rumor,  { Enter your rumor in StringRec }
+      Rumor_Added,  { Rumor added in StringRec }
+      Get_Rumor_List,  { Get rumor list in StringRec }
+      Carbon_Copy_To,  { Carbon copy to in StringRec }
+      Mail_Notify,  { Mail notify in StringRec }
+      Send_Mail_To_Who,  { Send mail to who in StringRec }
+      Announce_Prompt,  { Announce prompt in StringRec }
+      SysOp_Not_Here,  { Sys op not here in StringRec }
+      Chat_Request_Will_Cost,  { Chat request will cost in StringRec }
+      Still_Wanna_Chat,  { Still wanna chat in StringRec }
+      No_Chat_No_FP,  { No chat no fp in StringRec }
+      Use_C_to_Stop_Chat,  { Use c to stop chat in StringRec }
+      Use_C_To_Start_Chat,  { Use c to start chat in StringRec }
+      Feedback_Sent,  { Feedback sent in StringRec }
+      U_Have_Read_Mail,  { U have read mail in StringRec }
+      Delete_Mail_Now,  { Delete mail now in StringRec }
+      Current_Mail_None,  { Current mail none in StringRec }
+      List_Current_Mail,  { List current mail in StringRec }
+      Pick_This_Header,  { Pick this header in StringRec }
+      Show_Title_Or_Range,  { Show title or range in StringRec }
+      No_More_Titles_To_List,  { No more titles to list in StringRec }
+      List_Messages_For_You,  { List messages for you in StringRec }
+      Sub_No_Exist,  { Sub no exist in StringRec }
+      Msg_NewScan_Aborted,  { Message new scan aborted in StringRec }
+      Msg_NewScan_Prompt,  { Message new scan prompt in StringRec }
+      Msg_Reading_Prompt,  { Message reading prompt in StringRec }
+      Current_Board_NewScan,  { Current board new scan in StringRec }
+      Jump_To_Msg_Number,  { Jump to message number in StringRec }
+      Thread_Which_Way,  { Thread which way in StringRec }
+      Adding_Msg_Qwk,  { Adding message QWK in StringRec }
+      Total_QWK_Sent,  { Total QWK sent in StringRec }
+      Sending_QWK_Packet,  { Sending QWK packet in StringRec }
+      extra8,  { Extra8 in StringRec }
+      extra9,  { Extra9 in StringRec }
+      extra10,  { Extra10 in StringRec }
       Show_Thread_Which_Way,  {New}
-      Auto_Validate_File,
-      Value_Of_File,
-      Granting_You_FP,
-      File_Does_Not_Exist,
-      Crashed_File,
-      Bad_Baud_Rate,
-      Unvalidated_File,
-      Special_File,
-      No_Downloads_Here,
-      Private_File,
-      Passworded_File,
-      Wrong_Password,
-      File_List_Prompt,
-      Bad_File_Selection,
-      Untagging_File,
-      File_NewScan_Prompt,
-      File_Extract_Prompt,
-      Bad_UD_Ratio,
-      Bad_UDK_Ratio,
-      Bad_K_Limit,
-      Giving_FP_Credit,
-      Good_Download,
-      Crash_Save_File,
-      Invalid_Upload_Name,
-      You_Already_Entered_FN,
-      File_Already_Online,
-      File_Description,
-      Extended_File_Setup,
-      ReEnter_Descrip,
-      Notify_Download,
-      Can_Only_Tag_50,
-      You_Cannot_Download,
-      File_Already_Marked,
-      Not_Enough_FP,
-      Enter_Area_Password : Lstr;
+      Auto_Validate_File,  { Auto validate file in StringRec }
+      Value_Of_File,  { Value of file in StringRec }
+      Granting_You_FP,  { Granting you fp in StringRec }
+      File_Does_Not_Exist,  { File does not exist in StringRec }
+      Crashed_File,  { Crashed file in StringRec }
+      Bad_Baud_Rate,  { Bad baud rate in StringRec }
+      Unvalidated_File,  { Unvalidated file in StringRec }
+      Special_File,  { Special file in StringRec }
+      No_Downloads_Here,  { No downloads here in StringRec }
+      Private_File,  { Private file in StringRec }
+      Passworded_File,  { Passworded file in StringRec }
+      Wrong_Password,  { Wrong password in StringRec }
+      File_List_Prompt,  { File list prompt in StringRec }
+      Bad_File_Selection,  { Bad file selection in StringRec }
+      Untagging_File,  { Untagging file in StringRec }
+      File_NewScan_Prompt,  { File new scan prompt in StringRec }
+      File_Extract_Prompt,  { File extract prompt in StringRec }
+      Bad_UD_Ratio,  { Bad ud ratio in StringRec }
+      Bad_UDK_Ratio,  { Bad udk ratio in StringRec }
+      Bad_K_Limit,  { Bad k limit in StringRec }
+      Giving_FP_Credit,  { Giving fp credit in StringRec }
+      Good_Download,  { Good download in StringRec }
+      Crash_Save_File,  { Crash save file in StringRec }
+      Invalid_Upload_Name,  { Invalid upload name in StringRec }
+      You_Already_Entered_FN,  { You already entered filename in StringRec }
+      File_Already_Online,  { File already online in StringRec }
+      File_Description,  { File description in StringRec }
+      Extended_File_Setup,  { Extended file setup in StringRec }
+      ReEnter_Descrip,  { Re enter descrip in StringRec }
+      Notify_Download,  { Notify download in StringRec }
+      Can_Only_Tag_50,  { Can only tag 50 in StringRec }
+      You_Cannot_Download,  { You cannot download in StringRec }
+      File_Already_Marked,  { File already marked in StringRec }
+      Not_Enough_FP,  { Not enough fp in StringRec }
+      Enter_Area_Password : Lstr;  { Enter area password in StringRec }
     End;
 
 Const ConfigFile : SStr = 'CONFIG.BBS';
 
-Var  Cfg   : ConfigSetType;
-     Strng : ^StringRec;
+Var  Cfg   : ConfigSetType;  { Configuration in CONFIGRT }
+     Strng : ^StringRec;  { Working ^StringRec record }
 
 Procedure ReadCfg;
 Procedure ReadStrings;
 
 implementation
 
+{ Load configuration settings. }
 Procedure Readcfg;
-Var Q : File of Configsettype;
+Var Q : File of Configsettype;  { File opened using ConfigFile }
     I : Integer;
 
+    { Update Cfg.VersionCode for Readcfg. }
     Procedure RightVer(Name:Sstr);
     Begin
       If Cfg.VersionCode = 69 Then Cfg.VersionCode := ThisVersionCode;
@@ -365,8 +368,9 @@ Begin
   RightVer(ConfigFile);
 End;
 
+{ Read strings using STRINGS.DAT. }
 Procedure ReadStrings;
-Var S : File of StringRec;
+Var S : File of StringRec;  { File of StringRec records }
     I : Integer;
 Begin
 

@@ -1,3 +1,4 @@
+{ Editor display primitives. }
 {$i prodef.inc}
 
 unit dispedit;
@@ -20,21 +21,21 @@ interface
                         medhatch_border,       hihatch_border);
 
       display_image_type = array[1..2000] of record
-         chr:  char;
-         attr: byte;
+         chr:  char;  { +0x00 Chr in display_image_type }
+         attr: byte;  { Attribute in display_image_type }
       end;
 
       display_image_rec = record
-         crt:  display_image_type;
-         mode: word;
-         attr: byte;
-         wmin: word;
-         wmax: word;
-         x,y:  byte;
+         crt:  display_image_type;  { +0x00 Crt in display_image_rec }
+         mode: word;  { Mode in display_image_rec }
+         attr: byte;  { Attribute in display_image_rec }
+         wmin: word;  { Wmin in display_image_rec }
+         wmax: word;  { Wmax in display_image_rec }
+         x,y:  byte;  { X and y in display_image_rec }
       end;
 
    var
-      disp_mem:   ^display_image_type;
+      disp_mem:   ^display_image_type;  { Pointer to disp mem storage }
 
 
    const
@@ -76,7 +77,7 @@ interface
       def_fill:  char = '°';
 
    var
-      tracefd: text;
+      tracefd: text;  { Text stream }
 
 
    procedure disp(s: string);
@@ -211,6 +212,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Write output for disp. }
    procedure disp(s: string);
    begin
       write(s);
@@ -218,11 +220,13 @@ implementation
          write(tracefd,s); }
    end;
 
+   { Call disp from dispnl. }
    procedure dispnl;
    begin
       disp(^M^J);
    end;
 
+   { Call disp and dispnl from displn. }
    procedure displn(s: string);
    begin
       disp(s);
@@ -231,6 +235,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Build string. }
    function make_string(ch: char; size: byte): string;
    var
       st: string;
@@ -242,17 +247,18 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Display border and update width. }
    procedure display_border(topx,topy,
                             botx,boty: integer;
                             style:     border_styles);
       (* display a window border.  enter with desired color settingx*)
    var
-      left:        string[80];
-      right:       string[80];
-      top:         string[80];
-      bottom:      string[80];
-      width:       integer;
-      b:           string[8];
+      left:        string[80];  { Left for display_border }
+      right:       string[80];  { Right for display_border }
+      top:         string[80];  { Top for display_border }
+      bottom:      string[80];  { Bottom for display_border }
+      width:       integer;  { Horizontal extent }
+      b:           string[8];  { B for display_border }
       i,j:         integer;
 
    const
@@ -316,6 +322,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Sound the terminal bell. }
    procedure beep;
    var x : word;
    begin
@@ -325,6 +332,7 @@ implementation
    end;
 
    (* -------------------------------------------------- *)
+   { Retrieve key. }
    function get_key: char;
    var
       c: char;
@@ -337,6 +345,7 @@ implementation
 
    (* --------------------------------------------------- *)
 
+   { Select the smaller cursor shape. }
    Procedure Cursor_Normal;
    Begin
      ASM
@@ -349,6 +358,7 @@ implementation
 
    (* -------------------------------------------------- *)
 
+   { Select a large cursor shape. }
    Procedure Cursor_Big;
    Begin
      ASM
@@ -360,6 +370,7 @@ implementation
    End;
 
    (* -------------------------------------------------- *)
+   { Update anything_goes and fillch during raw_editor. }
    procedure raw_editor( func:       edit_functions;
                          x,y:        integer;
                          prompt:     string;
@@ -370,13 +381,14 @@ implementation
                          legal:      charset;
                          tightexit:  boolean );
    var
-      col:        integer;
+      col:        integer;  { Size of data }
       ch:         char;
-      filler:     string;
-      fillch:     char;
-      typelame:   string[1];
-      anything_goes:boolean;
+      filler:     string;  { Filler from make_string }
+      fillch:     char;  { Fillch for raw_editor }
+      typelame:   string[1];  { Typelame for raw_editor }
+      anything_goes:boolean;  { Anything goes flag for raw_editor }
 
+      { Update cursor using cursor_big. }
       procedure update_cursor;
       begin
         if insert_mode
@@ -537,6 +549,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Edit string using raw_editor. }
    procedure edit_string( func:      edit_functions;
                           x,y:       integer;
                           prompt:    string;
@@ -549,6 +562,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Edit fname using raw_editor. }
    procedure edit_fname ( func:      edit_functions;
                           x,y:       integer;
                           prompt:    string;
@@ -568,6 +582,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Edit chars and update sdata. }
    procedure edit_chars( func:      edit_functions;
                          x,y:       integer;
                          prompt:    string;
@@ -575,8 +590,8 @@ implementation
                          width:     integer;
                          var term:  char );
    var
-      cdata:   array[1..255] of char absolute data;
-      sdata:   string;
+      cdata:   array[1..255] of char absolute data;  { Cdata table for edit_chars }
+      sdata:   string;  { Sdata from ljust }
       i:       integer;
 
    begin
@@ -595,6 +610,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Edit integer and update code. }
    procedure edit_integer( func:     edit_functions;
                            x,y:      integer;
                            prompt:   string;
@@ -604,8 +620,8 @@ implementation
                            var term: char );
    var
       temp:       string;
-      code:       integer;
-      new_data:   integer;
+      code:       integer;  { Code for edit_integer }
+      new_data:   integer;  { New data for edit_integer }
 
    begin
       str(data,temp);      { convert data from float to string }
@@ -637,6 +653,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Edit byte using edit_integer. }
    procedure edit_byte   ( func:     edit_functions;
                            x,y:      integer;
                            prompt:   string;
@@ -645,7 +662,7 @@ implementation
                            min,max:  byte;
                            var term: char );
    var
-      int:        integer;
+      int:        integer;  { Int for edit_byte }
    begin
       int := data;
       edit_integer(func,x,y,prompt,int,width,min,max,term);
@@ -653,6 +670,7 @@ implementation
    end;
 
    (* -------------------------------------------------- *)
+   { Edit long and update code. }
    procedure edit_long( func:     edit_functions;
                            x,y:      integer;
                            prompt:   string;
@@ -662,8 +680,8 @@ implementation
                            var term: char );
    var
       temp:       string;
-      code:       integer;
-      new_data:   longint;
+      code:       integer;  { Code for edit_long }
+      new_data:   longint;  { New data for edit_long }
 
    begin
       str(data,temp);      { convert data from float to string }
@@ -695,6 +713,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Edit word and update code. }
    procedure edit_word( func:     edit_functions;
                         x,y:      integer;
                         prompt:   string;
@@ -704,8 +723,8 @@ implementation
                         var term: char );
    var
       temp:       string;
-      code:       integer;
-      new_data:   word;
+      code:       integer;  { Code for edit_word }
+      new_data:   word;  { New data for edit_word }
 
    begin
       str(data,temp);      { convert data from float to string }
@@ -737,6 +756,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Edit real and update code. }
    procedure edit_real   ( func:     edit_functions;
                            x,y:      integer;
                            prompt:   string;
@@ -746,8 +766,8 @@ implementation
                            var term: char );
    var
       temp:       string;
-      code:       integer;
-      new_data:   real;
+      code:       integer;  { Code for edit_real }
+      new_data:   real;  { New data for edit_real }
 
    begin
       str(data:0:deci,temp);      { convert data from float to string }
@@ -776,13 +796,14 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Edit yesno using raw_editor. }
    procedure edit_yesno( func:      edit_functions;
                          x,y:       integer;
                          prompt:    string;
                          var data:  boolean;
                          var term:  char );
    var
-      yesno:   string;
+      yesno:   string;  { Yesno for edit_yesno }
 
    begin
       if data then
@@ -795,6 +816,7 @@ implementation
 
    (* -------------------------------------------------- *)
 
+   { Edit baud and update term. }
    procedure edit_baud( func     : edit_functions;
                         x,y      : integer;
                         prompt   : string;
@@ -836,6 +858,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Edit funkey and update term. }
    procedure edit_funkey( func:      edit_functions;
                           x,y:       integer;
                           prompt:    string;
@@ -860,6 +883,7 @@ implementation
 
 
    (* -------------------------------------------------- *)
+   { Select next entry. }
    procedure select_next_entry( func:    edit_functions;
                                 var en:  integer;
                                 maxen:   integer;
@@ -898,6 +922,7 @@ implementation
    end;
 
 (* -------------------------------------------------- *)
+   { Clear screen. }
    procedure clear_screen;
    begin
       clrscr;
@@ -906,6 +931,7 @@ implementation
    end;
 
 (* -------------------------------------------------- *)
+   { Call disp from vscroll_bar. }
    procedure vscroll_bar(current, min, max: word;
                          x,y1,y2: byte);
    var
@@ -928,6 +954,7 @@ implementation
    end;
 
 (* -------------------------------------------------- *)
+   { Call disp from hscroll_bar. }
    procedure hscroll_bar(current, min, max: word;
                          y,x1,x2: byte);
    var
@@ -950,6 +977,7 @@ implementation
    end;
 
    (* ------------------------------------------------------------ *)
+   { Update line during input. }
    procedure input(var line:  string;
                    maxlen:    integer);
    var
@@ -992,6 +1020,7 @@ implementation
 
 
 (* -------------------------------------------------- *)
+   { Open trace and update traceopen. }
    procedure opentrace(name: string);
    begin
       assign(tracefd,name);
@@ -999,6 +1028,7 @@ implementation
       traceopen := true;
    end;
 
+   { Close trace and update traceopen. }
    procedure closetrace;
    begin
       close(tracefd);
@@ -1008,6 +1038,7 @@ implementation
 
 
 (* -------------------------------------------------- *)
+   { Save display and update disp.crt. }
    procedure save_display(var disp: display_image_rec);
    begin
       disp.crt := disp_mem^;
@@ -1019,6 +1050,7 @@ implementation
       disp.y := wherey;
    end;
 
+   { Restore display and update lastmode. }
    procedure restore_display(var disp: display_image_rec);
    begin
       disp_mem^ := disp.crt;
@@ -1030,6 +1062,7 @@ implementation
    end;
 
 
+   { Update attr during shadow_display. }
    procedure shadow_display;
    var
       i: integer;

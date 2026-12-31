@@ -1,3 +1,4 @@
+{ Archived Pascal discussion and sample code for large variables. }
 *--*  12-20-92  -  12:06:43  *--*
 Again
  þ Pascal Lessons National Echo#4334

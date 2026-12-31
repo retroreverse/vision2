@@ -9,9 +9,10 @@ Var Places_Over : Byte;  { 10th's, 100th's, 1000th's etc.. }
     Number : Byte;       { Current Number 'Mod' pulls out }
     Place : Byte;        { What 'Place' Number is in.. 10th's, etc..}
 
+    { Return Finish. }
     Function Tens ( Times : Byte ) : Longint;  { Function returns 10 }
     Var X : Byte;                              { squared by 'times' }
-        Finish : Longint;
+        Finish : Longint;  { Finish for Tens }
     Begin
       Finish := 1;
       For X := 1 To (Times - 1)

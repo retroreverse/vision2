@@ -1,3 +1,4 @@
+{ User editor interface. }
 {$I-,N-,V-,B-,S-,R-,D+,L-}
 {$M 15000,1024,1024}
 
@@ -15,18 +16,18 @@ Uses Dos,
      Little;
 
 Type U_Rec = Record
-       User_Num : Integer;
-       Tagged : Boolean;
-       Name   : MStr;
-       Level  : String[8];
-       Calls  : String[3];
-       Number : SStr;
-       ULK,
-       DLK    : String[6];
-       Posts,
-       PCR    : String[4];
-       LTime,
-       LDate  : String[9];
+       User_Num : Integer;  { +0x00 User number in U_Rec }
+       Tagged : Boolean;  { Tagged flag in U_Rec }
+       Name   : MStr;  { Name in U_Rec }
+       Level  : String[8];  { Level in U_Rec }
+       Calls  : String[3];  { Calls in U_Rec }
+       Number : SStr;  { Number in U_Rec }
+       ULK,  { Ulk in U_Rec }
+       DLK    : String[6];  { Dlk in U_Rec }
+       Posts,  { Posts in U_Rec }
+       PCR    : String[4];  { Pcr in U_Rec }
+       LTime,  { L time in U_Rec }
+       LDate  : String[9];  { L date in U_Rec }
      End;
 
      U_Array = Array[1..500] Of U_Rec;
@@ -52,18 +53,19 @@ Const  LArrow = #203;
        ListType : Byte = 1;
        ListState: Boolean = True;
 
-Var Use       : ^U_Array;
-    U         : UserRec;
-    UFile     : File of UserRec;
-    MFile     : File of MailRec;
-    Total     : Integer;
-    Current   : Integer;
-    Fore,Back : Byte;
-    SaveProc  : Pointer;
-    Saved     : Screens;
-    IndexFile : File of MStr;
-    Quick     : BOOLEAN;
+Var Use       : ^U_Array;  { Pointer to use storage }
+    U         : UserRec;  { Working UserRec record }
+    UFile     : File of UserRec;  { File of UserRec records }
+    MFile     : File of MailRec;  { File of MailRec records }
+    Total     : Integer;  { Total in UE }
+    Current   : Integer;  { Current in UE }
+    Fore,Back : Byte;  { Fore and back }
+    SaveProc  : Pointer;  { Pointer to save proc storage }
+    Saved     : Screens;  { Saved in UE }
+    IndexFile : File of MStr;  { File of MStr records }
+    Quick     : BOOLEAN;  { Quick flag }
 
+{ Update PColor and NormColor during Def_Colors. }
 Procedure Def_Colors;
 Begin
   PColor := 31;
@@ -72,6 +74,7 @@ Begin
   Def_Fill := #32;
 End;
 
+{ Prompt for colors and update PColor. }
 Procedure Ask_Colors;
 Begin
   PColor := 5 * 16 + 14;
@@ -80,6 +83,7 @@ Begin
   Def_Fill := #32;
 End;
 
+{ Call ReadScr and Ask_Colors from Ask. }
 Procedure Ask(X1,Y1,X2,Y2 : Byte;     { Where }
               Title       : Lstr;     { Title of Box }
               Question    : Lstr;     { Da Question }
@@ -107,6 +111,7 @@ Begin
 End;
 
 
+{ Call ReadScr and Color from Message. }
 Procedure Message(M : Lstr; Wait:Boolean);
 Var S : Screens;
     X : Word;
@@ -129,14 +134,16 @@ Begin
     K := GetKey;
 End;
 
+{ Call WriteScr from Un_Message. }
 Procedure Un_Message;
 Begin
   WriteScr(Saved);
 End;
 
+{ Search mail using NRead. }
 Function SearchMail (Startpt,UserNum:integer) : Integer;
 Var Cnt : Integer;
-    M : MailRec;
+    M : MailRec;  { Working MailRec record }
 Begin
   SearchMail := 0;
   if startpt>=filesize(mfile)-1 then exit;
@@ -151,9 +158,10 @@ Begin
   end
 end;
 
+{ Remove the selected mail entry. }
 Procedure DelMail (N:integer);
-Var M : MailRec;
-    C : Integer;
+Var M : MailRec;  { Working MailRec record }
+    C : Integer;  { Record position for mfile }
 Begin
   Seek (MFile,n);
   NRead (MFile,m);
@@ -173,9 +181,10 @@ Begin
   End
 End;
 
+{ Delete user and update U.EmailAnnounce. }
 Procedure Delete_User(Who : Word);
 Const Null : Mstr = '';
-Var Result : Mstr;
+Var Result : Mstr;  { Result for Delete_User }
     Cnt : Integer;
 Begin
   Seek(UFile,Who);
@@ -210,8 +219,9 @@ Begin
   Close(MFile);
 End;
 
+{ Call Message and Un_Message from Super_Nuker. }
 Procedure Super_Nuker;
-Var Result : Mstr;
+Var Result : Mstr;  { Result for Super_Nuker }
     X,Y : Word;
 Begin
   Y := 0;
@@ -232,6 +242,7 @@ Begin
     If Use^[X].Tagged Then Delete_User(Use^[X].User_Num);
 End;
 
+{ Set defaults and update U.Level. }
 Procedure Set_Defaults;
 Begin
   U.Level     := Cfg.Deflevel;
@@ -247,9 +258,10 @@ Begin
     Then U.SysopNote := Cfg.DefUserNote;
 End;
 
+{ Update Bottom and Top during Alphabetize. }
 Procedure Alphabetize(Numerical : Boolean);
 Var
-  I, J, Bottom, Top, Middle : Integer;
+  I, J, Bottom, Top, Middle : Integer;  { I, j, bottom, top and middle for Alphabetize }
   Temp : U_Rec;
 Begin
   Case Numerical Of
@@ -282,9 +294,10 @@ Begin
   ListState := Numerical;
 End;
 
+{ Update Final during Fix_Number. }
 Procedure Fix_Number(VAR S : SStr);
-Var Final : SStr;
-    P : Byte;
+Var Final : SStr;  { Final for Fix_Number }
+    P : Byte;  { Index into S }
     K : Char;
 Begin
   If (Upcase(S[1]) In ['+','X'])
@@ -304,6 +317,7 @@ Begin
   S := Final;
 End;
 
+{ Compute the percentage for the display. }
 Function Percentage(A,B:Integer):Real;
 Begin
   If (A>0) and (B>0)
@@ -311,6 +325,7 @@ Begin
     Else percentage := 0;
 End;
 
+{ Update UD.User_Num and UD.Name during Init. }
 Procedure Init(VAR UD:U_REC; X:INTEGER);
 BEGIN
   FillChar(UD,SizeOf(UD),0);
@@ -330,8 +345,9 @@ BEGIN
   UD.LTime := TimeStr(U.LastOn);
 END;
 
+{ Apply automatic account validation. }
 Procedure Auto_Validate(Who : Word);
-Var Result : Mstr;
+Var Result : Mstr;  { Result for Auto_Validate }
 Begin
   Seek(UFile,Who);
   NRead(UFile,U);
@@ -345,6 +361,7 @@ Begin
   NWrite(UFile,U);
 End;
 
+{ Update U.Color1 and U.Color2 during Default_Colors. }
 Procedure Default_Colors;
 Var X  : Integer;
     OK : Mstr;
@@ -369,12 +386,14 @@ BEGIN
     End;
 END;
 
+{ Rebuild the account lookup index. }
 Procedure Restructure_UserIndex;
 Var X  : Integer;
     OK : Mstr;
-    F  : File of Mstr;
+    F  : File of Mstr;  { File opened using Cfg.DAtaDir }
     M  : Mstr;
 
+    { Use fillchar for Restructure_UserIndex. }
     Procedure Nuke_M;
     Begin
       fillchar(m,sizeof(m),0);
@@ -400,8 +419,9 @@ BEGIN
   Close(F);
 END;
 
+{ Call Message and Un_Message from Super_Validate. }
 Procedure Super_Validate;
-Var Result : Mstr;
+Var Result : Mstr;  { Result for Super_Validate }
     X,Y : Word;
 Begin
   Y := 0;
@@ -423,6 +443,7 @@ Begin
       Then Auto_Validate(Use^[X].User_Num);
 End;
 
+{ Display the available editor commands. }
 Procedure Help_Screen;
 Var S : Screens;
     K : Char;
@@ -449,17 +470,19 @@ Begin
   WriteScr(S);
 End;
 
+{ Edit user and update Current. }
 Procedure EditUser(Who : Word; OverRide:Boolean);
 Label
    Start;
 Const
    MaxEnt = 28;
 Var
-   PEntry : Integer;
-   Entry,UNUM,Total : Integer;
-   Current : Word;
+   PEntry : Integer;  { P entry for EditUser }
+   Entry,UNUM,Total : Integer;  { Entry, unum and total for EditUser }
+   Current : Word;  { Current for EditUser }
    K : Char;
 
+   { Write user number using Color. }
    Procedure Write_UserNum;
    Begin
      Color(1,9);
@@ -474,6 +497,7 @@ Var
      Write(#32#32);
    End;
 
+   { Process the selected editor entry. }
    Procedure Proc_Entry(Func : Edit_Functions);
    Begin
 
@@ -510,6 +534,7 @@ Var
      Select_Next_Entry(Func,Entry,MaxEnt,K);
    End;
 
+   { Convert letters in the supplied string to uppercase. }
    Function Upstring(S : Mstr) : Mstr;
    Var X : Byte;
    Begin
@@ -593,6 +618,7 @@ Begin
   End;
 End;
 
+{ Edit user using ReadScr. }
 Procedure Edit_User(Who : Word; OverRide:Boolean);
 Var K : Char;
     S : Screens;
@@ -609,6 +635,7 @@ Begin
   WriteScr(S);
 End;
 
+{ Write title using Color. }
 Procedure Write_Title;
 Const NameStr = '  #   User Name / Handle             ';
 Const Title : Array[1..5] Of String[20] = (
@@ -623,11 +650,13 @@ Begin
   Tab(NameStr + Title[ListType],58);
 End;
 
+{ Call Fill_Screen from Back_Ground. }
 Procedure Back_Ground;
 Begin
   Fill_Screen('²',7,1);
 End;
 
+{ Initialize pick screen using Back_Ground. }
 Procedure Init_Pick_Screen;
 Begin
   Back_Ground;
@@ -643,8 +672,9 @@ Begin
   Write_Title;
 End;
 
+{ Display group and update Start. }
 Procedure Display_Group;
-Var X, Start, Finish, Where : Integer;
+Var X, Start, Finish, Where : Integer;  { X, start, finish and where for Display_Group }
 Begin
   Cursor_Off;
   Start := Current - 6;
@@ -692,6 +722,7 @@ Begin
   Cursor_On;
 End;
 
+{ Mark all entries in the list. }
 Procedure Tag_All(T : Boolean);
 Var X : Integer;
 Begin
@@ -700,6 +731,7 @@ Begin
   Display_Group;
 End;
 
+{ Dispatch a key from the waiting screen. }
 Procedure Do_Keys;
 Var K : Char;
 Begin
@@ -774,9 +806,10 @@ Begin
   Until K = #27;
 End;
 
+{ Open load user record and update Numb. }
 Procedure OpenLoad_UserRec;
 Var X,Y : Word;
-    Numb : Word;
+    Numb : Word;  { Numb from FileSize }
 Begin
   TextAttr := 7;
   ClrScr;
@@ -828,6 +861,7 @@ Begin
     End;
 End;
 
+{ Update QUICK and ExitProc during Aborted. }
 Procedure Aborted;
 Begin
   QUICK := FALSE;

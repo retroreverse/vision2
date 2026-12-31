@@ -1,3 +1,4 @@
+{ Protocol configuration editor. }
 {$M 15000,0,1024}
 
 program protedit;
@@ -11,10 +12,11 @@ uses dos, crt, mnet, dispedit, configrt, gentypes, general, mdosio,
 Const Files : Array[1..4] Of String[12]
       = ('PROT_S.DAT','PROT_R.DAT','PROT_D.DAT','PROT_U.DAT');
 
-Var CurFile : File Of ProtoRec;
-    Total : Byte;
-    Prot : Array[1..15] Of ProtoRec;
+Var CurFile : File Of ProtoRec;  { File of ProtoRec records }
+    Total : Byte;  { Total in PROTEDIT }
+    Prot : Array[1..15] Of ProtoRec;  { Working Array[1..15] Of ProtoRec record }
 
+{ Update pcolor and normcolor during def_colors. }
 procedure def_colors;
 begin
   pcolor    := 31;
@@ -23,6 +25,7 @@ begin
   def_fill  := #32;
 end;
 
+{ Call readscr and color from message. }
 procedure message(m : lstr; beep : boolean);
 var s : screens;
     x : word;
@@ -48,6 +51,7 @@ begin
   writeScr(S);
 end;
 
+{ Prompt for colors and update PColor. }
 Procedure Ask_Colors;
 Begin
   PColor := 5 * 16 + 14;
@@ -56,6 +60,7 @@ Begin
   Def_Fill := #32;
 End;
 
+{ Call ReadScr and Ask_Colors from Ask. }
 Procedure Ask(X1,Y1,X2,Y2 : Byte;     { Where }
               Title       : Lstr;     { Title of Box }
               Question    : Lstr;     { Da Question }
@@ -82,8 +87,10 @@ Begin
   Def_Colors;
 End;
 
+{ Prepare the screen for input. }
 Procedure SetUpScreen(Title : Mstr);
 
+  { Call Disp for SetUpScreen. }
   Procedure Message(X,Y : Byte; M : LStr);
   Begin
     GotoXy(X,Y);
@@ -102,21 +109,23 @@ Begin
   Message(54,15,'F2 - Add a Protocol');
 End;
 
+{ Edit prot and update Total. }
 Procedure EditProt( W : Byte );
 Label
     Start;
 Const
     MaxEnt = 4;
 Var
-    PEntry : Integer;
-    Entry : Integer;
-    Current : Integer;
+    PEntry : Integer;  { P entry for EditProt }
+    Entry : Integer;  { Entry for EditProt }
+    Current : Integer;  { Record position for CurFile }
     K : Char;
-    P : ProtoRec;
+    P : ProtoRec;  { Working ProtoRec record }
 
 
+    { Process the selected editor entry. }
     Procedure Proc_Entry(Func : Edit_Functions);
-    Var Khar : String[1];
+    Var Khar : String[1];  { Khar for Proc_Entry }
     Begin
       Case Entry Of
         1 : Begin
@@ -131,8 +140,9 @@ Var
       Select_Next_Entry(Func,Entry,MaxEnt,K);
     End;
 
+  { Write file using nWrite. }
   Procedure WriteFile(X : Byte);
-  Var A : Byte;
+  Var A : Byte;  { Index into Prot }
   Begin
     Rewrite(CurFile);
     For A := 1 to (Total + 1) Do
@@ -140,6 +150,7 @@ Var
     Close(CurFile);
   End;
 
+    { Call Disp for EditProt. }
     Procedure WhichProt;
     Begin
       GotoXy(33,15);
@@ -152,8 +163,9 @@ Var
       Disp(']');
     End;
 
+    { Create file using DSZ.EXE. }
     Procedure Create_File;
-    var p : protorec;
+    var p : protorec;  { Working protorec record }
     Begin
       ReWrite(curfile);
       P.Letter := 'Z';
@@ -170,8 +182,9 @@ Var
       NWrite(curfile,p);
     End;
 
+  { Load file and update Total. }
   Procedure LoadFile( X : Byte );
-  Var A : Byte;
+  Var A : Byte;  { Index into Prot }
   Begin
     Assign(CurFile,Cfg.DataDir + Files[W]);
     If Not Dos_Exists(Cfg.DataDir + Files[w])
@@ -190,7 +203,7 @@ const titles : array[1..4] of mstr =
       ('Upload Protocols','Download Protocols','Batch Uploads','Batch Downloads');
 
 Var X   : Byte;
-    Yes : String[1];
+    Yes : String[1];  { Yes for LoadFile }
     S   : Screens;
 Begin
   ReadScr(s);
@@ -282,12 +295,14 @@ Begin
   WriteScr(s);
 End;
 
+{ Update Entry during Select. }
 Procedure Select;
 Var
-  PEntry : Integer;
+  PEntry : Integer;  { P entry for Select }
   Entry : Integer;
   K : Char;
 
+  { Process the selected editor entry. }
   Procedure Proc_Entry(Func : Edit_Functions);
   Begin
     Case Entry Of
@@ -300,6 +315,7 @@ Var
     select_next_entry(func,entry,5,k);
   End;
 
+    { Update pcolor and normcolor for Select. }
     procedure def_colors;
     begin
       pcolor    := 16 * 15 + 0;
@@ -331,6 +347,7 @@ Begin
   Clear_Screen;
 End;
 
+{ Start screen using CONFIG.BBS. }
 procedure start_screen;
 begin
   fill_screen('²',7,1);

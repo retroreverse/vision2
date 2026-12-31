@@ -1,3 +1,4 @@
+{ ANSI text editing and cursor movement. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+,O+}
 
 UNiT ANSiEDiT;
@@ -15,10 +16,10 @@ Uses Dos, CRT, OpenShar, DosMem, MDosIo, ConfigRt,
 
 TYPE
    XyRec = Record
-     InsX,InsY,
-     LineX,LineY,
-     ComX,ComY,
-     FColor : Byte;
+     InsX,InsY,  { Ins x and ins y in XyRec }
+     LineX,LineY,  { Line x and line y in XyRec }
+     ComX,ComY,  { Serial x and serial y in XyRec }
+     FColor : Byte;  { F color in XyRec }
    End;
 
 CONST
@@ -43,21 +44,23 @@ VAR
    Lines :     ^Message;       {added...}
    Xy :        XYRec;          {added more..}
 
-   PhyLine :   Array[1..MaxScrLines] Of String[72];
+   PhyLine :   Array[1..MaxScrLines] Of String[72];  { Phy line table }
                                 {physical display text}
 
    PLeft :     Integer;        {previous value of minutes_left}
    Par :       String;         {Added; don't know if this needs to be
                                 a global var yet.. -cb}
 
-   BackUp : LStr;
+   BackUp : LStr;  { Back up in ANSIEDIT }
 
+{ Append space. }
 procedure append_space; {append a space to current line}
 Begin
   Lines^.Text[cline] := Lines^.Text[cline] + ' ';
 End;
 
 (* ----------------------------------------------------------- *)
+{ Determine the current line length. }
 function curlength: integer;
    {return the length of the current line}
 begin
@@ -66,6 +69,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Evaluate line_boundry using ccol and curlength. }
 function line_boundry: boolean;
    {is the cursor at either the start of the end of a line?}
 begin
@@ -74,6 +78,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Return the character at the cursor. }
 function curchar: char;
    {return the character under the cursor}
 begin
@@ -85,6 +90,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Return the final character. }
 function lastchar: char;
    {return the last character on the current line}
 begin
@@ -96,6 +102,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Remove trailing. }
 Procedure Remove_Trailing;
 Begin
   While (length(Lines^.Text[Cline]) > 0)
@@ -104,6 +111,7 @@ Begin
 End;
 
 (* ----------------------------------------------------------- *)
+{ Evaluate delimiter using curchar. }
 function delimiter: boolean;
    {return true if the current character is a delimiter for words}
 begin
@@ -117,6 +125,7 @@ end;
 
 (* --------------------------------------------------------- *)
 
+{ Count lines and update linecnt. }
 procedure count_lines;
 begin
    linecnt := MaxTotal; { pcbsetup.msg_lines; Maximum Lines I would guess}
@@ -126,10 +135,11 @@ begin
 end;
 
 (* ----------------------------------------------------------- *)
+{ Update eol and ccol during reposition. }
 procedure reposition;
    {update physical cursor position}
 var
-   eol :  integer;
+   eol :  integer;  { Eol for reposition }
    y   : byte;
 
 begin
@@ -147,18 +157,21 @@ begin
 end;
 
 (* ----------------------------------------------------------- *)
+{ Set phyline. }
 procedure set_phyline;
    {set physical line to match logical line (indicates display update)}
 begin
    phyline[cline-topline+1] := Lines^.Text[cline];
 end;
 
+{ Clear eol. }
 Procedure Clear_EOL; { Added }
 Begin
   Write(Direct,#27 + '[K');
 End;
 
 (* ----------------------------------------------------------- *)
+{ Shorten the current line. }
 procedure truncate_line;
    {update screen after changing end-of-line}
 begin
@@ -168,6 +181,7 @@ begin
    set_phyline;
 end;
 
+{ Write output for Space. }
 Procedure Space; {added}
 Begin
   Write(Direct,#32);
@@ -175,11 +189,12 @@ End;
 
 
 (* ----------------------------------------------------------- *)
+{ Refresh screen and update cline. }
 procedure refresh_screen;
 var
-   pline:   integer;
-   pcol:    integer;
-   phline:  integer;
+   pline:   integer;  { Pline for refresh_screen }
+   pcol:    integer;  { Pcol for refresh_screen }
+   phline:  integer;  { Index into phyline }
 
 begin
    if (cline >= MaxTotal) then
@@ -242,6 +257,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Scroll screen and update topline. }
 procedure scroll_screen(lines: integer);
 begin
    inc(topline,lines);
@@ -260,6 +276,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Display status using GoXY. }
 Procedure Display_Status;
 Begin
    If Xy.InsX <> 0 Then Begin
@@ -278,6 +295,7 @@ End;
 
 
 (* ----------------------------------------------------------- *)
+{ Move the editing cursor up. }
 procedure cursor_up;
 begin
    if cline > 1 then
@@ -293,6 +311,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Move the editing cursor down. }
 procedure cursor_down;
 begin
    inc(cline);
@@ -309,6 +328,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update ccol during cursor_endline. }
 procedure cursor_endline;
 begin
    ccol := 79;
@@ -317,6 +337,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update ccol during cursor_startline. }
 procedure cursor_startline;
 begin
    ccol := 1;
@@ -325,6 +346,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Move the editing cursor left. }
 procedure cursor_left;
 begin
    if ccol = 1 then
@@ -342,6 +364,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Move the editing cursor right. }
 procedure cursor_right;
 begin
    if ccol > curlength then
@@ -359,6 +382,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Move the cursor to the next word. }
 procedure cursor_wordright;
 begin
    if delimiter then
@@ -385,6 +409,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Move the cursor to the previous word. }
 procedure cursor_wordleft;
 begin
    if delimiter then
@@ -418,6 +443,7 @@ begin
    end;
 end;
 
+{ Delete line. }
 procedure delete_line; { Moved from other Prodoor Module; -cb }
    {delete the line at the cursor}
 var
@@ -433,6 +459,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Join adjacent editor lines. }
 procedure join_lines;
    {join the current line with the following line, if possible}
 begin
@@ -454,6 +481,7 @@ begin
    refresh_screen;
 end;
 
+{ Open a line at the cursor and shift the remaining text down. }
 procedure insert_line(contents: string);  { Added / Moved from other
                                             ProDoor Modules; -cb}
    {open a new line at the cursor}
@@ -472,10 +500,11 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update pcol and par during split_line. }
 procedure split_line;
    {splits the current line at the cursor, leaves cursor in original position}
 var
-   pcol:    integer;
+   pcol:    integer;  { Pcol for split_line }
 
 begin
    pcol := ccol;
@@ -502,6 +531,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update ccol during cursor_newline. }
 procedure cursor_newline;
 begin
    if insert_mode then
@@ -515,6 +545,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update ccol during reformat_paragraph. }
 procedure reformat_paragraph;
    {paragraph reformat, starting at current line and ending at any
     empty or indented line; leaves cursor after last line formatted}
@@ -574,10 +605,11 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update pline during visual_reformat. }
 procedure visual_reformat;
    {reformat paragraph, update display}
 var
-   pline: integer;
+   pline: integer;  { Pline for visual_reformat }
 
 begin
    pline := cline;
@@ -599,12 +631,13 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update pline and pcol during word_wrap. }
 procedure word_wrap;
    {line is full and a character must be inserted.  perform word-wrap,
     updating screen and leave ready for the insertion}
 var
-   pcol:    integer;
-   pline:   integer;
+   pcol:    integer;  { Pcol for word_wrap }
+   pline:   integer;  { Pline for word_wrap }
 
 begin
    remove_trailing;
@@ -656,6 +689,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Insert character using remove_trailing. }
 procedure insert_char(c: char);
    {insert a character at the cursor position; word-wrap if needed}
 begin
@@ -721,6 +755,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Delete character using join_lines. }
 procedure delete_char;
 begin
 
@@ -743,6 +778,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Delete wordright using delete_char. }
 procedure delete_wordright;
 begin
    if curchar = ' ' then
@@ -760,6 +796,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Advance to the next tab stop. }
 procedure cursor_tab;
 begin
    repeat
@@ -769,6 +806,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Advance the editor by one page. }
 procedure page_down;
 begin
    if topline+scrlines < MaxTotal then
@@ -778,6 +816,7 @@ begin
    end;
 end;
 
+{ Update cline during page_up. }
 procedure page_up;
 begin
    if topline > 1 then
@@ -791,6 +830,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Refresh the display after inserting a line. }
 procedure visual_insert_line;
    {open a blank line, update display}
 begin
@@ -803,6 +843,7 @@ end;
 
 
 (* ------------------------------------------------------------ *)
+{ Refresh the display after removing a line. }
 procedure visual_delete_line;
    {delete the line at the cursor, update display}
 begin
@@ -811,8 +852,9 @@ begin
 end;
 
 (* ------------------------------------------------------------ *)
+{ Display header using FSEDITOR.ANS. }
 Procedure display_header;
-Var T : Text;
+Var T : Text;  { Text stream for display_header }
     K : Char;
 begin
   If Not Dos_Exists(Cfg.TextFileDir + 'FSEDITOR.ANS')
@@ -867,6 +909,7 @@ begin
 End;
 
 (* ----------------------------------------------------------- *)
+{ Display message header using display_header. }
 procedure display_message_header;
 begin
    { decode_status; }
@@ -875,6 +918,7 @@ begin
 end;
 
 (* ----------------------------------------------------------- *)
+{ Prepare screen and update linenum. }
 procedure prepare_screen;
 var
    i: integer;
@@ -895,6 +939,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update topline during redisplay. }
 procedure redisplay;
 begin
    topline := cline - scrlines div 2;
@@ -903,6 +948,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update linenum during visual_help. }
 procedure visual_help;
 begin
    cls;
@@ -914,6 +960,7 @@ end;
 
 
 (* ----------------------------------------------------------- *)
+{ Update linenum during visual_display_original. }
 procedure visual_display_original;
 begin
    cls;
@@ -925,8 +972,9 @@ end;
 
 (* ----------------------------------------------------------- *)
 
+  { Update Buflen and Inpt during Quote. }
   Procedure Quote;
-  Var A : Integer;
+  Var A : Integer;  { Result of Valu }
       B : Byte;
       Temp : String;
   Begin
@@ -988,8 +1036,9 @@ End;
 
 (* ----------------------------------------------------------- *)
 
+{ Access FSEDITOR.ANS. }
 Procedure Determine_Length;
-Var T : Text;
+Var T : Text;  { Text stream for Determine_Length }
     K : Char;
     Temp : String[4];
 Begin
@@ -1030,6 +1079,7 @@ End;
 
 (* ------------------------------------------------------------- *)
 
+{ Process slash using Insert_Char. }
 Function Process_Slash : Byte;
 Var k:char;
     i:byte;
@@ -1080,11 +1130,12 @@ End;
 
 (* ----------------------------------------------------------- *)
 
+{ Edit the supplied text with ANSI cursor positioning. }
 Function ANSiREEDiT(VAR Mes : Message; NullVar : Boolean) : Boolean;
 var
-   Key : Char;
+   Key : Char;  { Key from WaitForChar }
    I : Integer;
-   Return : Byte;
+   Return : Byte;  { Return for ANSiREEDiT }
 
 Begin
 

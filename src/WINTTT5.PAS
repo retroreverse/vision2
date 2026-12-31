@@ -35,8 +35,8 @@ Type
 Const
     Shadow = 5;
 Var
-    Shadcolor    : byte;
-    DisplayLines : byte;
+    Shadcolor    : byte;  { Shadcolor in WINTTT5 }
+    DisplayLines : byte;  { Display lines in WINTTT5 }
 
 Procedure MoveFromScreen(var Source,Dest;Length:Word);
 Procedure MoveToScreen(var Source,Dest; Length:Word);
@@ -88,29 +88,29 @@ Const
 
 Type
     ScreenImage = record
-                       CursorX : byte;
-                       CursorY : byte;
-                       ScanTop : byte;
-                       ScanBot : byte;
-                       SavedLines:byte;
-                       ScreenPtr: pointer;
+                       CursorX : byte;  { +0x00 Cursor x in ScreenImage }
+                       CursorY : byte;  { Cursor y in ScreenImage }
+                       ScanTop : byte;  { Scan top in ScreenImage }
+                       ScanBot : byte;  { Scan bot in ScreenImage }
+                       SavedLines:byte;  { Saved lines in ScreenImage }
+                       ScreenPtr: pointer;  { Screen pointer in ScreenImage }
                   end;
     ScreenPtr = ^ScreenImage;
     WindowImage = record
                        ScreenPtr: Pointer;             {pointer to screen data}
                        Coord    : array[1..4] of byte; {window coords}
                        CursorX  : byte;                {cursor location}
-                       CursorY  : byte;
+                       CursorY  : byte;  { Cursor y in WindowImage }
                        ScanTop  : byte;                {cursor shape}
-                       ScanBot  : byte;
+                       ScanBot  : byte;  { Scan bot in WindowImage }
                   end;
     WindowPtr = ^WindowImage;
 
 Var
-    Screen : array[1..Max_Screens] of ScreenPtr;
-    Win    : array[1..Max_Windows] of WindowPtr;
+    Screen : array[1..Max_Screens] of ScreenPtr;  { Screen table }
+    Win    : array[1..Max_Windows] of WindowPtr;  { Win table }
     W_error: integer;     {Global error to report winTTT errors}
-    W_fatal: boolean;
+    W_fatal: boolean;  { W fatal flag }
 
 IMPLEMENTATION
 
@@ -118,8 +118,8 @@ CONST
     MonoAdr =$b000;
 VAR
     StartTop,      {used to record initial screen state when program is run}
-    StartBot   : Byte;
-    StartMode  : word;
+    StartBot   : Byte;  { Start bot in WINTTT5 }
+    StartMode  : word;  { Start mode in WINTTT5 }
 
 {$L WINTTT5}
 
@@ -128,9 +128,10 @@ VAR
   Procedure MoveToScreen(var Source,Dest; Length:Word); external;
 {$F-}
 
+{ Update W_error and Msg during WinTTT_Error. }
 Procedure WinTTT_Error(No : byte);
 {Updates W_error and optionally displays error message then halts program}
-var Msg : String;
+var Msg : String;  { Message for WinTTT_Error }
 begin
     W_error := No;
     If W_fatal = true then
@@ -163,11 +164,12 @@ end;
 {     V I S I B L E    a n d    V I R T U A L  P R O C E D U R E S    }
 {                                                                     }
 {+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++}
+{ Update width and ScreenAdr during PartSave. }
 Procedure PartSave (X1,Y1,X2,Y2:byte; VAR Dest);
 {transfers data from active virtual screen to Dest}
 var
-   I,width : byte;
-   ScreenAdr: integer;
+   I,width : byte;  { I and width for PartSave }
+   ScreenAdr: integer;  { Screen adr for PartSave }
 begin
     width := succ(X2- X1);
     For I :=  Y1 to Y2 do
@@ -179,11 +181,12 @@ begin
     end;
 end;
 
+{ Update width and ScreenAdr during PartRestore. }
 Procedure PartRestore (X1,Y1,X2,Y2:byte; VAR Source);
 {restores data from Source and transfers to active virtual screen}
 var
-   I,width : byte;
-   ScreenAdr: integer;
+   I,width : byte;  { I and width for PartRestore }
+   ScreenAdr: integer;  { Screen adr for PartRestore }
 begin
     width := succ(X2- X1);
     For I :=  Y1 to Y2 do
@@ -195,6 +198,7 @@ begin
     end;
 end;
 
+{ Fill screen and update W_error. }
 Procedure FillScreen(X1,Y1,X2,Y2:byte; F,B:byte; C:char);
 var
    I : integer;
@@ -207,17 +211,18 @@ begin
         PlainWrite(X1,I,S);
 end;
 
+{ Retrieve screen word and update ScreenAdr. }
 Procedure GetScreenWord(X,Y:byte;var Attr:byte; var Ch : char);
 {updates vars Attr and Ch with attribute and character bytes in screen
  location (X,Y) of the active screen}
 Type
     ScreenWordRec = record
                          Ch   : char;   {5.00a}
-                         Attr : byte;
+                         Attr : byte;  { Attribute in ScreenWordRec }
                     end;
 var
-   ScreenAdr: integer;
-   SW : ScreenWordRec;
+   ScreenAdr: integer;  { Screen adr for GetScreenWord }
+   SW : ScreenWordRec;  { Working ScreenWordRec record }
 begin
     ScreenAdr := Vofs + Pred(Y)*160 + Pred(X)*2;
     MoveFromScreen(Mem[Vseg:ScreenAdr],mem[seg(SW):ofs(SW)],1);
@@ -225,6 +230,7 @@ begin
     Ch   := SW.Ch;
 end;
 
+{ Retrieve screen character using GetScreenWord. }
 Function GetScreenChar(X,Y:byte):char;
 var
    A : byte;
@@ -234,6 +240,7 @@ begin
     GetScreenChar := C;
 end;
 
+{ Retrieve screen attribute using GetScreenWord. }
 Function GetScreenAttr(X,Y:byte):byte;
 var
    A : byte;
@@ -243,6 +250,7 @@ begin
     GetScreenAttr := A;
 end;
 
+{ Retrieve screen string. }
 Procedure GetScreenStr(X1,X2,Y:byte;var  St:StrScreen);
 var
    I : integer;
@@ -258,6 +266,7 @@ end;
 {                                              }
 {++++++++++++++++++++++++++++++++++++++++++++++}
 
+{ Move the cursor to the requested coordinates. }
 Procedure GotoXY(X,Y : byte);
 {intercepts normal Turbo GotoXY procedure, in case a virtual screen
  is active.
@@ -273,6 +282,7 @@ begin
        end; {with}
 end;  {proc GotoXY}
 
+{ Read the cursor column. }
 Function WhereX: byte;
 {intercepts normal Turbo WhereX procedure, in case a virtual screen
  is active.
@@ -285,6 +295,7 @@ begin
            WhereX := CursorX;
 end; {of func WhereX}
 
+{ Read the cursor row. }
 Function WhereY: byte;
 {intercepts normal Turbo WhereX procedure, in case a virtual screen
  is active.
@@ -297,9 +308,10 @@ begin
            WhereY := CursorY;
 end; {of func WhereY}
 
+{ Find cursor using Intr. }
 Procedure FindCursor(var X,Y,Top,Bot:byte);
 var
-   Reg : registers;
+   Reg : registers;  { Reg for FindCursor }
 begin
   If VSeg = BaseOfScreen then    {visible screen is active}
   begin   
@@ -325,8 +337,9 @@ begin
      end;
 end;
 
+{ Update CursorX and CursorY during PosCursor. }
 Procedure PosCursor(X,Y: integer);
-var Reg : registers;
+var Reg : registers;  { Reg for PosCursor }
 begin
     If VSeg = BaseOfScreen then    {visible screen is active}
     begin   
@@ -347,8 +360,9 @@ begin
        end;
 end;
 
+{ Update ScanTop and ScanBot during SizeCursor. }
 Procedure SizeCursor(Top,Bot:byte);
-var Reg : registers;
+var Reg : registers;  { Reg for SizeCursor }
 begin
     If VSeg = BaseOfScreen then    {visible screen is active}
        with Reg do
@@ -365,6 +379,7 @@ begin
        end;
 end;
 
+{ Select the smaller cursor shape. }
 Procedure HalfCursor;
 begin
     If BaseOfScreen = MonoAdr then    
@@ -373,6 +388,7 @@ begin
        SizeCursor(4,7);    
 end; {Proc HalfCursor}
 
+{ Select a large cursor shape. }
 Procedure Fullcursor;
 begin
     If BaseOfScreen = MonoAdr then
@@ -381,6 +397,7 @@ begin
        SizeCursor(0,7);
 end;
 
+{ Show the cursor. }
 Procedure OnCursor;
 begin
     If BaseOfScreen = MonoAdr then
@@ -389,6 +406,7 @@ begin
        SizeCursor(6,7);
 end;
 
+{ Hide the cursor. }
 Procedure OffCursor;
 begin
     Sizecursor(14,0);
@@ -400,6 +418,7 @@ end;
 {                                                    }
 {++++++++++++++++++++++++++++++++++++++++++++++++++++}
 
+{ Update W_error during DisposeScreen. }
 Procedure DisposeScreen(Page:byte);
 {Free memory and set pointer to nil}
 begin
@@ -418,6 +437,7 @@ begin
     dec(ScreenCounter);
 end;
 
+{ Save screen and update SavedLines. }
 Procedure SaveScreen(Page:byte);
 {Save screen display and cursor details}
 begin
@@ -455,6 +475,7 @@ begin
     W_error := 0;
 end;
 
+{ Restore screen and update W_error. }
 Procedure RestoreScreen(Page:byte);
 {Display a screen that was previously saved}
 begin
@@ -474,12 +495,13 @@ begin
 end;  {Proc RestoreScreen}
 
 
+{ Update W_error and Width during PartRestoreScreen. }
 Procedure PartRestoreScreen(Page,X1,Y1,X2,Y2,X,Y:byte);
 {Move from heap to screen, part of saved screen}
 Var
-   I,width     : byte;
-   ScreenAdr,
-   PageAdr     : integer;
+   I,width     : byte;  { I and width for PartRestoreScreen }
+   ScreenAdr,  { Screen adr for PartRestoreScreen }
+   PageAdr     : integer;  { Page adr for PartRestoreScreen }
 begin
     If Screen[Page] = nil then
     begin
@@ -499,6 +521,7 @@ begin
     end;
 end;
 
+{ Update W_error during SlideRestoreScreen. }
 Procedure SlideRestoreScreen(Page:byte;Way:Direction);
 {Display a screen that was previously saved, with fancy slide}
 Var I : byte;
@@ -551,6 +574,7 @@ begin
 end;   {Proc SlideRestoreScreen}
 
 
+{ Update W_error during PartSlideRestoreScreen. }
 Procedure PartSlideRestoreScreen(Page:byte;Way:Direction;X1,Y1,X2,Y2:byte);
 {Display a screen that was previously saved, with fancy slide}
 Var I : byte;
@@ -607,9 +631,10 @@ end;   {Proc PartSlideRestoreScreen}
 {                                                                              }
 {++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++}
 
+{ Clear vscreen and update W_error. }
 Procedure Clear_Vscreen(page:byte);
 var
-   Tseg, Tofs : word;
+   Tseg, Tofs : word;  { Tseg and tofs for Clear_Vscreen }
 begin
     If Screen[Page] = nil then
     begin
@@ -627,6 +652,7 @@ begin
     Vofs := Tofs;
 end;
 
+{ Create screen and update W_error. }
 Procedure CreateScreen(Page:byte;Lines:byte);
 begin
     W_error := 0;
@@ -674,6 +700,7 @@ begin
     end;
 end;
 
+{ Update VSeg and VOfs during Activate_Visible_Screen. }
 Procedure Activate_Visible_Screen;
 begin
     VSeg := BaseOfScreen;
@@ -681,6 +708,7 @@ begin
     ActiveVscreen := 0;
 end;
 
+{ Update W_error and VSeg during Activate_Virtual_Screen. }
 Procedure Activate_Virtual_Screen(Page:byte);
 {Page zero signifies the visible screen}
 begin
@@ -706,6 +734,7 @@ end;
 {                                                                              }
 {++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++}
 
+{ Set condensed lines and update W_Error. }
 Procedure SetCondensedLines;
 begin
     If EGAVGASystem then
@@ -718,6 +747,7 @@ begin
         W_Error := 12;
 end;  {proc SetCondensedDisplay}
 
+{ Update DisplayLines during Set25Lines. }
 Procedure Set25Lines;
 begin
     TextMode(Lo(LastMode));
@@ -725,11 +755,12 @@ begin
 end;
 
 
+{ Copy screen block and update W_error. }
 Procedure CopyScreenBlock(X1,Y1,X2,Y2,X,Y:byte);
 {copies text and attributes from one part of screen to another}
 Var
    S : word;
-   SPtr : pointer;
+   SPtr : pointer;  { Pointer to s pointer storage }
 begin
     W_error := 0;
     S := succ(Y2-Y1)*succ(X2-X1)*2;
@@ -744,6 +775,7 @@ begin
     end;
 end; {CopyScreenBlock}
 
+{ Move screen block and update W_error. }
 Procedure MoveScreenBlock(X1,Y1,X2,Y2,X,Y:byte);
 {Moves text and attributes from one part of screen to another,
  replacing with Replace_Char}
@@ -751,9 +783,9 @@ const
   Replace_Char = ' ';
 Var
    S : word;
-   SPtr : pointer;
+   SPtr : pointer;  { Pointer to s pointer storage }
    I : Integer;
-   ST : string;
+   ST : string;  { Result of Replicate }
 begin
     W_error := 0;
     S := succ(Y2-Y1)*succ(X2-X1)*2;
@@ -771,6 +803,7 @@ begin
     end;
 end; {Proc MoveScreenBlock}
 
+{ Update W_error during Scroll. }
 Procedure Scroll(Way:direction;X1,Y1,X2,Y2:byte);
 {used for screen scrolling, uses Copy & Plainwrite for speed}
 const
@@ -801,6 +834,7 @@ begin
     end; {case}
 end;
 
+{ Create win and update W_error. }
 procedure CreateWin(x1,y1,x2,y2,F,B,boxtype:integer);
 {called by MkWin and GrowMkWin}
 begin
@@ -840,6 +874,7 @@ begin
     end;  {with}
 end; {Proc CreateWin}
 
+{ Update W_error during mkwin. }
 procedure mkwin(x1,y1,x2,y2,F,B,boxtype:integer);
 {Main procedure for creating window}
 var I : integer;
@@ -865,6 +900,7 @@ begin
     end;
 end;
 
+{ Update W_error during GrowMKwin. }
 procedure GrowMKwin(x1,y1,x2,y2,F,B,boxtype:integer);
 {same as MKwin but window explodes}
 var I : integer;
@@ -890,6 +926,7 @@ begin
     end;
 end;
 
+{ Update W_error during RmWin. }
 Procedure RmWin;
 begin
     If ActiveVscreen <> 0 then
@@ -913,10 +950,11 @@ begin
     end;
 end;
 
+{ Update W_error during TempMessageCh. }
 procedure TempMessageCh(X,Y,F,B:integer;St:strscreen;var Ch : char);
 var
- CX,CY,CT,CB,I,locC:integer;
- SavedLine : array[1..160] of byte;
+ CX,CY,CT,CB,I,locC:integer;  { Cx through loc c for TempMessageCh }
+ SavedLine : array[1..160] of byte;  { Saved line table for TempMessageCh }
 begin
     If ActiveVscreen <> 0 then
     begin
@@ -931,12 +969,14 @@ begin
     PartRestore(X,Y,pred(X)+length(St),Y,SavedLine);
 end;
 
+{ Call TempMessageCH from TempMessage. }
 Procedure TempMessage(X,Y,F,B:integer;St:strscreen);
 var Ch : char;
 begin
     TempMessageCH(X,Y,F,B,ST,Ch);
 end;              
 
+{ Update W_error during TempMessageBoxCh. }
 Procedure TempMessageBoxCh(X1,Y1,F,B,BoxType:integer;St:strscreen;var Ch : char);
 begin
     If ActiveVscreen <> 0 then
@@ -952,6 +992,7 @@ begin
     Rmwin;
 end;
 
+{ Call TempMessageBoxCh from TempMessageBox. }
 Procedure TempMessageBox(X1,Y1,F,B,BoxType:integer;St:strscreen);
 var Ch : char;
 begin
@@ -960,6 +1001,7 @@ end;
 
 {++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++}
 
+{ Initialize win ttt and update StartMode. }
 Procedure InitWinTTT;
 {set Pointers to nil for validity checking}
 Var
@@ -974,6 +1016,7 @@ begin
 end;
 
 
+{ Reset start up mode using TextMode. }
 Procedure Reset_StartUp_Mode;
 {resets monitor mode and cursor settings to the state they
  were in at program startup}

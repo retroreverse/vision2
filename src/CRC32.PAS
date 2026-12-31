@@ -25,7 +25,7 @@ unit CRC32;
 interface
 
    var
-      crc_out: longint;
+      crc_out: longint;  { CRC out in CRC32 }
 
    const
       crc_seed : longint = $cbcbcbcb;

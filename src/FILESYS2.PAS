@@ -14,8 +14,9 @@ Implementation
 
 Uses Dos, MNET, ConfigRT, GenSubs, Windows, StatRet, Subs1, Subs2, File0;
 
+{ Look up the file size. }
 Procedure GetFSize(Var ud:udrec);
-Var DF : File Of Byte;
+Var DF : File Of Byte;  { File opened using GetFName }
 Begin
   Ud.FileSize := -1;
   Assign(DF,GetFName(ud.path,ud.filename));
@@ -29,13 +30,15 @@ Begin
   Close(DF)
 End;
 
+    { Access FILE_ID.DIZ. }
     Function File_Id (Var UD:UDRec) : Boolean;
-    Var T : Text;
+    Var T : Text;  { Text stream for File_Id }
         S : String;
         X : Byte;
 
+       { Access FILE_ID.DIZ in File_Id. }
        Procedure Kill;
-       Var F : File;
+       Var F : File;  { Binary file handle for Kill }
            I : Integer;
        Begin
          Assign(F,'FILE_ID.DIZ');
@@ -43,6 +46,7 @@ End;
          I := IoResult;
        End;
 
+       { Call SwapVectors and Exec for File_Id. }
        Procedure Unarchive(Command : AnyStr);
        Begin
          SwapVectors;
@@ -94,6 +98,7 @@ End;
       File_Id := True;
     End;
 
+    { Enter descrip and update NoBreak. }
     Procedure EnterDescrip(Var UD : UDRec; FN : Sstr);
     Label Bad_Programmer;
     Var X : Byte;
@@ -141,8 +146,9 @@ End;
       WordWrap := False;
     End;
 
+  { Write freespace. }
   Procedure writefreespace(path:lstr);
-  Var free,total:Real;
+  Var free,total:Real;  { Free and total for writefreespace }
       Begin
       Free:=DiskSpace(Path,False);
       Total:=DiskSpace(Path,True);
@@ -157,9 +163,10 @@ End;
         If free/1024<100.0 Then WriteLn(^G^S'*** Danger! Limited file space left!');
       End;
 
+  { Return josh. }
   function enoughfree(path:lstr):boolean;
-    var free:real;
-        josh:boolean;
+    var free:real;  { Free from DiskSpace }
+        josh:boolean;  { Josh flag for enoughfree }
         temp2:longint;
     begin
     josh:=false;
@@ -173,6 +180,7 @@ End;
     end;
     end;
 
+    { Display file using AnsiColor. }
     Procedure displayfile(Var ffinfo:searchrec);
     Var i,a:Integer;
         S:String[16];
@@ -202,15 +210,17 @@ End;
       WriteLn
     End;
 
+    { Update tpath during directory. }
     Procedure directory(dir:lstr);
-    Var r:registers;
-      ffinfo:searchrec;
-      tpath:anystr;
+    Var r:registers;  { R for directory }
+      ffinfo:searchrec;  { Working searchrec record }
+      tpath:anystr;  { Tpath for directory }
       b:Byte;
       cnt:Integer;
 
+      { Compute r.al+1 for the caller. }
       Function defaultdrive:Byte;
-      Var R : Registers;
+      Var R : Registers;  { R for defaultdrive }
       Begin
         r.ah:=$19;
         Intr($21,r);
@@ -243,12 +253,13 @@ End;
       writefreespace(tpath)
     End;
 
+  { Add resident file using VISION.EXE and VISION.OVR. }
   Procedure AddResidentFile(fname:lstr);
-  Var UD    : UDRec;
-      Two,
-      Times : Lstr;
-      X,IC,I:integer;
-      Okay  : Boolean;
+  Var UD    : UDRec;  { Working UDRec record }
+      Two,  { Two for AddResidentFile }
+      Times : Lstr;  { Times for AddResidentFile }
+      X,IC,I:integer;  { X, ic and i for AddResidentFile }
+      Okay  : Boolean;  { Okay flag for AddResidentFile }
   Begin
     GetPathName(FName,UD.Path,UD.Filename);
     Two   := UpString(UD.Path);
@@ -336,10 +347,11 @@ End;
       WriteLog(16,8,fname)
     End;
 
+    { Update DefYES during SysopADD. }
     Procedure SysopADD;
     Var FN : Lstr;
-        Path,
-        Name : Lstr;
+        Path,  { Path for SysopADD }
+        Name : Lstr;  { Name for SysopADD }
     Begin
       If (Urec.Level <= Cfg.SysopLevel) And (TempSYSOP=False)
       Then Begin
@@ -366,16 +378,17 @@ End;
         End
     End;
 
+    { Add multiple files and update Inpt. }
     Procedure AddMultipleFiles;
     Label Jump;
-    Var SPath,
-        PathPart : Lstr;
-        TarShit  : Boolean;
+    Var SPath,  { S path for AddMultipleFiles }
+        PathPart : Lstr;  { Path part for AddMultipleFiles }
+        TarShit  : Boolean;  { Tar shit flag for AddMultipleFiles }
         Dummy    : Sstr;
-        F        : File;
-        FFinfo   : SearchRec;
+        F        : File;  { File opened using Spath }
+        FFinfo   : SearchRec;  { Working SearchRec record }
         N,A      : Integer;
-        FArry    : Array [0..999] of SStr;
+        FArry    : Array [0..999] of SStr;  { F arry table for AddMultipleFiles }
     Begin
       If Not iSSYSoP Then Begin
         WriteLn('Only TRUE SysOp''s can add files!');

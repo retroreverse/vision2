@@ -1,3 +1,5 @@
+{ Draw main using Uncrunch. }
+{ Main configuration screen. }
 Procedure DrawMain;
 const
   IMAGEDATA : array [1..951] of Char = (

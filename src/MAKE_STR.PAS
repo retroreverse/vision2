@@ -1,11 +1,13 @@
+{ String table setup. }
 {$I-}
 {$M 8000,0,0}
 
 Program Make_Str;
 
-Var To_,From : Text;
-    D : Array[1..200] Of String[30];
+Var To_,From : Text;  { Text stream }
+    D : Array[1..200] Of String[30];  { D table }
 
+  { Use FillChar for Set_Up. }
   Procedure Set_Up;
   Begin
     FillChar(D,SizeOf(D),0);
@@ -194,7 +196,7 @@ Var To_,From : Text;
 
 Var X : Byte;
     S : String;
-    Number : String[3];
+    Number : String[3];  { Number for Set_Up }
 Begin
   Assign(To_,'STRINGS.TXT');
   Reset(To_);

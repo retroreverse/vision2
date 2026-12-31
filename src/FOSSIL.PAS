@@ -1,3 +1,4 @@
+{ FOSSIL driver interface. }
 {$R-,S-,I-,D-,F+,V-,B-,N-}
 
 Unit FOSSIL;
@@ -57,20 +58,20 @@ Const  CTS_RTS  = 2;    { To Control Flow Control }
        XON_XOFF = 9;
 
 Type Fossil_Struct = Record
-       StructSize : Word;
-       MajorVer   : Byte;
-       MinVer     : Byte;
-       FOS_ID     : Array [1..2] of Word;
-       Inp_Buffer : Word;
-       Recv_Bytes : Word;
-       Out_Buffer : Word;
-       Send_Bytes : Word;
-       SWidth     : Byte;
-       SHeight    : Byte;
-       BaudRate   : Byte
+       StructSize : Word;  { +0x00 Struct size in Fossil_Struct }
+       MajorVer   : Byte;  { Major ver in Fossil_Struct }
+       MinVer     : Byte;  { Minimum ver in Fossil_Struct }
+       FOS_ID     : Array [1..2] of Word;  { Fos ID entries in Fossil_Struct }
+       Inp_Buffer : Word;  { Inp buffer in Fossil_Struct }
+       Recv_Bytes : Word;  { Recv bytes in Fossil_Struct }
+       Out_Buffer : Word;  { Out buffer in Fossil_Struct }
+       Send_Bytes : Word;  { Send bytes in Fossil_Struct }
+       SWidth     : Byte;  { S width in Fossil_Struct }
+       SHeight    : Byte;  { S height in Fossil_Struct }
+       BaudRate   : Byte  { Baud rate in Fossil_Struct }
      End;
 
-Var FosPort  : Byte;
+Var FosPort  : Byte;  { Fos port in FOSSIL }
 
 
 
@@ -114,7 +115,7 @@ Function  Fossil_BlockRead  (Bytes:Word; Var Buffer):Integer; External;
 Function  Fossil_BlockWrite (Bytes:Word; Var Buffer):Integer; External;
 
 
-Var R:Registers;
+Var R:Registers;  { R in FOSSIL }
 (*
 Function Fossil_Peek:Char;              { Checks out what the Next   }
 Begin                                   { Character is in FOSPORT    }
@@ -150,6 +151,7 @@ Begin                                   { Communications Port        }
 End;
 *)
 
+{ Set fossil and update Baud. }
 Procedure Set_Fossil (ComPort:Byte; BaudRate:LongInt; DataBits:Byte;
                       Parity:Char; StopBits:Byte);
 
@@ -196,6 +198,7 @@ Begin                                   { through FOSPORT Comm Port  }
 End;
 *)
 
+{ Send string. }
 Procedure SendString (S:String);        { Sends a String through the }
 Var I:Integer;
 Begin
@@ -236,6 +239,7 @@ Begin                                   { Lowers/Raises the DTR on   }
 End;
 *)
 
+{ Call Intr from Ring. }
 Function Ring : Boolean;
 Begin
   R.Ah := $03;
@@ -244,6 +248,7 @@ Begin
   Ring := (R.Al And 64) = 64;
 End;
 
+{ Disconnect the modem. }
 Procedure Hangup;
 Begin
   If Not Fossil_Carrier Then Exit;
@@ -253,6 +258,7 @@ Begin
   If Fossil_Carrier Then SendString ('+++')
 End;
 
+{ Update Tick_Int and Ints_Sec during Fossil_Timer. }
 Procedure Fossil_Timer (Var Tick_Int, Ints_Sec:Byte; MS_Tics:Integer);
 Begin
   R.Ah := $07;
@@ -453,6 +459,7 @@ Begin                                 { Writes an Array of BYTES Chars    }
 End;
 *)
 
+{ Update First and Second during Fossil_Descrip. }
 Function Fossil_Descrip (ComPort:Byte):String;
 Var Cnt:Integer;                      { Returns the Communications FOSSIL }
     Fos_Arry:Fossil_Struct;           { Driver Utilizing the COMPORT      }

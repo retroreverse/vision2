@@ -1,3 +1,4 @@
+{ Interactive group selection. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit group1;
@@ -7,7 +8,7 @@ interface
 uses gentypes;
 
 Const CurGroup : Integer = 0;
-Var   CG : GroupRec;
+Var   CG : GroupRec;  { Working GroupRec record }
 
 procedure selectgroup;
 procedure deletegroup;
@@ -22,9 +23,10 @@ implementation
 
 uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
 
+    { Select group and update curgroup. }
     procedure selectgroup;
-    var n:integer;
-        g:grouprec;
+    var n:integer;  { Result of lookupgroup }
+        g:grouprec;  { Working grouprec record }
     begin
       delete (inpt,1,1);
       repeat
@@ -50,12 +52,14 @@ uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
       end else writeln ('You can''t access that group.')
     end;
 
+    { Test whether curgroup = 0. }
     function nocurgroup:boolean;
     begin
       nocurgroup:=curgroup=0;
       if curgroup=0 then writeln (^R'No group as been '^S'S'^R'elected!')
     end;
 
+    { Write a line for notcreator. }
     function notcreator:boolean;
     var b:boolean;
     begin
@@ -66,15 +70,17 @@ uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
       notcreator:=b;
     end;
 
+    { Write curgroup using seekgfile. }
     procedure writecurgroup;
     begin
       seekgfile (curgroup);
       nwrite (gfile,cg)
     end;
 
+    { Delete group and update curgroup. }
     procedure deletegroup;
     var cnt:integer;
-        g:grouprec;
+        g:grouprec;  { Working grouprec record }
     begin
       if notcreator then exit;
       WriteStr (^R'Delete group '^A+cg.name+^R'? !');
@@ -91,6 +97,7 @@ uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
       curgroup:=0
     end;
 
+    { List members. }
     procedure listmembers;
     var cnt:integer;
     begin
@@ -105,8 +112,9 @@ uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
       end
     end;
 
+    { Read dmember using InputBox. }
     procedure readdmember;
-    var n:integer;
+    var n:integer;  { Result of lookupuser }
     begin
       if notcreator then exit;
       write(^P'User to add'^O': ');
@@ -121,8 +129,10 @@ uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
         end
     end;
 
+    { Remove member using listmembers. }
     procedure removemember;
 
+      { Remove membernum and update cg.nummembers. }
       procedure removemembernum (n:integer);
       var cnt:integer;
       begin
@@ -132,7 +142,7 @@ uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
         writeln ('Member removed.')
       end;
 
-    var cnt,n:integer;
+    var cnt,n:integer;  { Count and n for removemembernum }
     begin
       if notcreator then exit;
       repeat
@@ -155,6 +165,7 @@ uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
       writeln ('User isn''t in the group!')
     end;
 
+    { Set class and update cg.class. }
     procedure setclass;
     begin
       if notcreator then exit;
@@ -163,9 +174,10 @@ uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
       writecurgroup
     end;
 
+    { Set creator and update cg.creator. }
     procedure setcreator;
     var m:mstr;
-        n:integer;
+        n:integer;  { Result of lookupuser }
     begin
       if notcreator then exit;
       writeln ('Current creator: '^S,lookupuname(cg.creator),^M);
@@ -181,9 +193,10 @@ uses dos, mnet, configrt, gensubs, subs1, userret, subs2, group;
       if (n<>unum) and (not issysop) then curgroup:=0
     end;
 
+    { Add bylevel using nread. }
     procedure addbylevel;
-    var n,cnt:integer;
-        u:userrec;
+    var n,cnt:integer;  { N and count for addbylevel }
+        u:userrec;  { Working userrec record }
     begin
       if notcreator then exit;
       writestr ('Let in all people over level: &');

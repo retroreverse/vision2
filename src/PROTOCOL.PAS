@@ -13,14 +13,15 @@ Implementation
 Uses Dos, Crt, Mnet, GenSubs, ConfigRt, Windows, StatRet, Modem, Fossil,
      Subs1, Subs2;
 
+  { Choose the transfer protocol for the requested operation. }
   Function PickProto(X:Byte) : String;
   Label Retry;
   Const Filez : Array[1..4] Of String[6] =
         ('PROT_R','PROT_S','PROT_U','PROT_D');
-  Var P : ProtoRec;
-      FP: File Of ProtoRec;
+  Var P : ProtoRec;  { Working ProtoRec record }
+      FP: File Of ProtoRec;  { File opened using Cfg.DataDir }
       K : String[15];
-      E : Boolean;
+      E : Boolean;  { Result of Exist }
   Begin
     PickProto := '';
     If Not Exist(Cfg.DataDir + Filez[x] + '.DAT') Then Begin
@@ -75,14 +76,16 @@ Uses Dos, Crt, Mnet, GenSubs, ConfigRt, Windows, StatRet, Modem, Fossil,
     PickProto := P.ProgName + #32 + P.CommFmt;
   End;
 
+  { Run the selected transfer protocol and return its status. }
   Function ExecProto (X:Byte; Fn:AnyStr; UploadDir:Lstr) : Integer;
   Var S : String;
-      Blah : Boolean;
-      Result : Word;
+      Blah : Boolean;  { Blah from Install_Fossil }
+      Result : Word;  { Result for ExecProto }
 
+      { Build command line. }
       Procedure MakeCommandLine(Tp:String);
-      Var Bd,Cb : Sstr;
-          Ct : Byte;
+      Var Bd,Cb : Sstr;  { Bd and cb for MakeCommandLine }
+          Ct : Byte;  { Index into Tp }
           C : Char;
       Begin
         Bd := Strlong(BaudRate);
@@ -109,6 +112,7 @@ Uses Dos, Crt, Mnet, GenSubs, ConfigRt, Windows, StatRet, Modem, Fossil,
              End;
         End;
 
+        { Call SwapVectors and Exec for ExecProto. }
         Procedure Execute(S : String);
         Begin
           SwapVectors;
@@ -116,6 +120,7 @@ Uses Dos, Crt, Mnet, GenSubs, ConfigRt, Windows, StatRet, Modem, Fossil,
           SwapVectors;
         End;
 
+        { Write stats using ClrEol. }
         Procedure WriteStats;
         Var U,D : Longint;
         Const Which : Array[1..4] Of Sstr

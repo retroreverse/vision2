@@ -1,3 +1,4 @@
+{ Bulletin display and message headers. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+,O+}
 
 Unit Bulletin;
@@ -16,10 +17,11 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
      MailRet, Subs2, UserRet, TextRet, Mainr2, OverRet1, Flags,
      Windows, Mess0, Mess1, Mess2;
 
+  { Check chars using BADPOST.ANS. }
   Procedure CheckChars(M:Message);
   Label Ok;
   VAR X,Y:Byte;
-      Total:Integer;
+      Total:Integer;  { Total for CheckChars }
   Begin
     If M.Numlines = 0
       Then Exit;
@@ -51,8 +53,9 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
     Writeurec;
   End;
 
+  { Update Classified and CurAttrib during ConfigMsgHeader. }
   Procedure ConfigMsgHeader;
-  Var Classified : Boolean;
+  Var Classified : Boolean;  { Classified flag for ConfigMsgHeader }
   BEGIN
     Classified := B.Anon AND IsSysOp;
     Sr.C[1] := '|B'; Sr.S[1] := CurBoard.BoardName;
@@ -83,8 +86,10 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
     CurAttrib := 0;
   End;
 
+  { Retrieve header type using MSGHDR.ANS. }
   Procedure GetHeaderType;
 
+    { Choose header and update B.Title. }
     Procedure Pick_Header(X : Byte);
     Var Temp : Byte;
     Begin
@@ -129,8 +134,9 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
     Until (HungUpOn) or (Upcase(Inpt[1]) = 'Q');
   End;
 
+  { Read curbul and update B.Recieved. }
   Procedure Readcurbul;
-  Var Q   : AnyStr;
+  Var Q   : AnyStr;  { Q for Readcurbul }
       T   : SStr;
       Cnt : Integer;
       Mp  : Boolean;
@@ -192,11 +198,13 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
 
   End;
 
+  { Evaluate queryaccess using getuseraccflag and nscan. }
   function queryaccess:accesstype;
   begin
     queryaccess:=getuseraccflag (nscan,curboardnum)
   end;
 
+  { Call MultiColor from autodelete. }
   procedure autodelete;
   var cnt:integer;
   begin
@@ -205,10 +213,11 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
     for cnt:=6 downto 2 do delbul (cnt,true)
   end;
 
+  { Update CharsUsed and M.Add_AutoSig during postbul. }
   procedure postbul;
-  var l:longint;
-      m:message;
-      b:bulrec;
+  var l:longint;  { Result of Editor }
+      m:message;  { M for postbul }
+      b:bulrec;  { Working bulrec record }
   begin
 {    if ulvl<Cfg.postlevel then begin
       reqlevel(Cfg.postlevel);
@@ -258,12 +267,14 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
       end
   end;
 
+  { Read bul using getbnum. }
   procedure readbul;
   begin
     getbnum ('read');
     readcurbul
   end;
 
+  { Read nextbul and update curbul. }
   procedure readnextbul;
   var t:integer;
   begin
@@ -274,12 +285,14 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
     if curbul=0 then curbul:=t
   end;
 
+  { Read number and update curbul. }
   procedure readnum (n:integer);
   begin
     curbul:=n;
     readcurbul
   end;
 
+  { Send breply and update Quoting.MsgSec. }
   procedure sendbreply;
   begin
     Quoting.MsgSec := False;
@@ -301,8 +314,9 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
     Quoting.MsgSec := True
   end;
 
-  var beenaborted:boolean;
+  var beenaborted:boolean;  { Beenaborted flag for sendbreply }
 
+  { Compute xpressed or hungupon for the caller. }
   function aborted:boolean;
   begin
     if beenaborted then begin
@@ -319,17 +333,20 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
     end
   end;
 
+    { Capitalize the supplied text. }
     Function capfir(inString:STRING):char;
     begin
      capfir:=upcase(inString[1]);
     end;
 
 
+  { Follow the message thread in the requested direction. }
   function forwardbackthread(search:lstr; forard:boolean):boolean;
-  var Done:Boolean;
-      old:word;
+  var Done:Boolean;  { Signals completion of the loop }
+      old:word;  { Old for forwardbackthread }
       cnt:integer;
 
+      { Evaluate matched using Copy and Search. }
       function matched(se:lstr):Boolean;
       VAR B:Boolean;
       Begin
@@ -338,6 +355,7 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
         Matched:=B;
       End;
 
+      { Update Search for forwardbackthread. }
       procedure stripsearch;
       Begin
         If pos(' -Re: #',search)>0 then Search:=Copy(Search,1,pos(' -Re: #',search)-1);
@@ -364,6 +382,7 @@ Uses Dos, MNet, Crt, Gentypes, Configrt, StatRet, GenSubs, Subs1,
         forwardbackthread:=done;
       end;
 
+{ Scan board and update beenaborted. }
 Procedure Scanboard(NewScan        : Boolean;
                     ScanDate       : Longint;
                     SearchTo,
@@ -372,9 +391,10 @@ Procedure Scanboard(NewScan        : Boolean;
                     RangeEnd       : Word;
                     UpdatePointers : Boolean);
 
+  { Return the result of Valu. }
   Function GetNumNum(Title : Lstr) : Integer;
-  Var EndPoint : Byte;
-      A        : String[4];
+  Var EndPoint : Byte;  { Index into Title }
+      A        : String[4];  { A for GetNumNum }
   Begin
     Endpoint  := 0;
     Getnumnum := 0;
@@ -392,11 +412,12 @@ Procedure Scanboard(NewScan        : Boolean;
     GetNumNum := Valu(a);
   End;
 
+  { Retrieve title and update Srcstr. }
   Function GetTitle(Title : Lstr; Reply : Word) : Lstr;
-  Var Search : Boolean;
-      Srcstr : Sstr;
-      Cursrc : Word;
-      Tit    : Lstr;
+  Var Search : Boolean;  { Search flag for GetTitle }
+      Srcstr : Sstr;  { Srcstr for GetTitle }
+      Cursrc : Word;  { Cursrc for GetTitle }
+      Tit    : Lstr;  { Tit for GetTitle }
   Begin
     Srcstr := ' -Re: #';
     Search := False;
@@ -428,18 +449,19 @@ Procedure Scanboard(NewScan        : Boolean;
   Const Names:Array[1..10] of Sstr =(' Next ',' Reply ',' Again ',
                                     ' Skip ',' Thread ',' Post ',
                                     ' Jump ',' Mail ',' List ',' Quit ');
-  Var NewMsgs, Oldb, Done, Priv : Boolean;
-      Tt : Text;
-      Wock, K : Char;
-      Wock2, RepNumber : Word;
-      Me : Message;
+  Var NewMsgs, Oldb, Done, Priv : Boolean;  { New messages, oldb, done and priv flag for GetTitle }
+      Tt : Text;  { Text stream for GetTitle }
+      Wock, K : Char;  { Wock and k for GetTitle }
+      Wock2, RepNumber : Word;  { Wock2 and rep number for GetTitle }
+      Me : Message;  { Me for GetTitle }
       I : Integer;
       L : Longint;
       T : Sstr;
       X,Y : Byte;
-      Rep : lstr;
-      Read_To : Word;
+      Rep : lstr;  { Rep for GetTitle }
+      Read_To : Word;  { Read to for GetTitle }
 
+      { Draw the selection bar. }
       Procedure PlaceBar(Hi:Boolean);
       Const Cols : Array[1..10] Of Byte = (2,8,15,22,28,36,42,48,54,60);
       Begin
@@ -451,7 +473,7 @@ Procedure Scanboard(NewScan        : Boolean;
         Write(Names[x]);
       End;
 
-  Var Okay : Boolean;
+  Var Okay : Boolean;  { Okay flag for PlaceBar }
   Begin
     beenaborted:=false;
     newmsgs:=false;
@@ -796,23 +818,26 @@ Procedure Scanboard(NewScan        : Boolean;
       end
   end;
 
+  { Update OldCurBoard and BeenAborted during NewScanAll. }
   Procedure NewScanAll (Current_Only : Boolean);
   Label Done;
-  Var Cb : Integer;
-      OldCurBoard : Sstr;
-      NonStop : Boolean;
-      MsgTo, From : Mstr;
-      ScanDate : Longint;
-      UpdatePointers : Boolean;
-      WhichAreas : Byte;
-      Range_Start, Range_End : Word;
+  Var Cb : Integer;  { Index into LastRead }
+      OldCurBoard : Sstr;  { Old current board for NewScanAll }
+      NonStop : Boolean;  { Non stop flag for NewScanAll }
+      MsgTo, From : Mstr;  { Message to and from for NewScanAll }
+      ScanDate : Longint;  { Scan date for NewScanAll }
+      UpdatePointers : Boolean;  { Update pointers flag for NewScanAll }
+      WhichAreas : Byte;  { Which areas for NewScanAll }
+      Range_Start, Range_End : Word;  { Range start and range end for NewScanAll }
 
+      { Update NoBreak for NewScanAll. }
       Procedure ArrowBar;
       Const Bars : Array[1..6] of Sstr=(' Read ',' Post ',' Jump ',' Skip ',' Quit ',' NonStop ');
             Chars : Array[1..6] of Char=('R','P','J','S','Q','N');
       Var K:Char;
           X,Y,B:Byte;
 
+          { Draw the selection bar. }
           Procedure PlaceBar(Hi:Boolean; Backward : Boolean);
           Var Xx : Byte;
           Begin
@@ -870,10 +895,12 @@ Procedure Scanboard(NewScan        : Boolean;
         Until True = False;
       End;
 
+      { Retrieve scan type and update ScanDate. }
       Procedure GetScanType;
-      Var Done : Boolean;
+      Var Done : Boolean;  { Signals completion of the loop }
           K : Char;
 
+         { Show stuff using WriteHdr. }
          Procedure ShowStuff;
          Begin
            WriteHdr('Message Scanning Setup');
@@ -1092,6 +1119,7 @@ Procedure Scanboard(NewScan        : Boolean;
     SetActive(OldCurBoard,False);
   End;
 
+  { Update defyes and curboardname during noboards. }
   Procedure noboards;
   begin
     writeln ('No sub-boards exist!');
@@ -1106,6 +1134,7 @@ Procedure Scanboard(NewScan        : Boolean;
     end
   end;
 
+  { Initialize message and update MsgConf. }
   Function Init_Message : Boolean;
   Begin
     Init_Message := True;

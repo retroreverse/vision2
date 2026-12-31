@@ -1,3 +1,4 @@
+{ Line editing and input state. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit lineedit;
@@ -10,10 +11,12 @@ function linereedit (var m:message; gettitle:boolean):boolean;
 
 implementation
 
+{ Edit the supplied line interactively. }
 function linereedit (var m:message; gettitle:boolean):boolean;
-var done,editmode:boolean;
-    curline,r1,r2,cols:integer;
+var done,editmode:boolean;  { Done and editmode flag for linereedit }
+    curline,r1,r2,cols:integer;  { Curline, r1, r2 and cols for linereedit }
 
+  { Update cols and linereedit for linereedit. }
   procedure init;
   begin
     if eightycols in urec.config
@@ -36,6 +39,7 @@ var done,editmode:boolean;
     writeln (^R'['^S'Enter /? for help on / commands'^R']'^B^M)
   end;
 
+  { Set break and update nobreak. }
   procedure setbreak;
   begin
     clearbreak;
@@ -45,6 +49,7 @@ var done,editmode:boolean;
     linecount:=0
   end;
 
+  { Write a line for linereedit. }
   function msgisblank:boolean;
   begin
     if m.numlines>0 then msgisblank:=false else begin
@@ -53,12 +58,14 @@ var done,editmode:boolean;
     end
   end;
 
+  { Test whether r1 <> 0. }
   function getrange:boolean;
   begin
     parserange (m.numlines,r1,r2,'Range Listing');
     getrange:=r1<>0
   end;
 
+  { Retrieve linenum. }
   function getlinenum (txt:mstr):boolean;
   begin
     writestr (^R'Line # to '^A+txt+^R': *');
@@ -72,22 +79,25 @@ var done,editmode:boolean;
       end
   end;
 
+  { Update m.numlines for linereedit. }
   procedure inslines (r1,r2:integer);
-  var n,cnt:integer;
+  var n,cnt:integer;  { N and count for inslines }
   begin
     n:=r2-r1+1;
     m.numlines:=m.numlines+n;
     for cnt:=m.numlines downto r2+1 do m.text[cnt]:=m.text[cnt-n]
   end;
 
+  { Update m.numlines for linereedit. }
   procedure dellines (r1,r2:integer);
-  var n,cnt:integer;
+  var n,cnt:integer;  { N and count for dellines }
   begin
     n:=r2-r1+1;
     m.numlines:=m.numlines-n;
     for cnt:=r1 to m.numlines do m.text[cnt]:=m.text[cnt+n]
   end;
 
+  { Insert line and update curline. }
   procedure insertline;
   var cnt:integer;
   begin
@@ -97,11 +107,13 @@ var done,editmode:boolean;
     curline:=curline+1
   end;
 
+  { Evaluate iseditcommand using inpt. }
   function iseditcommand:boolean;
   begin
     iseditcommand:=(inpt[1]='/') and (length(inpt)>0)
   end;
 
+  { Write a line for linereedit. }
   function userissure:boolean;
   begin
     writeln ('Warning!  Message will be erased!');
@@ -109,16 +121,19 @@ var done,editmode:boolean;
     userissure:=yes
   end;
 
+  { Write a line for linereedit. }
   procedure topofmsg;
   begin
     writeln (^R'[ '^S'Top of msg '^R']')
   end;
 
+  { Handle abortmes using done and userissure. }
   procedure abortmes;
   begin
     done:=userissure
   end;
 
+  { Update curline for linereedit. }
   procedure backline;
   begin
     if m.numlines<1 then begin
@@ -130,6 +145,7 @@ var done,editmode:boolean;
     dellines (curline,curline)
   end;
 
+  { Update curline and editmode for linereedit. }
   procedure continuemes;
   begin
     writeln (^B^R^M'Continue your message...');
@@ -137,6 +153,7 @@ var done,editmode:boolean;
     editmode:=false
   end;
 
+  { Delete lines using dellines. }
   procedure deletelines;
   begin
     if not getrange then exit;
@@ -147,6 +164,7 @@ var done,editmode:boolean;
     dellines (r1,r2)
   end;
 
+  { Set editmode. }
   procedure seteditmode;
   begin
     if editmode
@@ -154,6 +172,7 @@ var done,editmode:boolean;
       else editmode:=true
   end;
 
+  { Update wordwrap and buflen for linereedit. }
   procedure fixline;
   var tmp:lstr;
   begin
@@ -170,15 +189,17 @@ var done,editmode:boolean;
     continuemes
   end;
 
+  { Insert lines and update curline. }
   procedure insertlines;
   begin
     if not getlinenum ('insert before') then continuemes;
     curline:=r1
   end;
 
+  { List mes and update linenum. }
   procedure listmes;
-  var cnt,r1,r2:integer;
-      linenum:boolean;
+  var cnt,r1,r2:integer;  { Count, r1 and r2 for listmes }
+      linenum:boolean;  { Line number }
   begin
     if msgisblank then exit;
     parserange (m.numlines,r1,r2,'List Message');
@@ -193,8 +214,9 @@ var done,editmode:boolean;
     end
   end;
 
+  { Update buflen and wordwrap for linereedit. }
   procedure centerline;
-  var spaces:lstr;
+  var spaces:lstr;  { Spaces for centerline }
   begin
     fillchar (spaces[1],80,32);
     if editmode then begin
@@ -210,6 +232,7 @@ var done,editmode:boolean;
     insertline
   end;
 
+  { Clear mes and update m.numlines. }
   procedure clearmes;
   begin
     if userissure then begin
@@ -219,14 +242,16 @@ var done,editmode:boolean;
     end
   end;
 
+  { Search andreplace and update sfor. }
   procedure searchandreplace;
-  var sfor,repw:lstr;
-      l:^lstr;
-      ask:boolean;
-      cl,cp,sl,max:integer;
+  var sfor,repw:lstr;  { Sfor and repw for searchandreplace }
+      l:^lstr;  { Result of addr }
+      ask:boolean;  { Ask flag for searchandreplace }
+      cl,cp,sl,max:integer;  { Cl, cp, sl and maximum for searchandreplace }
 
+    { Call delete and insert for searchandreplace. }
     procedure replace;
-    var new,old:lstr;
+    var new,old:lstr;  { New and old for replace }
     begin
       old:=copy (l^,cp,sl);
       new:=repw;
@@ -239,6 +264,7 @@ var done,editmode:boolean;
       cp:=cp+length(new)-1
     end;
 
+    { Call replace for searchandreplace. }
     procedure maybereplace;
     var cnt:integer;
     begin
@@ -277,6 +303,7 @@ var done,editmode:boolean;
     writeln (^B^M'Search and replace complete')
   end;
 
+  { Save mes and update linereedit. }
   procedure savemes;
   begin
     done:=true;
@@ -288,6 +315,7 @@ var done,editmode:boolean;
       end
   end;
 
+  { Update m.title for linereedit. }
   procedure retitle;
   begin
     if gettitle then begin
@@ -297,6 +325,7 @@ var done,editmode:boolean;
     end else writeln ('This message can''t have a title.')
   end;
 
+  { Edit help and update editmode. }
   procedure edithelp;
   begin
     printfile (Cfg.textfiledir+'Edithelp.');
@@ -304,6 +333,7 @@ var done,editmode:boolean;
     editmode:=true
   end;
 
+  { Edit command and update editmode. }
   procedure editcommand;
   var k:char;
   begin
@@ -331,6 +361,7 @@ var done,editmode:boolean;
     end
   end;
 
+  { Edit commands using editcommand. }
   procedure editcommands;
   begin
     editcommand;
@@ -340,6 +371,7 @@ var done,editmode:boolean;
     end
   end;
 
+  { Retrieve line and update inpt. }
   procedure getline;
   begin
     setbreak;
@@ -367,6 +399,7 @@ var done,editmode:boolean;
       else if not iseditcommand then insertline
   end;
 
+  { Retrieve lines and update inpt. }
   procedure getlines;
   begin
     repeat

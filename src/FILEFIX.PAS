@@ -1,3 +1,4 @@
+{ File area conversion. }
 {$I- V-}
 
 Program FileFix;
@@ -5,59 +6,60 @@ Program FileFix;
 Uses Dos, Crt, GenTypes, ConfigRt, General;
 
 Type OldUDRec = Record
-       Sentby,
-       Password,
-       Sendto : Mstr;
-       When,
-       Whenrated : Longint;
-       Group,
-       Filename : Sstr;
-       Path : String[50];
-       Points : Integer;
-       Filesize : Longint;
-       Descrip : Lstr;
-       Downloaded : Integer;
-       Crash,
-       Newfile,
-       Specialfile,
-       Return : Boolean
+       Sentby,  { Sentby in OldUDRec }
+       Password,  { Password in OldUDRec }
+       Sendto : Mstr;  { Intended recipient }
+       When,  { When in OldUDRec }
+       Whenrated : Longint;  { Whenrated in OldUDRec }
+       Group,  { Group in OldUDRec }
+       Filename : Sstr;  { Filename in OldUDRec }
+       Path : String[50];  { Path in OldUDRec }
+       Points : Integer;  { Points in OldUDRec }
+       Filesize : Longint;  { Length of the file in bytes }
+       Descrip : Lstr;  { Descrip in OldUDRec }
+       Downloaded : Integer;  { Downloaded in OldUDRec }
+       Crash,  { Crash in OldUDRec }
+       Newfile,  { Newfile in OldUDRec }
+       Specialfile,  { Specialfile in OldUDRec }
+       Return : Boolean  { Return flag in OldUDRec }
      End;
 
      BigDescrip = Array[1..10] Of String[48];
 
      UDRec = record
-       Sentby,
-       Password,
-       Sendto : Mstr;
-       When,
-       WhenRated : Longint;
-       Group,
-       Filename : Sstr;
-       Path : String[50];
-       Points : Integer;
-       FileSize : Longint;
-       Descrip : BigDescrip;
-       DownLoaded : Integer;
-       Crash,
-       Newfile,
-       SpecialFile,
-       Return : Boolean
+       Sentby,  { Sentby in UDRec }
+       Password,  { Password in UDRec }
+       Sendto : Mstr;  { Intended recipient }
+       When,  { When in UDRec }
+       WhenRated : Longint;  { When rated in UDRec }
+       Group,  { Group in UDRec }
+       Filename : Sstr;  { Filename in UDRec }
+       Path : String[50];  { Path in UDRec }
+       Points : Integer;  { Points in UDRec }
+       FileSize : Longint;  { Length of the file in bytes }
+       Descrip : BigDescrip;  { Descrip in UDRec }
+       DownLoaded : Integer;  { Down loaded in UDRec }
+       Crash,  { Crash in UDRec }
+       Newfile,  { Newfile in UDRec }
+       SpecialFile,  { Special file in UDRec }
+       Return : Boolean  { Return flag in UDRec }
      End;
 
 Var
-  OldFile : File Of OldUDRec;
-  NewFile : File Of UDRec;
-  AFile : File of AreaRec;
-  Area : AreaRec;
-  Old : OldUDRec;
-  New : UDRec;
-  Index : SearchRec;
-  U : UserRec;
-  UFile : File of UserRec;
-  X,Y : Byte;
+  OldFile : File Of OldUDRec;  { File of OldUDRec records }
+  NewFile : File Of UDRec;  { File of UDRec records }
+  AFile : File of AreaRec;  { File of AreaRec records }
+  Area : AreaRec;  { Working AreaRec record }
+  Old : OldUDRec;  { Working OldUDRec record }
+  New : UDRec;  { Working UDRec record }
+  Index : SearchRec;  { Working SearchRec record }
+  U : UserRec;  { Working UserRec record }
+  UFile : File of UserRec;  { File of UserRec records }
+  X,Y : Byte;  { X and y }
 
+  { Convert the selected file area to the new record layout. }
   Procedure Convert_Area(Which,Conf : Byte);
-  Var F : File;
+  Var F : File;  { File opened using Cfg.DataDir }
       X : Byte;
       I : Word;
   Begin

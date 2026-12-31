@@ -1,22 +1,24 @@
+{ Registration utility input and logging. }
 {$M 10024,0,0}
 
 program newreg;
 
 uses dos, myio, crc32, crt, general;
 
-var regfile   : file of byte;
-    sysopname : string;
-    boardname : string;
-    savefile  : string;
-    crc,
-    namecrc,
-    bbscrc    : longint;
-    usedbytes : array[1..$0400] of boolean;
+var regfile   : file of byte;  { File of byte records }
+    sysopname : string;  { Sysopname in NEWREG }
+    boardname : string;  { Boardname in NEWREG }
+    savefile  : string;  { Savefile in NEWREG }
+    crc,  { CRC for NEWREG }
+    namecrc,  { Namecrc for NEWREG }
+    bbscrc    : longint;  { Bbscrc in NEWREG }
+    usedbytes : array[1..$0400] of boolean;  { Usedbytes table }
 
 const title = 'ViSiON/2 Registration Utility v1.2á';
 
+{ Update log using REG.LOG. }
 procedure update_log;
-var t : text;
+var t : text;  { Text stream for update_log }
 begin
   assign(t,'REG.LOG');
   if exist('REG.LOG') then
@@ -27,8 +29,10 @@ begin
   close(t);
 end;
 
+{ Retrieve any params and update sysopname. }
 procedure get_any_params;
 
+  { Handle fix_underscore for get_any_params. }
   procedure fix_underscore(VAR s:string);
   var x : byte;
   begin
@@ -48,6 +52,7 @@ begin
   fix_underscore(boardname);
 end;
 
+{ Display title. }
 procedure display_title;
 begin
   textattr := 14;
@@ -55,15 +60,17 @@ begin
   textattr := 15;
 end;
 
+{ Format the integer as hexadecimal. }
 function itoh(i: longint): string;   {integer to hex conversion}
 type two = array[1..2] of word;
 var
    h:   string;
    w:   word;
-   p:   two absolute i;
+   p:   two absolute i;  { P for itoh }
    x:   byte;
-   total:byte;
+   total:byte;  { Total for itoh }
 
+   { Test for a decimal digit. }
    procedure digit(ii: word);
    begin
       inc(total);
@@ -86,9 +93,10 @@ begin
    itoh := h + 'h';
 end;
 
+{ Create file and update randseed. }
 procedure create_file;
 var x : word;
-    where : word;
+    where : word;  { Record position for regfile }
     k : byte;
 begin
   textattr := 14;
@@ -137,8 +145,10 @@ begin
   close(regfile);
 end;
 
+{ Retrieve input and update namecrc. }
 procedure get_input;
 
+   { Update crc and crc_seed for get_input. }
    function okay(s:string; crcseed:longint) : boolean;
    var k   : char;
    begin

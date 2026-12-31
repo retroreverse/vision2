@@ -1,3 +1,4 @@
+{ File matching and renaming. }
 {$I-}
 {$M 4000,0,5000}
 program move;
@@ -10,14 +11,15 @@ type
     drivetype = string[2];
 
 var
-   fname,dirname,nname,rname  : anystr;
-   SourceDrive,DestDrive: pathtype;
-   DestName:anystr;
-   SourcePath:Anystr;
-   F: File;
-   DirInfO: SearchRec;
-   Count: Integer;
+   fname,dirname,nname,rname  : anystr;  { Fname, dirname, nname and rname }
+   SourceDrive,DestDrive: pathtype;  { Source drive and dest drive }
+   DestName:anystr;  { Dest name in MOVE }
+   SourcePath:Anystr;  { Source path in MOVE }
+   F: File;  { Binary file handle }
+   DirInfO: SearchRec;  { Working SearchRec record }
+   Count: Integer;  { Count in MOVE }
 
+{ Evaluate match using upcase. }
 function match (s1,s2:anystr):boolean;
 var cnt:integer;
 begin
@@ -29,10 +31,11 @@ begin
   match:=true
 end;
 
+{ Call intr from currentdrive. }
 function currentdrive: drivetype;
 var
-   w   : drivetype;
-   reg : registers;
+   w   : drivetype;  { W for currentdrive }
+   reg : registers;  { Reg for currentdrive }
 
 begin
   reg.ax:=$1900;
@@ -42,11 +45,12 @@ begin
   CurrentDrive := W
 end;
 
+{ Call intr from rename. }
 procedure rename(x,y:pathtype);
 
 var
-   wx,wy : pathtype;
-   reg   : registers;
+   wx,wy : pathtype;  { Wx and wy for rename }
+   reg   : registers;  { Reg for rename }
 
 begin
   TextAttr := 7;
@@ -74,6 +78,7 @@ begin
 
 end;
 
+{ Extract the directory portion of the file specification. }
 function PathPart(s:string):string;
 var x: integer;
 begin
@@ -85,6 +90,7 @@ begin
       end;
 end;
 
+{ Call NormVideo from Help. }
 Procedure Help;
 begin
   TextAttr := 5;

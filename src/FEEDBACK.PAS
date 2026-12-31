@@ -1,3 +1,4 @@
+{ Feedback message navigation. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+ }
 
 unit feedback;
@@ -8,7 +9,7 @@ uses gentypes;
 
 const curfeedback : integer = 0;
 
-var fback : mailrec;
+var fback : mailrec;  { Working mailrec record }
 
 procedure writecurfeedback;
 procedure delfeedback;
@@ -26,11 +27,13 @@ implementation
 uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
      userret, mainr2, mycomman, overret1;
 
+  { Count messages in the current base. }
   function nummessages:integer;
   begin
     nummessages:=filesize(ffile)
   end;
 
+  { Check current and update curfeedback. }
   function checkcur:boolean;
   begin
     {if length(inpt) > 1 then curfeedback:=valu(copy(inpt,2,255));}
@@ -45,6 +48,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
     end
   end;
 
+  { Read number and update curfeedback. }
   procedure readnum (n:integer);
   begin
     curfeedback:=n;
@@ -68,6 +72,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
     End
   end;
 
+  { Write curfeedback using nread. }
   procedure writecurfeedback;
   begin
     if (curfeedback<1) or (curfeedback>nummessages) then curfeedback:=0;
@@ -79,6 +84,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
     end
   end;
 
+  { Update curfeedback during delfeedback. }
   procedure delfeedback;
   var cnt:integer;
   begin
@@ -95,8 +101,9 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
     curfeedback:=curfeedback-1
   end;
 
+  { Edit feedbackuser using edituser. }
   procedure editfeedbackuser;
-  var n:integer;
+  var n:integer;  { Result of lookupuser }
   begin
     if checkcur then exit;
     n:=lookupuser (fback.sentby);
@@ -105,6 +112,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
       else edituser (n)
   end;
 
+  { Call showinfoforms from feedbackinfoform. }
   procedure feedbackinfoform;
   begin
     if checkcur then exit;
@@ -113,6 +121,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
     showinfoforms (fback.sentby,valu(inpt))
   end;
 
+  { Update curfeedback during nextfeedback. }
   procedure nextfeedback;
   begin
     inc(curfeedback);
@@ -124,12 +133,14 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
     readnum (curfeedback)
   end;
 
+  { Read again using readnum. }
   procedure readagain;
   begin
     if checkcur then exit;
     readnum (curfeedback)
   end;
 
+  { Update Quoting.AllowQuote and Quoting.MsgNum during replyfeedback. }
   procedure replyfeedback;
   begin
     if checkcur then exit;
@@ -147,6 +158,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
     Quoting.AllowQuote := False
   end;
 
+  { List feedback using thereare. }
   procedure listfeedback;
   var cnt:integer;
   begin
@@ -168,6 +180,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
     end
   end;
 
+  { Call TextToFile and LookUpUName from write_to_file. }
   procedure write_to_file;
   begin
     writeln(^S^R^M);
@@ -182,6 +195,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
                   LookUpUName(SentTo));
   end;
 
+  { Update CurFeedback and TotalRead during quickfeedbackread. }
   procedure quickfeedbackread (newonly : boolean);
 
     Const Names : Array[1..9] Of String[10] =
@@ -192,8 +206,10 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
 
   Var X : Byte;
 
+    { Retrieve input and update NoBreak. }
     Procedure GetInput;
 
+      { Draw the selection bar. }
       Procedure PlaceBar(Hi:Boolean);
       Const Cols : Array[1..9] Of Byte = (2,8,14,21,28,34,40,46,52);
       Begin
@@ -206,7 +222,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
       End;
 
     Var K : Char;
-        Done : Boolean;
+        Done : Boolean;  { Signals completion of the loop }
     Begin
       If Not BARS_OK Then Begin
         Write(^R'('^S'Feedback'^R') ');
@@ -260,8 +276,8 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
       Writeln(^S);
     End;
 
-  Var Done : Boolean;
-      TotalRead : Byte;
+  Var Done : Boolean;  { Signals completion of the loop }
+      TotalRead : Byte;  { Total read for PlaceBar }
   Begin
     CurFeedback := 0;
     Done := False;
@@ -320,6 +336,7 @@ uses dos, mnet, gensubs, configrt, subs1, textret, subsovr, subs2,
     Until hungupon;
   End;
 
+  { Initialize feedback and update curfeedback. }
   function init_feedback : boolean;
   begin
     init_feedback := true;

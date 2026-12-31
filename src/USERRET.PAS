@@ -1,3 +1,4 @@
+{ User file record I/O. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+ }
 
 unit userret;
@@ -23,6 +24,7 @@ Function FitsSpecs (var u:userrec; var us:userspecsrec):boolean;
 
 implementation
 
+{ Write ufile using nwrite. }
 procedure writeufile (var u:userrec; n:integer);
 var i : integer;
 begin
@@ -38,6 +40,7 @@ begin
   nwrite (uhfile,u.handle)
 end;
 
+{ Store the selected user record. }
 procedure writeurec;
 begin
   if unum<1 then exit;
@@ -48,6 +51,7 @@ begin
   writeufile (urec,unum)
 end;
 
+{ Load the selected user record. }
 procedure readurec;
 begin
   seek (ufile,unum);
@@ -56,6 +60,7 @@ begin
   unam:=urec.handle
 end;
 
+{ Validate the proposed user name. }
 function validuname (m:mstr):boolean;
 var n:integer;
 begin
@@ -70,6 +75,7 @@ begin
         end
 end;
 
+{ Look up the account by user name. }
 function lookupuname (n:integer):mstr;
 var un:mstr;
 begin
@@ -81,9 +87,10 @@ begin
   lookupuname:=un
 end;
 
+{ Update wildcarding and uname during lookupuser. }
 function lookupuser (var uname:mstr):integer;
-var cnt,s:integer;
-    wildcarding:boolean;
+var cnt,s:integer;  { Count and s for lookupuser }
+    wildcarding:boolean;  { Wildcarding flag for lookupuser }
     k:char;
     uh:mstr;
 begin
@@ -143,12 +150,13 @@ begin
     end
 end;
 
+{ Add user using nread. }
 function adduser (var u:userrec):integer;
-var un:userrec;
-    num,cnt:integer;
-    level:integer;
-    handle:mstr;
-    password:sstr;
+var un:userrec;  { Working userrec record }
+    num,cnt:integer;  { Number and count for adduser }
+    level:integer;  { Level for adduser }
+    handle:mstr;  { Handle for adduser }
+    password:sstr;  { Password for adduser }
 label found;
 begin
   num:=numusers+1;
@@ -193,8 +201,9 @@ begin
   adduser:=num
 end;
 
+{ Access NUV.DAT. }
 Procedure RemoveFromNuv(Name:Mstr; Num:Byte);
-VAR N:NuvRec;
+VAR N:NuvRec;  { Working NuvRec record }
     I,X,A:Byte;
 BEGIN
   Assign(NuvFile,Cfg.DataDir+'NUV.DAT');
@@ -228,11 +237,12 @@ BEGIN
   Close(NuvFile);
 End;
 
+{ Access FORMS.TXT and FORMS.MAP. }
 procedure delallmail (n:integer);
-var cnt,delled:integer;
-    t : text;
-    m:mailrec;
-    u:userrec;
+var cnt,delled:integer;  { Count and delled for delallmail }
+    t : text;  { File opened using Cfg.DataDir }
+    m:mailrec;  { Working mailrec record }
+    u:userrec;  { Working userrec record }
 begin
   cnt:=-1;
   delled:=0;
@@ -259,8 +269,9 @@ begin
   readurec
 end;
 
+{ Delete user and update u.emailannounce. }
 procedure deleteuser (n:integer);
-var u:userrec;
+var u:userrec;  { Working userrec record }
     cnt:byte;
 begin
   delallmail (n);
@@ -271,9 +282,10 @@ begin
   RemoveFromNuv(U.Handle,0)
 end;
 
+{ Update userstats and update timeon. }
 procedure updateuserstats (disconnecting:boolean);
-var timeon:integer;
-    f:file;
+var timeon:integer;  { Timeon for updateuserstats }
+    f:file;  { File opened using Cfg.TextFileDir }
 begin
   with urec do begin
     timeon:=timeontoday;
@@ -300,6 +312,7 @@ begin
   WriteUREC
 end;
 
+{ Evaluate postcallratio using numon. }
 function postcallratio (var u:userrec):real;
 begin
   if u.numon=0
@@ -307,12 +320,14 @@ begin
     else postcallratio:=u.nbu/u.numon
 end;
 
+{ Update days and pcr during fitsspecs. }
 function fitsspecs (var u:userrec; var us:userspecsrec):boolean;
-var days:integer;
-    pcr:real;
-    thisyear,thismonth,thisday,t:word;
-    lastcall:datetime;
+var days:integer;  { Days for fitsspecs }
+    pcr:real;  { Pcr from postcallratio }
+    thisyear,thismonth,thisday,t:word;  { Thisyear, thismonth, thisday and t for fitsspecs }
+    lastcall:datetime;  { Lastcall for fitsspecs }
 
+  { Check the value against the supplied bounds. }
   function inrange (n,min,max:integer):boolean;
   begin
     inrange:=(n>=min) and (n<=max)

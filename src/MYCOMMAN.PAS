@@ -1,3 +1,4 @@
+{ Conference and text file commands. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 Unit Mycomman;
@@ -23,17 +24,18 @@ Uses Dos,MNeT,Crt,Configrt,General,Subs1,Windows,
      Subs2,TextRet,Flags,Mainr1,Mainr2,UserRet;
 
 Type ConfRec = Record
-       Name,Password:Lstr;
-       Flags:String[26];
-       Minlevel,Maxlevel:integer;
-       OpenTime,CloseTime:Sstr;
+       Name,Password:Lstr;  { +0x00 Name and password in ConfRec }
+       Flags:String[26];  { Flags in ConfRec }
+       Minlevel,Maxlevel:integer;  { Minlevel and maxlevel in ConfRec }
+       OpenTime,CloseTime:Sstr;  { Open time and close time in ConfRec }
      End;
 
+{ Update Name and DefYes during TextToFile. }
 Procedure TextToFile(Txt,Mail : Sstr; Sector:Longint; Title,SendTo,From:Mstr);
-VAR T:Text;
-    Name:Lstr;
+VAR T:Text;  { File opened using Name }
+    Name:Lstr;  { Name for TextToFile }
     X:Byte;
-    M:Message;
+    M:Message;  { M for TextToFile }
 Begin
   ReloadText(Txt,Mail,Sector,M);
   WriteStr(^M^R'Save to what filename? *');
@@ -652,18 +654,20 @@ End;
 
 *)
 
+{ Change conference and update Message. }
 Procedure ChangeConf(Msg:Boolean; Force:Byte);
 
 Const Names : Array[0..1] Of String[8] = ('XFERCONF','MSGCONF');
 
-Var CurFile,Auto,NoInpt:Sstr;
+Var CurFile,Auto,NoInpt:Sstr;  { Current file, auto and no inpt for ChangeConf }
     K : Byte;
-    ConRec : ConfRec;
-    ConFile : File Of ConfRec;
-    Ok, Message, ANSi : Boolean;
-    OkSet, PWSet : Set Of Byte;
-    Total : Byte;
+    ConRec : ConfRec;  { Data written to Confile }
+    ConFile : File Of ConfRec;  { File opened using Cfg.DataDir }
+    Ok, Message, ANSi : Boolean;  { Ok, message and an si flag for ChangeConf }
+    OkSet, PWSet : Set Of Byte;  { Ok set and pw set for ChangeConf }
+    Total : Byte;  { Total for ChangeConf }
 
+    { Call ListingFile for ChangeConf. }
     Procedure Display( K : Byte);
     Begin
       If Ansi
@@ -677,6 +681,7 @@ Var CurFile,Auto,NoInpt:Sstr;
       ListingFile(Cfg.TextFileDir + Names[Ord(Message)] + '.MID',False);
     End;
 
+    { Update Dots for ChangeConf. }
     Function ConfPassword(Password:Mstr) : Boolean;
     Begin
       Writeln(^M^R'A Password is required for Conference ['^A+Strr(K)+^R']');
@@ -691,6 +696,7 @@ Var CurFile,Auto,NoInpt:Sstr;
         Else ConfPassword := True;
     End;
 
+    { Update MsgConf and Urec.DefMsgConf for ChangeConf. }
     Procedure Assign_Conference;
     Begin
       Sr.C[1] := 'NA'; Sr.S[1] := ConRec.Name;
@@ -713,6 +719,7 @@ Var CurFile,Auto,NoInpt:Sstr;
       End
     End;
 
+    { List conferences and update PwSet. }
     Procedure ListConferences;
     Var K : Byte;
     Begin
@@ -865,6 +872,7 @@ Begin
   Close(ConFile);
 End;
 
+{ Update NoBreak during DemonRaid. }
 Procedure DemonRaid(M:Mstr; Take:Integer; VAR I:Integer);
 Var X,Y : Byte;
 Begin
@@ -888,6 +896,7 @@ Begin
   NoBreak := False;
 End;
 
+{ Open node record using MULTNODE.DAT. }
 Procedure OpenNodeRec;
 Const DefRec : MultiNodeRec = (Name:'[ Open Line ]';Status:'Waiting For Call';
                                AC:'N/A';Baud:'None');
@@ -902,6 +911,7 @@ Begin
   End;
 End;
 
+{ Call Ansicls and Load_XyRec from ConfigFileListings. }
 Procedure ConfigFileListings;
 
 Const Sizes : Array[1..8] Of Byte = (8,6,7,6,48,12,4,20);
@@ -909,27 +919,29 @@ Const Sizes : Array[1..8] Of Byte = (8,6,7,6,48,12,4,20);
 Type ScreenCords = Array[1..2] Of Byte;
 
      XyRec = Record
-       Mark : Array[1..8] Of ScreenCords;
-       MarkChar,UnMarkChar : Char;
-       Num_Used,
-       Example,
-       Prompt : ScreenCords;
-       Mark_Hi,
-       Mark_Lo,
-       Example_Col,
-       Num_Used_Col : Byte;
+       Mark : Array[1..8] Of ScreenCords;  { +0x00 Mark entries in XyRec }
+       MarkChar,UnMarkChar : Char;  { Mark character and un mark character in XyRec }
+       Num_Used,  { Number used in XyRec }
+       Example,  { Example in XyRec }
+       Prompt : ScreenCords;  { Prompt in XyRec }
+       Mark_Hi,  { Mark hi in XyRec }
+       Mark_Lo,  { Mark lo in XyRec }
+       Example_Col,  { Example column in XyRec }
+       Num_Used_Col : Byte;  { Number used column in XyRec }
      End;
 
 Var K    : Char;
     I, X : Byte;
-    Done : Boolean;
-    Xy : XyRec;
+    Done : Boolean;  { Signals completion of the loop }
+    Xy : XyRec;  { Working XyRec record }
 
+  { Load xy record and update Xy.UnMarkChar. }
   Procedure Load_XyRec;
   Const Name = 'CONFIG_F.NFO';
-  Var T : Text;
+  Var T : Text;  { File opened using Cfg.TextFileDir }
       S : String;
 
+      { Handle AssignXy using Temp and Valu. }
       Procedure AssignXy(VAR What : ScreenCords);
       Var X,Y:Byte;
           Temp:Sstr;
@@ -949,8 +961,9 @@ Var K    : Char;
         What[2] := Y;
       End;
 
+      { Update Len and What for Load_XyRec. }
       Procedure Assign_Color(VAR What : Byte);
-      Var X,Len : Byte;
+      Var X,Len : Byte;  { X and length for Assign_Color }
       Begin
         Len := Length(S);
         For X := Len Downto 1
@@ -994,9 +1007,11 @@ Var K    : Char;
     TextClose(T);
   End;
 
+  { Update line using GoXy. }
   Procedure UpdateLine;
-  Var Line : Lstr;
+  Var Line : Lstr;  { Data written to Direct }
 
+    { Update Line for UpdateLine. }
     Procedure Add(S : Lstr);
     Begin
       Line := Line + S;
@@ -1026,11 +1041,13 @@ Var K    : Char;
     Write(Direct,Line);
   End;
 
+  { Draw file lister using PrintFile. }
   Procedure DrawFileLister;
   Begin
    PrintFile(Cfg.TextFileDir + 'CONFIG_F.ANS');
   End;
 
+  { Update number used using GoXy. }
   Procedure Update_Num_Used;
   Begin
     If Xy.Num_Used[1] < 1
@@ -1042,6 +1059,7 @@ Var K    : Char;
       Else Write(Strr(i));
   End;
 
+  { Call AnsiColor and GoXy for ConfigFileListings. }
   Procedure PlaceBlocks;
   Var i:byte;
   Begin
@@ -1054,6 +1072,7 @@ Var K    : Char;
     End;
   End;
 
+  { Evaluate Calculate using Sizes. }
   Function Calculate : Boolean;
   Var O : Byte;
   Begin
@@ -1064,6 +1083,7 @@ Var K    : Char;
      Then Calculate := False;
   End;
 
+  { Call GoXy and AnsiColor for ConfigFileListings. }
   Procedure Alternate(VAR B:Boolean; X : Byte);
   Begin
     If (I > 77) And (B)
@@ -1078,6 +1098,7 @@ Var K    : Char;
       Else Write(Direct,Xy.UnMarkChar);
   End;
 
+  { Add emup. }
   Procedure Addemup;
   Var a,b:byte;
   Begin
@@ -1138,11 +1159,13 @@ Begin
   WriteUrec;
 End;
 
+{ Add auto sig and update Last. }
 Procedure Add_Auto_Sig;
-Var A : AutoSig;
-    Last,X : Byte;
-    Me : Message;
+Var A : AutoSig;  { A for Add_Auto_Sig }
+    Last,X : Byte;  { Last and x for Add_Auto_Sig }
+    Me : Message;  { Me for Add_Auto_Sig }
 
+    { Update Me.Title and Me.Anon for Add_Auto_Sig. }
     Procedure Redo_Sig;
     Var T : Longint;
     Begin
@@ -1168,6 +1191,7 @@ Var A : AutoSig;
       OkForTitle := True;
     End;
 
+    { Update Urec.AutoSig for Add_Auto_Sig. }
     Procedure Nuke_Sig;
     Begin
       If Urec.AutoSig > -1
@@ -1209,9 +1233,11 @@ Begin
   Until (HungUpOn) or (Upcase(Inpt[1]) = 'Q');
 End;
 
+{ Choose emulation using EMULATE.DAT and EMULATE.ANS. }
 Procedure Pick_Emulation;
 Var X : Byte;
 
+  { Return actual loc using NRead. }
   Function Return_Actual_Loc(X:Byte) : Byte;
   Var T : Byte;
   Begin

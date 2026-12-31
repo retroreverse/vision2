@@ -17,10 +17,11 @@ Implementation
 
 Uses Dos, MNET, GenSubs, ConfigRT, Subs1, Subs2, UserRet, File0, File1;
 
+  { Display the available file areas. }
   Procedure ListAreas;
-  Var A : Arearec;
-      Cnt,OldArea,X : Integer;
-      Total : Word;
+  Var A : Arearec;  { Working Arearec record }
+      Cnt,OldArea,X : Integer;  { Count, old area and x for ListAreas }
+      Total : Word;  { Total for ListAreas }
   Begin
     OldArea := CurArea;
     Total   := 0;
@@ -50,11 +51,13 @@ Uses Dos, MNET, GenSubs, ConfigRT, Subs1, Subs2, UserRet, File0, File1;
     SetArea(OldArea,False);
   End;
 
+  { Remove file and update DefYES. }
   Procedure RemoveFile(N       : Integer;    { # to Nuke }
                        Confirm : Boolean;    { Confim Each Delection }
                        Delete  : AskType;    { Delete, Yes/No/Ask }
                        Gock    : AskType);   { Ask to Remove User Credit }
 
+     { Count the lines in the listing. }
      Function Total_Lines (B : BigDescrip) : Byte;
      Var X : Byte;
      Begin
@@ -66,12 +69,13 @@ Uses Dos, MNET, GenSubs, ConfigRT, Subs1, Subs2, UserRet, File0, File1;
        Total_Lines := X;
      End;
 
-  Var CNT,UN,X : Integer;
-      U : UserRec;
-      Nuke : Boolean;
-      F : File;
-      Orig : AnySTR;
+  Var CNT,UN,X : Integer;  { Count, un and x for Total_Lines }
+      U : UserRec;  { Working UserRec record }
+      Nuke : Boolean;  { Nuke flag for Total_Lines }
+      F : File;  { Binary file handle for Total_Lines }
+      Orig : AnySTR;  { Orig for Total_Lines }
 
+    { Prompt for delete query and update DefYes. }
     Procedure AskDeleteQuery;
     Begin
       If Gock = Leave

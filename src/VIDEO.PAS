@@ -1,3 +1,4 @@
+{ Screen capture and positioned text. }
 Unit ViDEO;
 
 Interface
@@ -6,20 +7,20 @@ Uses Dos, Crt;
 
 Type
   ScreenChars = Record
-    Ch : Char;
-    At : Byte;
+    Ch : Char;  { +0x00 Character in ScreenChars }
+    At : Byte;  { At in ScreenChars }
   End;
 
   Screens = Record
-    Position : Array[1..25,1..80] of ScreenChars;
-    X,Y : Byte;
+    Position : Array[1..25,1..80] of ScreenChars;  { +0x00 Position entries in Screens }
+    X,Y : Byte;  { X and y in Screens }
   End;
 
   ScreenType = (Mono,Color);
 
 Var
-  SType : ScreenType;
-  VidSeg : Word;
+  SType : ScreenType;  { S type in VIDEO }
+  VidSeg : Word;  { Vid seg in VIDEO }
 
 Procedure ShowScreen(var source, video; length : word);
 Procedure GetScreen(var video,source; length: word);
@@ -40,9 +41,10 @@ Procedure CursorBig;
 Implementation
 
 Var
-  Regs : Registers;
-  Vid  : Pointer;
+  Regs : Registers;  { Regs in VIDEO }
+  Vid  : Pointer;  { Pointer to vid storage }
 
+{ Show screen and update Length. }
 Procedure ShowScreen(Var Source, Video; Length : Word);
 Begin
   If SType = Color Then
@@ -56,6 +58,7 @@ Begin
   End
 End;
 
+{ Retrieve screen and update Length. }
 Procedure GetScreen(Var Video, Source; Length : Word);
 Begin
   If SType = Color Then
@@ -68,10 +71,11 @@ Begin
   End
 End;
 
+{ Update Offset and Vid during XYString. }
 Procedure XYString(X,Y : Byte; S:String; FG,BG:Byte);
 Var Sa : Array[1..255] Of Record
-      Ch : Char;
-      At : Byte;
+      Ch : Char;  { +0x00 Character in VIDEO }
+      At : Byte;  { At in VIDEO }
     End;
     B,I : Byte;
     Offset : Word;
@@ -87,18 +91,21 @@ Begin
   ShowScreen(Sa,Vid^,Length(s));
 End;
 
+{ Read scr using GetScreen. }
 Procedure ReadScr(Var S);
 Begin
   Vid := Ptr(VidSeg,0);
   GetScreen(Vid^,S,2000);
 End;
 
+{ Write scr using ShowScreen. }
 Procedure WriteScr(Var S);
 Begin
   Vid := Ptr(Vidseg,0);
   ShowScreen(S,Vid^,2000);
 End;
 
+{ Call XYString from HorStr. }
 Procedure HorStr(X,Y,Len : Byte; fg,bg : byte; ch : char);
 Var I : Byte;
 Begin
@@ -109,6 +116,7 @@ Begin
   End
 End;
 
+{ Call XYString from Verstr. }
 Procedure Verstr(x,y,len,fg,bg : byte;ch : char);
 Var I : Byte;
 Begin
@@ -119,6 +127,7 @@ Begin
   End
 End;
 
+{ Call HorStr and VerStr from Box. }
 Procedure Box(x1,y1,x2,y2 : byte; fg,bg : byte);
 Begin
   If (x1<1) or (x2>80) or (y1<1) or (y2>25) or ((x2 -x1)<2) or ((y2-y1)<2)
@@ -133,6 +142,7 @@ Begin
   HorStr(x1+1,y2,x2-x1-1,fg,bg,#205);
 End;
 
+{ Center the supplied text within the available width. }
 Procedure Center(Y : Byte; St : String; Fg,Bg : Byte);
 Var X : Byte;
 Begin
@@ -140,8 +150,9 @@ Begin
   XYString(x,y,st,fg,bg);
 End;
 
+{ Call Center and Box from BoxString. }
 Procedure BoxString(y:byte;st : string;fg,bg : byte);
-Var x1,y1,x2,y2 : Byte;
+Var x1,y1,x2,y2 : Byte;  { X1, y1, x2 and y2 for BoxString }
 Begin
   Center(y,st,fg,bg);
   x1 := 40-(length(st) div 2)-2;
@@ -151,8 +162,9 @@ Begin
   Box(x1,y1,x2,y2,fg,bg);
 End;
 
+{ Fill screen. }
 Procedure FillScreen(var sc : screens;s : string;x,y,fg,bg : byte);
-Var I,Atx : Byte;
+Var I,Atx : Byte;  { I and atx for FillScreen }
 Begin
   Atx := fg or (bg shl 4);
   For I := 1 To Length(s) Do
@@ -170,8 +182,9 @@ Begin
   End
 End;
 
+{ Fill screen c and update Color. }
 Procedure FillScreenC(Var Sc : Screens; Fill : Char; Fg,Bg : Byte);
-Var Color,X,Y : Byte;
+Var Color,X,Y : Byte;  { Color, x and y for FillScreenC }
 Begin
   Color := FG Or (BG Shl 4);
   For Y := 1 to 25
@@ -181,6 +194,7 @@ Begin
     End;
 End;
 
+{ Hide the cursor. }
 Procedure CursorOff;
 Begin
   Fillchar(Regs,Sizeof(Regs),0);
@@ -193,6 +207,7 @@ Begin
   Intr($10,Regs);
 End;
 
+{ Select the smaller cursor shape. }
 Procedure CursorSmall;
 Begin
   Fillchar(Regs,Sizeof(Regs),0);
@@ -208,6 +223,7 @@ Begin
   Intr($10,regs);
 End;
 
+{ Select a large cursor shape. }
 Procedure CursorBig;
 Begin
   FillChar(Regs,SizeOf(Regs),0);

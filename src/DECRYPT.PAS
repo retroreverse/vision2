@@ -1,23 +1,25 @@
+{ File decoding utility. }
 {$M 10024,0,0}
 
 program decrypt;
 
 uses dos, myio, crc32, crt;
 
-var regfile   : file of byte;
-    sysopname : string;
-    boardname : string;
-    savefile  : string;
-    crc,
-    namecrc,
-    bbscrc    : longint;
-    usedbytes : array[0..$0400] of boolean;
+var regfile   : file of byte;  { File of byte records }
+    sysopname : string;  { Sysopname in DECRYPT }
+    boardname : string;  { Boardname in DECRYPT }
+    savefile  : string;  { Savefile in DECRYPT }
+    crc,  { CRC for DECRYPT }
+    namecrc,  { Namecrc for DECRYPT }
+    bbscrc    : longint;  { Bbscrc in DECRYPT }
+    usedbytes : array[0..$0400] of boolean;  { Usedbytes table }
 
 const title = 'ViSiON/2 Registration Utility v1.2á';
 
+{ Access REGDATA.KEY. }
 procedure decrypt_file;
-var where : word;
-    sysop, bbs : string;
+var where : word;  { Record position for regfile }
+    sysop, bbs : string;  { Sysop and BBS for decrypt_file }
     k : byte;
     x : byte;
     c : char;

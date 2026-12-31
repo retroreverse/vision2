@@ -1,3 +1,4 @@
+{ Overlay environment setup. }
 Unit OvrCall;
 {$O+,F+}
 
@@ -7,7 +8,7 @@ Uses Dos, Crt, Overlay, Configrt;
 
 Implementation
 
-Var X : Byte;
+Var X : Byte;  { X in OVRCALL }
 Begin
   For x := 1 to EnvCount Do
     If Copy(ParamStr(x),1,2) = '/$'

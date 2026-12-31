@@ -1,11 +1,12 @@
+{ Configuration file maintenance. }
 Program LameConvert;
 
 Type Ttype = Array[1..2] Of Byte;
 
-Var F : File Of Byte;
-    B : Byte;
-    Baud : Word;
-    TT : TType Absolute Baud;
+Var F : File Of Byte;  { File of Byte records }
+    B : Byte;  { B in FIXCFG }
+    Baud : Word;  { Serial connection speed }
+    TT : TType Absolute Baud;  { Tt in FIXCFG }
 
 Begin
   Assign(F,'CONFIG.BBS');

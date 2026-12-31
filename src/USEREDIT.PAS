@@ -1,3 +1,5 @@
+{ Draw user edit using UnCrunch. }
+{ User account editing. }
 Procedure DrawUserEdit;
 const
   IMAGEDATA_WIDTH=80;

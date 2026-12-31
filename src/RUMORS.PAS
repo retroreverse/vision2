@@ -1,3 +1,4 @@
+{ Rumor file access and display. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+,O+ }
 {$M 65500,0,0 }
 
@@ -22,13 +23,14 @@ implementation
 uses crt,dos,MNeT,gentypes,configrt,modem,statret,
      gensubs,subs1,windows,mainr1,subsovr,overret1,subs2;
 
+{ Access BIRTHDAY.TOP and BIRTHDAY.MID. }
 Procedure ThisDay;
 Label Next;                             { <- how shitty of me }
 Const Mons : Array[1..12] Of String[3] =
     ('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
-Var F : Text;
-    OldB, B, S, D : Mstr;
-    A, L : Lstr;
+Var F : Text;  { File opened using cfg.datadir }
+    OldB, B, S, D : Mstr;  { Old b, b, s and d for ThisDay }
+    A, L : Lstr;  { A and l for ThisDay }
 Begin
 
   D := TDateStr(Now);
@@ -114,12 +116,14 @@ Begin
   End;
   End;
 
+  { Update Stay and Buflen during Infoforms. }
   Procedure Infoforms;
   Label Start;
   Var I:Byte;
       K:Char;
-      Done,Stay:Boolean;
+      Done,Stay:Boolean;  { Done and stay flag for Infoforms }
 
+      { Write a line for Infoforms. }
       Function AllDone : Boolean;
       Var I : Byte;
       Begin
@@ -138,9 +142,10 @@ Begin
         End
       End;
 
+      { Show forms using FORMS.TOP and FORMS.MID. }
       Procedure ShowForms;
       Var i:Byte;
-          Head:Boolean;
+          Head:Boolean;  { Head flag for ShowForms }
       Begin
       Head:=True;
       AnsiCls;
@@ -209,16 +214,19 @@ Begin
       End;
   End;
 
+  { Count the stored rumors. }
   function numrumors:integer;
   begin
     numrumors:=filesize(rfile)
   end;
 
+  { Position the rumor file at the selected record. }
   procedure seekrfile (n:integer);
   begin
     seek (rfile,n-1)
   end;
 
+  { Open rfile using RUMORS.DAT. }
   procedure openrfile;
   var n:integer;
   begin
@@ -232,12 +240,13 @@ Begin
     end
   end;
 
+  { List rumors using ansireset. }
   procedure listrumors;
   var cnt:integer;
       b:boolean;
-      n1,n2:integer;
+      n1,n2:integer;  { N1 and n2 for listrumors }
       K:Char;
-      r:rumorrec;
+      r:rumorrec;  { Working rumorrec record }
   begin
     writeln;
     ansireset;
@@ -299,9 +308,10 @@ Begin
     if b then writehdr (^R'There are no rumors. ('^S'A'^R')dd one!')
   end;
 
+  { Retrieve rnum using listrumors. }
   function getrnum (txt:mstr):integer;
-  var n:integer;
-      r:rumorrec;
+  var n:integer;  { Result of valu }
+      r:rumorrec;  { Data read from rfile }
   begin
     getrnum:=0;
     repeat
@@ -325,8 +335,9 @@ Begin
     until hungupon
   end;
 
+{ Show rumor using seekrfile. }
 procedure showrumor (n:integer);
-var rr:rumorrec;
+var rr:rumorrec;  { Working rumorrec record }
 begin
    seekrfile (n);
    NRead (rfile,rr);
@@ -338,17 +349,19 @@ begin
    ansireset;
 end;
 
+  { Add rumor and update apecks.title. }
   procedure addrumor;
-  var x,b:boolean;
-      y,t:text;
-      cdir,cddir:lstr;
+  var x,b:boolean;  { X and b flag for addrumor }
+      y,t:text;  { Text stream for addrumor }
+      cdir,cddir:lstr;  { Cdir and cddir for addrumor }
       n:integer;
       z:anystr;
-      apecks:rumorrec;
+      apecks:rumorrec;  { Working rumorrec record }
 
+  { Call seekrfile and NRead for addrumor. }
   function matchtitle (f:sstr):integer;
   var cnt:integer;
-      monark:rumorrec;
+      monark:rumorrec;  { Working rumorrec record }
   begin
     for cnt:=1 to numrumors do begin
       seekrfile (cnt);
@@ -417,10 +430,11 @@ end;
     end;
   end;
 
+  { Delete rumor using seekrfile. }
   procedure deleterumor;
-  var cnt,n:integer;
-      f:file;
-      r:rumorrec;
+  var cnt,n:integer;  { Count and n for deleterumor }
+      f:file;  { Binary file handle for deleterumor }
+      r:rumorrec;  { Working rumorrec record }
   begin
     n:=getrnum ('Delete');
     if n=0 then exit;
@@ -450,6 +464,7 @@ end;
 
   Const BeenAborted : Boolean = False;
 
+  { Compute xpressed or hungupon for the caller. }
   function aborted:boolean;
   begin
     if beenaborted then begin
@@ -463,10 +478,11 @@ end;
     end
   end;
 
+  { Call writehdr and seekrfile from rumorsnewscan. }
   procedure rumorsnewscan;
-  var first,cnt:integer;
+  var first,cnt:integer;  { First and count for rumorsnewscan }
       nd:boolean;
-      re:rumorrec;
+      re:rumorrec;  { Working rumorrec record }
   begin
     writehdr ('Rumors Newscan');
     if numrumors<1 then exit;
@@ -490,11 +506,12 @@ end;
     end;
   end;
 
+  { Search fortext and update mixmasterfag. }
   procedure searchfortext;
   var x:integer;
-      mixmasterfag:boolean;
+      mixmasterfag:boolean;  { Mixmasterfag flag for searchfortext }
       s:anystr;
-      rr:rumorrec;
+      rr:rumorrec;  { Working rumorrec record }
   begin
    if numrumors<1 then begin
     writeln (^M'No Rumors Exist!'^M);
@@ -533,6 +550,7 @@ end;
    end;
   end;
 
+  { Initialize rumors using OpenRFile. }
   Function Init_Rumors : Boolean;
   Begin
     Init_Rumors := True;

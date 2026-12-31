@@ -1,3 +1,4 @@
+{ File area record conversion. }
 {$M $5555,0,0}
 {$I- V-}
 
@@ -6,37 +7,38 @@ Program FileFix;
 Uses Dos, Crt, GenTypes, ConfigRt, General;
 
 Type OldUDRec = Record
-       Sentby,
-       Password,
-       Sendto : Mstr;
-       When,
-       WhenRated : Longint;
-       Group,
-       Filename : Sstr;
-       Path : String[50];
-       Points : Integer;
-       FileSize : Longint;
-       Descrip : BigDescrip;
-       DownLoaded : Integer;
-       Crash,
-       Newfile,
-       SpecialFile,
-       Return : Boolean
+       Sentby,  { Sentby in OldUDRec }
+       Password,  { Password in OldUDRec }
+       Sendto : Mstr;  { Intended recipient }
+       When,  { When in OldUDRec }
+       WhenRated : Longint;  { When rated in OldUDRec }
+       Group,  { Group in OldUDRec }
+       Filename : Sstr;  { Filename in OldUDRec }
+       Path : String[50];  { Path in OldUDRec }
+       Points : Integer;  { Points in OldUDRec }
+       FileSize : Longint;  { Length of the file in bytes }
+       Descrip : BigDescrip;  { Descrip in OldUDRec }
+       DownLoaded : Integer;  { Down loaded in OldUDRec }
+       Crash,  { Crash in OldUDRec }
+       Newfile,  { Newfile in OldUDRec }
+       SpecialFile,  { Special file in OldUDRec }
+       Return : Boolean  { Return flag in OldUDRec }
      End;
 
 Var
-  OldFile : File Of OldUDRec;
-  NewFile : File Of UDRec;
-  AFile   : File of AreaRec;
-  IFile   : File of UDIndexREC;
-  Area    : AreaRec;
-  Old     : OldUDRec;
-  New     : UDRec;
-  Index   : UDIndexREC;
-  X,Y     : Byte;
+  OldFile : File Of OldUDRec;  { File of OldUDRec records }
+  NewFile : File Of UDRec;  { File of UDRec records }
+  AFile   : File of AreaRec;  { File of AreaRec records }
+  IFile   : File of UDIndexREC;  { File of UDIndexREC records }
+  Area    : AreaRec;  { Working AreaRec record }
+  Old     : OldUDRec;  { Working OldUDRec record }
+  New     : UDRec;  { Working UDRec record }
+  Index   : UDIndexREC;  { Working UDIndexREC record }
+  X,Y     : Byte;  { X and y }
 
+  { Convert the selected file area to the new record layout. }
   Procedure Convert_Area(Which,Conf : Byte);
-  Var F : File;
+  Var F : File;  { File opened using Cfg.DataDir }
       X : WORD;
       I : Word;
   Begin

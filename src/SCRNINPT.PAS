@@ -11,7 +11,7 @@ uses dos,crt,
      scrnunit;
 
 var scrnin:text;         { For input }
-    buflen:integer;
+    buflen:integer;  { Buflen in SCRNINPT }
 
 
 procedure setinputregion (left,right,line:integer);
@@ -20,12 +20,13 @@ procedure setinputcolor (attr:integer);
 
 implementation
 
-var scrninbuf:array [0..257] of char;
-    x1,x2,y:integer;
-    oldinput:string;
+var scrninbuf:array [0..257] of char;  { Scrninbuf table }
+    x1,x2,y:integer;  { X1, x2 and y }
+    oldinput:string;  { Oldinput in SCRNINPT }
 
 {$F+}
 
+{ Provide a placeholder entry point for SCRNINPT. }
 function donothing (var t:textrec):integer;
 begin
 {  t.bufend:=0;
@@ -33,15 +34,17 @@ begin
   donothing:=0
 end;
 
+{ Update wid and buflen during scrninchars. }
 function scrninchars (var t:textrec):integer;
 var s:string;
-    len:byte absolute s;
-    cx,lx,wid:integer;
+    len:byte absolute s;  { Length for scrninchars }
+    cx,lx,wid:integer;  { Cx, lx and wid for scrninchars }
     k:char;
-    tracking:boolean;
+    tracking:boolean;  { Tracking flag for scrninchars }
 
 const letters:set of char=['A'..'Z','a'..'z'];
 
+  { Call movecsr for scrninchars. }
   procedure drawit;
   var cnt:integer;
   begin
@@ -52,6 +55,7 @@ const letters:set of char=['A'..'Z','a'..'z'];
     movecsr
   end;
 
+  { Handle insert using buflen and copy. }
   procedure insert (k:char);
   begin
     if len>=buflen then exit;
@@ -59,11 +63,13 @@ const letters:set of char=['A'..'Z','a'..'z'];
     cx:=cx+1
   end;
 
+  { Handle del using copy. }
   procedure del;
   begin
     if cx<=len then s:=copy(s,1,cx-1)+copy(s,cx+1,255)
   end;
 
+  { Move back over the preceding character. }
   procedure backspace;
   begin
     if cx>1 then begin
@@ -72,6 +78,7 @@ const letters:set of char=['A'..'Z','a'..'z'];
     end
   end;
 
+  { Move to the preceding word. }
   procedure wordleft;
   begin
     if cx=1 then exit;
@@ -80,6 +87,7 @@ const letters:set of char=['A'..'Z','a'..'z'];
       cx:=cx-1
   end;
 
+  { Advance to the next word. }
   procedure wordright;
   begin
     if cx>len then exit;
@@ -88,12 +96,14 @@ const letters:set of char=['A'..'Z','a'..'z'];
       cx:=cx+1;
   end;
 
+  { Delete the word at the cursor. }
   procedure delword;
   begin
     while (cx<=len) and (s[cx] in letters) do del;
     while (cx<=len) and (not (s[cx] in letters)) do del
   end;
 
+  { Update len for scrninchars. }
   procedure extended (key:integer);
   begin
     case key of
@@ -108,6 +118,7 @@ const letters:set of char=['A'..'Z','a'..'z'];
     end
   end;
 
+  { Update len for scrninchars. }
   procedure normal (k:char);
   begin
     case ord(k) of
@@ -160,6 +171,7 @@ end;
 
 {$F+}
 
+{ Set inputregion. }
 procedure setinputregion (left,right,line:integer);
 begin
   x1:=left;
@@ -167,11 +179,13 @@ begin
   y:=line
 end;
 
+{ Set defaultinput and update oldinput. }
 procedure setdefaultinput (x:string);
 begin
   oldinput:=x
 end;
 
+{ Set inputcolor. }
 procedure setinputcolor (attr:integer);
 begin
   curwindowptr^.inputcolor:=attr

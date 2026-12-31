@@ -1,3 +1,4 @@
+{ Transfer log viewer. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+,O+ }
 
 unit Viewer;
@@ -16,9 +17,10 @@ procedure addzipcomment(pathname:lstr;path,name:mstr);
 
 implementation
 
+{ List xmodem using Header. }
 Procedure listxmodem;
   Var cnt:Integer;
-    u:userrec;
+    u:userrec;  { Data read from ufile }
   Begin
     Seek(ufile,1);
     Header('Name                          Lvl Pts       ');
@@ -34,6 +36,7 @@ Procedure listxmodem;
     End
   End;
 
+{ List help using WriteHdr. }
 Procedure ListHelp;
 Begin
   Writeln;
@@ -62,8 +65,9 @@ Begin
   HoldScreen;
 End;
 
+{ View trans log using HoldScreen. }
 Procedure ViewTransLog;
-VAR T:Text;
+VAR T:Text;  { File opened using Cfg.DATADIR }
     B:Byte;
     S:String;
 Begin
@@ -86,12 +90,14 @@ Begin
  TextClose(T);
 End;
 
+{ Update fse and Fse during AdDSZLog. }
 Procedure AdDSZLog(Cps : Sstr; FName : Sstr; Send : Boolean; Size : Longint);
-var f:file of byte;
-     t:text;
-     fse:longint;
-     A,B,C:Sstr;
+var f:file of byte;  { File opened using cfg.DATADir }
+     t:text;  { File opened using Cfg.DATADIR }
+     fse:longint;  { Fse from filesize }
+     A,B,C:Sstr;  { A, b and c for AdDSZLog }
 
+{ Write top. }
 Procedure WriteTop;
 Begin
   Assign(t,cfg.DATADIR+'Trans.'+Strr(FileConf));
@@ -170,6 +176,7 @@ end;
 
 *)
 
+   { Leave the caller state unchanged in this empty hook. }
    procedure addzipcomment(pathname:lstr; path,name:mstr);
     begin
     end;

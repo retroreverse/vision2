@@ -7,6 +7,7 @@ Interface
 Uses MNeT,Crt,DosMem,PAvt0,Windows,Gentypes,Modem,Configrt,Gensubs,
      Subs1,subs2,userret,textret,flags,mainr1;
 
+{ Update NoBreak during Boxit. }
 Procedure Boxit(a,b,c,d:integer); { a = starting y pos. }
 var cnt,tmp:integer;              { b = starting x pos. }
 begin                             { c = # of chars across }
@@ -31,19 +32,21 @@ begin                             { c = # of chars across }
   NoBreak := False;
 End;
 
+{ View top ten and update Break. }
 Procedure ViewTopTen(Which:Byte);
 Type HighestPCR=record
-        Name:mstr;
-        PCR:longint;
+        Name:mstr;  { +0x00 Name in HighestPCR }
+        PCR:longint;  { Pcr in HighestPCR }
      end;
 
     Tp=Array[1..10] of HighestPCR;
 
 Var I:Byte;
-    TopTen:File of Tp;
-    TT:Tp;
+    TopTen:File of Tp;  { File of Tp records }
+    TT:Tp;  { Tt for ViewTopTen }
     B:Boolean;
 
+    { Read top ten using TOPTEN.DAT. }
     Procedure ReadTopTen(What:Byte);
     Begin
       FillChar(Tt,SizeOf(tt),0);
@@ -54,14 +57,16 @@ Var I:Byte;
       Close(TopTen)
     End;
 
+    { Show something using ReadTopTen. }
     Procedure ShowSomething(T:Byte; ToSay,Header:Mstr);
-    Var Cnt,R:Integer;
+    Var Cnt,R:Integer;  { Count and r for ShowSomething }
 
+     { Show stats and update Save. }
      Procedure ShowStats;
-     Var F : Text;
+     Var F : Text;  { File opened using Cfg.TextFileDir }
          K : Char;
-         C : String[2];
-         Save : Byte;
+         C : String[2];  { C for ShowStats }
+         Save : Byte;  { Save from Valu }
      Begin
        Assign(F,Cfg.TextFileDir+'TOPTEN'+Strr(T)+'.ANS');
        Reset(F);
@@ -116,6 +121,7 @@ Var I:Byte;
        TextClose(F);
      End;
 
+     { Update LineCount for ShowSomething. }
      Procedure Normal;
      Var X, A : Byte;
      Begin
@@ -134,6 +140,7 @@ Var I:Byte;
        ListingFile(Cfg.TextFileDir + 'TOPFIVE.' + Strr(T) + 'B',False);
      End;
 
+     { Call TabUl and AnsiColor for ShowSomething. }
      Procedure Box;
      Var Cnt:Byte;
      Begin
@@ -159,6 +166,7 @@ Var I:Byte;
        Writeln(^M);
      End;
 
+     { Call AnsiColor and TabUl for ShowSomething. }
      Procedure ShadowBox;
      Var Cnt:Byte;
      Begin
@@ -239,6 +247,7 @@ Begin
     HoldScreen;
 End;
 
+{ View which and update NoBreak. }
 Procedure ViewWhich;
 VAR K:Char;
     i:Byte;
@@ -271,19 +280,22 @@ Begin
   NoBreak:=False;
 End;
 
+{ Update Quoting.Title and Quoting.From during QuoteMessage. }
 Procedure QuoteMessage(M:Integer);  {Quoting Stuff; Written July 16 92}
 var b:bulrec;                       {Note: Qptr^ is intialized here, BUT}
     Me : Message;                   {must be disposed in ansiedit if <> Nil}
-    Str:AnyStr;
-    A,start,finish,i,wo:byte;
+    Str:AnyStr;  { String for QuoteMessage }
+    A,start,finish,i,wo:byte;  { A, start, finish, i and wo for QuoteMessage }
     k:char;
 
+   { Retrieve brec using NRead. }
    procedure getbrec(mess:integer);
    begin
      seek (bfile,mess-1);
      NRead (bfile,b); che
    end;
 
+   { Call Delete for QuoteMessage. }
    Function Filter(S:AnyStr):AnyStr;
    Var i:byte;
    Begin
@@ -307,9 +319,10 @@ var b:bulrec;                       {Note: Qptr^ is intialized here, BUT}
      Filter := S;
    End;
 
+   { Format one line as a quotation. }
    Function QuoteLine(Line:Lstr):Lstr;
    Var I,T,F : Byte;
-       L,Temp : Lstr;
+       L,Temp : Lstr;  { L and temporary for QuoteLine }
    Begin
      i:=0;
      Temp:='';
@@ -332,6 +345,7 @@ var b:bulrec;                       {Note: Qptr^ is intialized here, BUT}
     QuoteLine:=Temp;
   End;
 
+  { Advance the counter for QuoteMessage. }
   Procedure Quote(Start,Finish:Byte);
   Var a,i:Byte;
   Begin
@@ -443,9 +457,10 @@ Begin
   Exit :
 End;
 
+{ Show userstats using AnsiCls. }
 procedure showuserstats(u:userrec);
-var knter:integer;
-    tpstr:lstr;
+var knter:integer;  { Knter for showuserstats }
+    tpstr:lstr;  { Tpstr for showuserstats }
 begin
   AnsiCls;
   BoxIt(1,1,79,5);
@@ -495,8 +510,9 @@ begin
   {HoldScreen;}
 end;
 
+{ Edit user and update inpt. }
 procedure edituser (eunum:integer);
-var eurec:userrec;
+var eurec:userrec;  { Data read from ufile }
     ca:integer;
     k:char;
 
@@ -505,9 +521,10 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
         ('File Menu','Message Menu','Voting',
          'E-mail Menu','Doors','Main Menu');
 
+  { Update SysOp for edituser. }
   Procedure SysOpOf;
-  Var C:ConfigType;
-      SysOp:Boolean;
+  Var C:ConfigType;  { Index into SectionNames }
+      SysOp:Boolean;  { Sys op flag for SysOpOf }
   Begin
    SysOp:=False;
    Writeln;
@@ -520,25 +537,29 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
      End;
   End;
 
+  { Call writelog for edituser. }
   procedure truesysops;
   begin
     writeln ('Sorry, you may not do that without true sysop access!');
     writelog (18,17,'')
   end;
 
+  { Test whether ulvl >= cfg.sysoplevel. }
   function truesysop:boolean;
   begin
     truesysop:=ulvl>=cfg.sysoplevel
   end;
 
+  { Retrieve mstr. }
   procedure getmstr (t:mstr; var mm);
-  var m:mstr absolute mm;
+  var m:mstr absolute mm;  { M for getmstr }
   begin
     writeln (^R'Old '^A,t,^R': '^S,m);
     writestr (^R'New '^A+t+^R'? *');
     if length(inpt)>0 then m:=inpt
   end;
 
+  { Retrieve sstr using getmstr. }
   procedure getsstr (t:mstr; var s:sstr);
   var m:mstr;
   begin
@@ -547,14 +568,16 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     s:=m
   end;
 
+  { Retrieve int using getmstr. }
   procedure getint (t:mstr; var i:integer);
-  var m:mstr;
+  var m:mstr;  { Result of strr }
   begin
     m:=strr(i);
     getmstr (t,m);
     i:=valu(m)
   end;
 
+  { Update eurec.config for edituser. }
   procedure euwanted;
   begin
     writeln (^R'Wanted status'^A': '^S+yesno(wanted in eurec.config));
@@ -565,8 +588,9 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     writelog (18,1,yesno(wanted in eurec.config))
   end;
 
+  { Call append and deleteuser for edituser. }
   procedure eudel;
-  var fnt:text; dummystr:mstr;
+  var fnt:text; dummystr:mstr;  { File opened using Cfg.textfiledir }
   begin
     Writestr (^R'Delete User: '^A+eurec.handle+^R'?  !');
     If Yes then Begin
@@ -589,6 +613,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     end
   end;
 
+  { Update eurec.handle for edituser. }
   procedure euname;
   var m:mstr;
   begin
@@ -603,6 +628,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     writelog (18,6,m)
   end;
 
+  { Update eurec.realname for edituser. }
   Procedure eurealname;
   var m:mstr;
   begin
@@ -611,6 +637,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     If m>'' then eurec.realname:=m;
   end;
 
+  { Update eurec.Privatenote for edituser. }
   Procedure euSpecialNote;
   var m:mstr;
   begin
@@ -619,6 +646,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     If m>'' then eurec.Privatenote:=m;
   End;
 
+  { Call truesysops and getsstr for edituser. }
   procedure eupassword;
   begin
     if not truesysop
@@ -629,6 +657,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
       end
   end;
 
+  { Update eurec.level for edituser. }
   procedure eulevel;
   var n:integer;
   begin
@@ -642,6 +671,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
       end
   end;
 
+  { Update eurec.timetoday for edituser. }
   procedure eutimelimit;
   var n:integer;
   begin
@@ -650,6 +680,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     eurec.timetoday:=n;
   end;
 
+  { Update eurec.udfratio for edituser. }
   procedure eudratio;
   var n:integer;
   begin
@@ -658,6 +689,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     eurec.udfratio:=n;
   end;
 
+  { Update eurec.udkratio for edituser. }
   procedure eudkratio;
   var n:integer;
   begin
@@ -666,6 +698,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     eurec.udkratio:=n;
   end;
 
+  { Update eurec.pcr for edituser. }
   procedure epcratio;
   var n:integer;
   begin
@@ -674,6 +707,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     eurec.pcr:=n;
   end;
 
+  { Update eurec.sysopnote for edituser. }
   procedure euusernote;
   var m:mstr;
       p:integer;
@@ -683,9 +717,10 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     eurec.sysopnote:=m;
   end;
 
+  { Update buflen and eurec.phonenum for edituser. }
   procedure euphone;
   var m:mstr;
-      p:integer;
+      p:integer;  { Index into m }
   begin
     m:=eurec.phonenum;
     buflen:=15;
@@ -701,12 +736,14 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     end
   end;
 
+  { Update quit for edituser. }
   procedure boardflags;
-  var quit:boolean;
-      N:NewScanRec;
+  var quit:boolean;  { Quit flag for boardflags }
+      N:NewScanRec;  { Working NewScanRec record }
 
+    { List flags using GetScanRec. }
     procedure listflags;
-    var bd:boardrec;
+    var bd:boardrec;  { Working boardrec record }
         cnt:integer;
     begin
       GetScanRec(n,msgconf);
@@ -720,10 +757,11 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
       end
     end;
 
+    { Change flag and update buflen. }
     procedure changeflag;
-    var bn,q:integer;
-        bname:mstr;
-        ac:accesstype;
+    var bn,q:integer;  { Bn and q for changeflag }
+        bname:mstr;  { Bname for changeflag }
+        ac:accesstype;  { Ac for changeflag }
     begin
       buflen:=8;
       writestr (^P'Board to change access'^O': *');
@@ -746,8 +784,9 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
       writelog (18,q,bname)
     end;
 
+    { Call GetScanRec and writehdr for boardflags. }
     procedure allflags;
-    var ac:accesstype;
+    var ac:accesstype;  { Index into accessstr }
     begin
       GetScanRec(N,msgconf);
       writehdr ('Set all board access flags');
@@ -780,6 +819,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     WriteScanRec(N,MsgConf)
   end;
 
+  { Update eurec.level and eurec.udpoints for edituser. }
   procedure defualt;
   begin
     eurec.level:=cfg.deflevel;
@@ -795,8 +835,10 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
       Then EUrec.SysopNote := Cfg.DefUserNote;
   End;
 
+  { Call truesysops for edituser. }
   procedure specialsysop;
 
+    { Retrieve sysop and update DefYes. }
     procedure getsysop (c:configtype);
     begin
       writeln ('Section ',sectionnames[c],': '^S,
@@ -836,6 +878,7 @@ const sysopstr:array [false..true] of string[6]=('Normal','Sysop');
     end
   end;
 
+  { Retrieve logint using getint. }
   procedure getlogint (prompt:mstr; var i:integer; ln:integer);
   begin
     getint (prompt,i);
@@ -922,12 +965,14 @@ begin
   readurec
 end;
 
+{ Print news using NEWSHDR.ANS and NEWS.TXT. }
 procedure PrintNews(W:Byte; NewScan:Boolean); {0 - All} {Written 08/17/92}
-var nfile:file of newsrec;
-    ntemp:newsrec;
+var nfile:file of newsrec;  { File opened using Cfg.DATADIR }
+    ntemp:newsrec;  { Working newsrec record }
     cnt:integer;
-    show:boolean;
+    show:boolean;  { Show flag for PrintNews }
 
+    { Call DataFile for PrintNews. }
     Procedure NewsHeader;
     Begin
       Sr.C[1] := '|T'; Sr.S[1] := NTemp.Title;
@@ -983,8 +1028,9 @@ begin
   close(nfile);
 end;
 
+{ Send modemstr using sendchar. }
 procedure sendmodemstr (ss:anystr; endifcarrier:boolean);
-var cnt,ptr:integer;
+var cnt,ptr:integer;  { Count and pointer for sendmodemstr }
     k:char;
 label exit;
 begin

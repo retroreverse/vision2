@@ -1,3 +1,4 @@
+{ File transfer processing. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+,O+ }
 
 Unit FileXfer;
@@ -25,29 +26,30 @@ Uses Dos, MNeT, Crt, Configrt, Modem, Statret, Gensubs,
      Mainr2, Overret1, Flags, Viewer, Protocol, Archive, File0, File1;
 
 Type DszRec = Record
-       Code : Char;
-       FileName : String[12];
-       Path : String[50];
-       CompleteByte, Size : Longint;
-       Cps,Errors : String[4];
-       Percent : Real;
+       Code : Char;  { +0x00 Code in DszRec }
+       FileName : String[12];  { File name in DszRec }
+       Path : String[50];  { Path in DszRec }
+       CompleteByte, Size : Longint;  { Complete byte and size in DszRec }
+       Cps,Errors : String[4];  { Cps and errors in DszRec }
+       Percent : Real;  { Percent in DszRec }
      End;
 
      FilesList = Record
-       FileNum,
-       SpacesDown,
-       Where : Integer;
+       FileNum,  { File number in FilesList }
+       SpacesDown,  { Spaces down in FilesList }
+       Where : Integer;  { Where in FilesList }
      End;
 
 Const Redraw = 'REDRAW!';
 
-Var Files          : Array[1..20] of FilesList;
+Var Files          : Array[1..20] of FilesList;  { Files table }
 
+  { Process line and update D.Code. }
   Procedure ProcessLine (S : String; VAR D : DszRec);
   Var Temp : String[50];
       X,A : Byte;
-      F : File Of Byte;
-      Size : Longint;
+      F : File Of Byte;  { File opened using Temp }
+      Size : Longint;  { Size from FileSize }
   Begin
     FillChar(D,SizeOf(D),0);
     If S[1] <> 'h'
@@ -89,9 +91,11 @@ Var Files          : Array[1..20] of FilesList;
     GetPathName(Temp,D.Path,D.Filename);
   End;
 
+  { Update NoBreak and Ud.FileSize during AbleToDoAnything. }
   Function AbleToDoAnything(UD : UDRec; Quite:Boolean; FileNum:Integer):Boolean;
   Var C : Boolean;
 
+  { Update Inpt and NoBreak for AbleToDoAnything. }
   Procedure Error(Message : Lstr);
   Var K : Char;
   Begin
@@ -111,6 +115,7 @@ Var Files          : Array[1..20] of FilesList;
     Inpt := Redraw;
   End;
 
+  { Check AllowBaud for the caller. }
   Function AllowBaud : Boolean;
   Var K : Integer;
       Cnt : Baudratetype;
@@ -184,6 +189,7 @@ Var Files          : Array[1..20] of FilesList;
     NoBreak := False;
   End;
 
+  { Check whether the file is already queued. }
   Function InBatch(Fn:Sstr) : Boolean;
   Var I : Byte;
   Begin
@@ -197,9 +203,10 @@ Var Files          : Array[1..20] of FilesList;
       End;
   End;
 
+  { Estimate the transfer time for the whole batch. }
   Function Batchtotaltime : Real;
   Var Cnt : Integer;
-      Time : Real;
+      Time : Real;  { Time for Batchtotaltime }
   Begin
     Time := 0;
     If Filesinbatch > 0 Then Begin
@@ -210,9 +217,10 @@ Var Files          : Array[1..20] of FilesList;
       Else BatchTotalTime := 0;
   End;
 
+  { Return Total. }
   Function BatchTotalK : Longint;
   Var Cnt : Byte;
-      Total : Longint;
+      Total : Longint;  { Total for BatchTotalK }
   Begin
     Total:=0;
     If FilesinBatch > 0 Then Begin
@@ -223,9 +231,10 @@ Var Files          : Array[1..20] of FilesList;
       Else BatchTotalK:=0;
   End;
 
+  { Return Points. }
   Function TotalPoints : Longint;
   Var Cnt : Integer;
-      Points : Integer;
+      Points : Integer;  { Points for TotalPoints }
   Begin
     Points := 0;
     If Filesinbatch > 0 Then Begin
@@ -236,6 +245,7 @@ Var Files          : Array[1..20] of FilesList;
       Else TotalPoints := 0;
   End;
 
+  { List batch using ListingFile. }
   Procedure ListBatch;
   Var X : Byte;
   Begin
@@ -263,6 +273,7 @@ Var Files          : Array[1..20] of FilesList;
       ListingFile(Cfg.TextFileDir + 'BATLIST.BOT',False);
   End;
 
+  { Update CheckPageLength and NoBreak during DoHeader. }
   Procedure DoHeader(Extended : Boolean);
   Var S : String[80];
   Begin
@@ -299,6 +310,7 @@ Var Files          : Array[1..20] of FilesList;
     DontStop := False;
   End;
 
+  { Count the lines in the listing. }
   Function Total_Lines (B : BigDescrip) : Byte;
   Var X : Byte;
   Begin
@@ -310,15 +322,16 @@ Var Files          : Array[1..20] of FilesList;
     Total_Lines := X;
   End;
 
+  { List file and update NoBreak. }
   Procedure Listfile(N : Integer; Extended : Boolean; HiLite:Mstr);
   Var Q      : Sstr;
-      Path,
-      Filez  : AnyStr;
-      _Name  : Namestr;
-      _Ext   : Extstr;
-      Sze       : Longint;
-      Ofline    : Boolean;
-      Total,All,X,TotalL : Byte;
+      Path,  { Path for Listfile }
+      Filez  : AnyStr;  { Filez from GetFName }
+      _Name  : Namestr;  { Name for Listfile }
+      _Ext   : Extstr;  { Extension for Listfile }
+      Sze       : Longint;  { Sze for Listfile }
+      Ofline    : Boolean;  { Ofline flag for Listfile }
+      Total,All,X,TotalL : Byte;  { Total, all, x and total l for Listfile }
   Begin
     NoBreak:=True;
     LoadUDRec(N);
@@ -440,6 +453,7 @@ Var Files          : Array[1..20] of FilesList;
      NoBreak:=False;
   End;
 
+  { Test whether the file list is empty. }
   Function NoFiles : Boolean;
   Begin
     If NumUDs = 0 Then Begin
@@ -448,6 +462,7 @@ Var Files          : Array[1..20] of FilesList;
     End Else Nofiles := False
   End;
 
+  { Update Def and BarLine during BarMenu. }
   Procedure BarMenu(Extended : Boolean);
 
   Label Complete;
@@ -457,9 +472,10 @@ Var Files          : Array[1..20] of FilesList;
 
   Var Cnt : Integer;
       K : Char;
-      X,I,A,C,Backup,BarLine : Integer;
-      D,Done : Boolean;
+      X,I,A,C,Backup,BarLine : Integer;  { X through bar line for BarMenu }
+      D,Done : Boolean;  { D and done flag for BarMenu }
 
+    { Call AnsiColor and Goxy for BarMenu. }
     Procedure NumBar(Hi:Boolean);
     Begin
       If Hi
@@ -469,6 +485,7 @@ Var Files          : Array[1..20] of FilesList;
       Write(Direct,Files[I].FileNum);
     End;
 
+    { Draw the selection bar. }
     Procedure PlaceBar(Hi:Boolean);
     Const Cases : Array[1..6] Of Byte = (2,8,18,24,30,36);
     Var I : Byte;
@@ -481,6 +498,7 @@ Var Files          : Array[1..20] of FilesList;
       Write(Direct,Names[X]);
     End;
 
+  { List group and update Inpt. }
   Procedure ListGroup;
   Var I : Byte;
   Begin
@@ -655,6 +673,7 @@ Var Files          : Array[1..20] of FilesList;
 
   Const BeenAborted : Boolean = False;
 
+  { Compute XPressed Or Hungupon for the caller. }
   Function Aborted : Boolean;
   Begin
     If BeenAborted Then Begin
@@ -668,12 +687,14 @@ Var Files          : Array[1..20] of FilesList;
     End
   End;
 
+  { List files using WriteHdr. }
   Procedure ListFiles (Extended,NewScan : Boolean; ScanFrom : Longint);
-  Var Cnt, Max, R1, R2, Kn, X : Integer;
-      Total, NewTotal : Byte;
+  Var Cnt, Max, R1, R2, Kn, X : Integer;  { Count through x for ListFiles }
+      Total, NewTotal : Byte;  { Total and new total for ListFiles }
       T : Char;
-      Start_List,Done : Boolean;
+      Start_List,Done : Boolean;  { Start list and done flag for ListFiles }
 
+      { Check whether the entry may appear in the listing. }
       Function Ok_To_List : Boolean;
       Begin
         Ok_To_List := True;
@@ -685,7 +706,7 @@ Var Files          : Array[1..20] of FilesList;
       End;
 
   Const ExtendedStr:Array[false..true] Of String[12]=('Configurable','Extended');
-  Var   Shown : Boolean;
+  Var   Shown : Boolean;  { Shown flag for Ok_To_List }
   Begin
 
     Max := NumUds;
@@ -812,8 +833,9 @@ Var Files          : Array[1..20] of FilesList;
     NoBreak:=False;
   End;
 
+  { Call nRead from SearchForFile. }
   Function SearchForFile(F : Sstr) : Integer;
-  Var Ud : Udrec;
+  Var Ud : Udrec;  { Working Udrec record }
       Cnt : Integer;
   Begin
     For Cnt:=1 To filesize(udfile) Do Begin
@@ -827,11 +849,12 @@ Var Files          : Array[1..20] of FilesList;
     Searchforfile:=0
   End;
 
+{ Read the selected file number. }
 Procedure GetFileNum(Prompt : Lstr; T:Mstr; List:Boolean; VAR F,L:Integer);
-var rf,rl:mstr;
-    p,v1,v2:integer;
-    numents:Integer;
-    remove:boolean;
+var rf,rl:mstr;  { Rf and rl for GetFileNum }
+    p,v1,v2:integer;  { P, v1 and v2 for GetFileNum }
+    numents:Integer;  { Numents for GetFileNum }
+    remove:boolean;  { Remove flag for GetFileNum }
 begin
   f:=0;
   l:=0;
@@ -893,8 +916,9 @@ begin
   end;
 end;
 
+  { Access FILEINFO.ANS. }
   Procedure File_Info;
-  Var F : File;
+  Var F : File;  { File opened using GetFName }
   Begin
     Sr.C[1] := '|A';
     Assign(F,GetFName(UD.Path,UD.Filename));
@@ -920,6 +944,7 @@ end;
     HoldScreen;
   End;
 
+    { Call GetFileNum and LoadUDREC from FileInfo. }
     Procedure FileInfo;
     VAR N,f,l : Integer;
     Begin
@@ -933,10 +958,11 @@ end;
       End
     End;
 
+    { Update List and Where during RemoveFromBatch. }
     Procedure RemoveFromBatch(Auto:Byte; FN:Mstr);
-    VAR C,Where:Byte;
+    VAR C,Where:Byte;  { C and where for RemoveFromBatch }
         N,F,L:Integer;
-        List:Boolean;
+        List:Boolean;  { List flag for RemoveFromBatch }
     Begin
       If FilesInBatch<1 then Begin
         Writeln('No files currently tagged!');
@@ -976,8 +1002,9 @@ end;
        End;
       End;
 
+  { Look up the file size. }
   Procedure GetFSize(Var ud:udrec);
-  Var df:File Of Byte;
+  Var df:File Of Byte;  { File opened using GetFName }
   Begin
     Ud.FileSize := -1;
     Assign(df,GetFName(ud.path,ud.filename));
@@ -988,9 +1015,10 @@ end;
     Close(df)
   End;
 
+  { List archive using EXTRACT.ZIP. }
   Procedure ListArchive(List:Boolean);
   Var N,F,L :Integer;
-      FName:Lstr;
+      FName:Lstr;  { F name from GetFName }
   Begin
     If nofiles Then exit;
     GetFileNum(Strng^.ViewArchivePrompt,'ViEW',List,F,L);
@@ -1017,6 +1045,7 @@ end;
     End;
   End;
 
+  { Call getfilenum and LoadUDREC from Typefile. }
   Procedure Typefile(list:Boolean);
   var n,f,l:integer;
   Begin
@@ -1035,8 +1064,9 @@ end;
     End;
   End;
 
+  { Update _Ratio during OkUDRatio. }
   Function OkUDRatio (Var _Ratio : Integer) : Boolean;
-  Var X3 : Integer;
+  Var X3 : Integer;  { Result of Ratio }
       Temp : Boolean;
   Begin
     OkUDRatio := False;
@@ -1055,8 +1085,9 @@ end;
     OkUDRatio := True;
   End;
 
+  { Return Temp. }
   Function OkUDK (Var _Ratio : Integer) : Boolean;
-  Var X3 : Integer;
+  Var X3 : Integer;  { Result of Ratio }
       Temp : Boolean;
   Begin
     Temp := False;
@@ -1075,10 +1106,12 @@ end;
     OkUDK := Temp;
   end;
 
+    { Update KDown during OKRatiosAnd. }
     Function OKRatiosAnd(Ud:Udrec; Quite:Boolean):Boolean;
     Var C : Boolean;
-        UDRat, UDKRat, KDown : Integer;
+        UDRat, UDKRat, KDown : Integer;  { Ud rat, udk rat and k down for OKRatiosAnd }
 
+      { Update Inpt for OKRatiosAnd. }
       Procedure SeaError(M:Lstr);
       Var K : Char;
       Begin
@@ -1134,8 +1167,9 @@ end;
       OkRatiosAnd:=C;
     End;
 
+  { Update U.UDPoints during PointCom. }
   Procedure PointCom(Name : Mstr; Pts : Integer);
-  Var U : Userrec;
+  Var U : Userrec;  { Data read from ufile }
       I : Integer;
   Begin
     If (Cfg.PointCommision <= 0) or (Pts <= 0)
@@ -1155,14 +1189,16 @@ end;
     Notice(Name,'File Point Commision, ('+Strr(pts)+') was earned...');
   End;
 
+  { Return Total after calling ProcessLine. }
   Function CheckDownloads : Byte;
-  Var T : Text;
-      D : DszRec;
+  Var T : Text;  { File opened using Cfg.DszLog }
+      D : DszRec;  { Working DszRec record }
       S : String;
-      Total : Byte;
+      Total : Byte;  { Total for CheckDownloads }
 
+      { Update OldConf and FileConf for CheckDownloads. }
       Procedure ChargeUser;
-      Var X,Old,OldCONF : Byte;
+      Var X,Old,OldCONF : Byte;  { X, old and old conference for ChargeUser }
       Begin
         Inc(Urec.Downloads);
         OldConf := FileConf;
@@ -1229,8 +1265,8 @@ end;
           End;
       End;
 
-  Var HSLink : Boolean;
-      NSize,Many : Word;
+  Var HSLink : Boolean;  { Hs link flag for ChargeUser }
+      NSize,Many : Word;  { N size and many for ChargeUser }
   Begin
     Assign(T,Cfg.DszLog);
     Reset(T);
@@ -1264,8 +1300,9 @@ end;
     CheckDownloads := Total;
   End;
 
+  { Access FILELIST.TXT. }
   Procedure Batch_To_File;
-  Var T : Text;
+  Var T : Text;  { File opened using Cfg.VisionDir }
       Cnt : Byte;
       S : String;
   Begin
@@ -1278,8 +1315,9 @@ end;
     TextClose(T);
   End;
 
+  { Delete dsz log using Erase. }
   Procedure DeleteDSZLog;
-  Var F : File;
+  Var F : File;  { File opened using Cfg.DSZLog }
   Begin
     If Exist(Cfg.DszLog) Then Begin
       Assign(F,Cfg.DSZLog);
@@ -1287,10 +1325,11 @@ end;
     End;
   End;
 
+  { Update Name during Download. }
   Procedure Download(Num : Integer);
   Var X : Byte;
-      P : Integer;
-      Name : Lstr;
+      P : Integer;  { Result of ExecProto }
+      Name : Lstr;  { Name from GetFName }
   Begin
     DeleteDszLog;
     X := FilesInBatch;
@@ -1337,24 +1376,26 @@ end;
     Clear_BatchDown;
   End;
 
+{ Update Num and ulvl during Add_To_Batch. }
 Procedure Add_To_Batch(AutoSelect     : Integer;
                        File_Override  : Lstr;
                        Point_Override : Integer;
                        Quite          : Boolean);
-Var Num,
-    FSize,
-    Total,
+Var Num,  { Number for Add_To_Batch }
+    FSize,  { F size for Add_To_Batch }
+    Total,  { Total for Add_To_Batch }
     B,
-    First,
-    Last : Integer;
-    Mins : Real;
-    FName : Lstr;
-    Tempo : Longint;
-    Too,
-    Too1 : Mstr;
-    F : File;
-    Fn : File of byte;
+    First,  { First for Add_To_Batch }
+    Last : Integer;  { Last for Add_To_Batch }
+    Mins : Real;  { Mins from RealValu }
+    FName : Lstr;  { F name from GetFName }
+    Tempo : Longint;  { Tempo from FileSize }
+    Too,  { Too for Add_To_Batch }
+    Too1 : Mstr;  { Too1 for Add_To_Batch }
+    F : File;  { File opened using fname }
+    Fn : File of byte;  { File opened using fname }
 
+    { Update Inpt for Add_To_Batch. }
     Procedure Error(Str:Lstr);
     Var K : Char;
     Begin
@@ -1519,11 +1560,12 @@ Begin
   End
 End;
 
+    { Update ScanFrom and beenaborted during NewScanAll. }
     Procedure NewScanAll;
     Var Cnt:Integer;
-      a:arearec;
-      start_area : integer ;
-      ScanFrom:Longint;
+      a:arearec;  { Working arearec record }
+      start_area : integer ;  { Start area for NewScanAll }
+      ScanFrom:Longint;  { Scan from from DateVal }
     Begin
       ScanFrom:=LastOn;
       Repeat
@@ -1580,8 +1622,9 @@ End;
   Setarea(start_area,true);
 End;
 
+  { Edit upload and update Buflen. }
   Procedure EditUpload;
-  VAR X,Proto,F,L:Integer;
+  VAR X,Proto,F,L:Integer;  { X, proto, f and l for EditUpload }
       K:Char;
   Begin
     WriteHdr('File Editor');
@@ -1651,17 +1694,21 @@ End;
   End;
   End;
 
+  { Return TheyMatch after calling Transform. }
   Function WildCardMatch(W,F : Sstr) : Boolean;
-  Var A,B : Sstr;
+  Var A,B : Sstr;  { A and b for WildCardMatch }
 
+    { Call DoPart for WildCardMatch. }
     Procedure transform(t:sstr;Var q:sstr);
     Var P : Integer;
 
+      { Append the fill character until the string reaches the target length. }
       Procedure FillUntil(K : Char; N : Integer);
       Begin
         While Length(Q) < N Do Q := Q + K
       End;
 
+      { Call FillUntil for transform. }
       Procedure DoPart(Mx : Integer);
       Var K : Char;
       Begin
@@ -1688,6 +1735,7 @@ End;
         DoPart(11)
       End;
 
+    { Evaluate TheyMatch using UpCase. }
     Function TheyMatch : Boolean;
     Var cnt:Integer;
       Begin
@@ -1704,12 +1752,13 @@ End;
       WildCardMatch := TheyMatch
     End;
 
+  { Search file and update Wild. }
   Procedure SearchFile;
-  Var Wild : Sstr;
+  Var Wild : Sstr;  { Wild for SearchFile }
       S : Mstr;
       X : Integer;
-      OldArea,A,B,Y : Byte;
-      All : Boolean;
+      OldArea,A,B,Y : Byte;  { Old area, a, b and y for SearchFile }
+      All : Boolean;  { All flag for SearchFile }
   Begin
     Wild := '*.*';
     S[0] := #0;

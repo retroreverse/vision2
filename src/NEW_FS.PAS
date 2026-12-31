@@ -1,3 +1,4 @@
+{ File lookup and batch membership. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+,O+}
 
 Unit NEW_FS;
@@ -21,21 +22,22 @@ Uses Dos, MNeT, Crt, GenTypes, Configrt, StatRet, GenSubs, Windows,
 
 
 Type FilesList = Record
-       FileNum,
-       SpacesDown,
-       Where : Integer;
+       FileNum,  { File number in FilesList }
+       SpacesDown,  { Spaces down in FilesList }
+       Where : Integer;  { Where in FilesList }
      End;
 
 Const Redraw = 'REDRAW!';
 
-VAR Files        : Array[1..20] of FilesLIST;
-    InList       : Boolean;
+VAR Files        : Array[1..20] of FilesLIST;  { Files table }
+    InList       : Boolean;  { In list flag }
 
 Procedure GetFileNum(Prompt : Lstr;
                      T      : Mstr;
                      VAR F,L: Integer); Forward;
 
 
+{ Check whether the file is already queued. }
 Function InBatch(Fn:Sstr):Boolean;
 Var i:Byte;
 Begin
@@ -48,8 +50,9 @@ Begin
     End;
 End;
 
+{ Look up the file size. }
 Procedure GetFSize(Var ud:udrec);
-Var DF : File Of Byte;
+Var DF : File Of Byte;  { File opened using GetFName }
 Begin
   Ud.FileSize := -1;
   Assign(DF,GetFName(ud.path,ud.filename));
@@ -63,17 +66,20 @@ Begin
   Close(DF)
 End;
 
+    { Write output for Clr. }
     Procedure Clr;
     Begin
       Write(#27+'[K');
     End;
 
+  { Update ud.filesize and UD.WhenRated during ChangeF. }
   Procedure ChangeF(Which:Integer);
-  Var N,Q,Cnt : Integer;
+  Var N,Q,Cnt : Integer;  { N, q and count for ChangeF }
       K       : Char;
-      Done    : Boolean;
+      Done    : Boolean;  { Signals completion of the loop }
       S,F     : Integer;
 
+    { Show ud record using AnsiCLS. }
     Procedure ShowUDRec;
     Begin
       With UD Do Begin
@@ -200,6 +206,7 @@ End;
       End;
     End;
 
+     { Count the lines in the listing. }
      Function Total_Lines (B : BigDescrip) : Byte;
      Var X : Byte;
      Begin
@@ -211,16 +218,17 @@ End;
        Total_Lines := X;
      End;
 
+  { List file and update NoBreak. }
   Procedure Listfile(N : Integer; Extended : Boolean);
   Var Q      : Sstr;
-      Path,
-      Filez  : AnyStr;
-      _Name  : Namestr;
-      _Ext   : Extstr;
-      Sze    : Longint;
-      Ofline : Boolean;
-      Total,
-      All    : Byte;
+      Path,  { Path for Listfile }
+      Filez  : AnyStr;  { Filez from GetFName }
+      _Name  : Namestr;  { Name for Listfile }
+      _Ext   : Extstr;  { Extension for Listfile }
+      Sze    : Longint;  { Sze for Listfile }
+      Ofline : Boolean;  { Ofline flag for Listfile }
+      Total,  { Total for Listfile }
+      All    : Byte;  { Index into Descrip }
   Begin
     NoBreak:=True;
     LoadUDRec(N);
@@ -326,6 +334,7 @@ End;
      NoBreak:=False;
   End;
 
+  { Test whether the file list is empty. }
   Function NoFiles : Boolean;
   Begin
     If NumUDs = 0 Then Begin
@@ -334,10 +343,11 @@ End;
     End Else Nofiles := False
   End;
 
+  { List batch and update totk. }
   Procedure Listbatch;
-  Var Cnt,A,B : Integer;
+  Var Cnt,A,B : Integer;  { Count, a and b for Listbatch }
       Z : Sstr;
-      Tempk,Totk : Longint;
+      Tempk,Totk : Longint;  { Tempk and totk for Listbatch }
   Begin
     If Filesinbatch<1 Then WriteLn(^S'No files in marked'^G);
     If Filesinbatch<1 Then exit;
@@ -362,6 +372,7 @@ End;
     Writeln;
    End;
 
+  { Update CheckPageLength and NoBreak during DoHeader. }
   Procedure DoHeader(Extended : Boolean);
   Var S : String[80];
   Begin
@@ -392,8 +403,9 @@ End;
     DontStop := False;
   End;
 
+    { Update Auto and Where during RemoveFromBatch. }
     Procedure RemoveFromBatch(Auto:Byte; FN:Mstr);
-    VAR C,Where:Byte;
+    VAR C,Where:Byte;  { C and where for RemoveFromBatch }
     Begin
       If FilesInBatch<1 then Exit;
       If (Auto<1) And (FN='') Then Begin
@@ -417,6 +429,7 @@ End;
         End
       End;
 
+  { Add batch and update FilesInBatch. }
   Procedure AddBatch(FN:Integer);
   VAR B:Byte;
       S,E,X : Integer;
@@ -445,6 +458,7 @@ End;
     End;
   End;
 
+  { Move file and update DefYES. }
   Procedure MoveFile(Fn,                 { File Number }
                      An,                 { New Area # }
                      Conf    : Integer;  { New Conf # }
@@ -452,13 +466,13 @@ End;
                      DeleteOld,          { Delete Old Record? }
                      Confirm : Boolean); { Confirm Move? }
 
-  Var Oldn : Integer;
-      NewFileSam,
-      SamBam,
-      FileSam,
-      WangBang : Anystr;
-      Darn,New : File;
-      OldConf,A: Byte;
+  Var Oldn : Integer;  { Oldn for MoveFile }
+      NewFileSam,  { New file sam for MoveFile }
+      SamBam,  { Sam bam for MoveFile }
+      FileSam,  { File sam for MoveFile }
+      WangBang : Anystr;  { Wang bang for MoveFile }
+      Darn,New : File;  { Binary file handle for MoveFile }
+      OldConf,A: Byte;  { Old conference and a for MoveFile }
   Begin
 
     If Confirm Then Begin
@@ -536,8 +550,9 @@ End;
     WriteLn(^B'Done.')
   End;
 
+  { Retrieve new conference and update Old_Conf. }
   Function Get_New_Conf : Byte;
-  Var Old_Conf,X : Byte;
+  Var Old_Conf,X : Byte;  { Old conference and x for Get_New_Conf }
   Begin
     Old_Conf := FILECONF;
     ChangeConf(FALSE,0);
@@ -548,9 +563,10 @@ End;
     Get_New_Conf := X;
   End;
 
+  { Retrieve conference area and update OldC. }
   Function GetConfArea(Conf:Byte) : Byte;
-  Var A, OldC : Byte;
-      OldArea : Byte;
+  Var A, OldC : Byte;  { A and old c for GetConfArea }
+      OldArea : Byte;  { Old area for GetConfArea }
   Begin
     If Not(Exist(Cfg.DataDir+'AREADIR.'+Strr(Conf)))
     Then Begin
@@ -586,6 +602,7 @@ End;
     SetArea(OldArea,False);
   End;
 
+  { Retrieve ask type. }
   Procedure GetASKType(S:String; VAR A : AskTYPE);
   Begin
     A := ASK;
@@ -597,9 +614,10 @@ End;
     End;
   End;
 
+  { Update Bottom and Top during Put_In_Order. }
   Procedure Put_In_Order(ByArea:Boolean);
   Var
-    I, J, Bottom, Top, Middle : Integer;
+    I, J, Bottom, Top, Middle : Integer;  { I, j, bottom, top and middle for Put_In_Order }
     Temp : BatchRec;
   Begin
     For i := 2 to FilesInBatch Do
@@ -625,12 +643,13 @@ End;
     End
   End;
 
+    { Delete files and update Confirm. }
     Procedure DeleteFiles;
     Var Cnt : Integer;
         X  : Byte;
-        Fn : Lstr;
-        OK,Confirm : Boolean;
-        Delete,De_Credit : AskType;
+        Fn : Lstr;  { Result of GetFName }
+        OK,Confirm : Boolean;  { Ok and confirm flag for DeleteFiles }
+        Delete,De_Credit : AskType;  { Delete and de credit for DeleteFiles }
         S,F : Integer;
     Begin
       GetFileNum('|C1File(s) to Delete (|C3Cr/|DE|C1): ','',S,F);
@@ -653,6 +672,7 @@ End;
       End
     End;
 
+    { Call GetFileNum and LoadUDREC from TypeFiles. }
     Procedure TypeFiles;
     Var Cnt : Integer;
         S,F : Integer;
@@ -666,12 +686,13 @@ End;
       End
     End;
 
+    { Update OldN and Confirm during BatchDel. }
     Procedure BatchDel;
-    Var Oldn,
+    Var Oldn,  { Oldn for BatchDel }
         Fn,
         Cnt : Integer;
-        Confirm : Boolean;
-        Delete,De_CREDIT : AskTYPE;
+        Confirm : Boolean;  { Confirm flag for BatchDel }
+        Delete,De_CREDIT : AskTYPE;  { Delete and de credit for BatchDel }
     Begin
       OldN := CurArea;
       If FilesInBatch = 0 Then Exit;
@@ -697,6 +718,7 @@ End;
     Clear_BatchDown;
    End;
 
+   { Call Put_In_Order and SetAREA from Batch_EDIT. }
    Procedure Batch_EDIT;
    Var Cnt:Byte;
    Begin
@@ -715,13 +737,14 @@ End;
      Clear_BatchDown;
    End;
 
+    { Move files and update Confirm. }
     Procedure MoveFiles;
     Var Cnt : Integer;
         X  : Byte;
         Fn : Lstr;
-        OK,Confirm : Boolean;
-        FileMove   : AskType;
-        S,F,NewConf,NewAREA : Integer;
+        OK,Confirm : Boolean;  { Ok and confirm flag for MoveFiles }
+        FileMove   : AskType;  { File move for MoveFiles }
+        S,F,NewConf,NewAREA : Integer;  { S, f, new conference and new area for MoveFiles }
     Begin
       GetFileNum('|C1File(s) to Move (|C3Cr/|DE|C1): ','',S,F);
       If S = F Then Begin
@@ -753,13 +776,14 @@ End;
       End
     End;
 
+    { Update Confirm and FileMove during BatchMove. }
     Procedure BatchMove;
     Var Cnt : Integer;
         X  : Byte;
         Fn : Lstr;
-        OK,Confirm : Boolean;
-        FileMove   : AskType;
-        NewConf,NewAREA : Integer;
+        OK,Confirm : Boolean;  { Ok and confirm flag for BatchMove }
+        FileMove   : AskType;  { File move for BatchMove }
+        NewConf,NewAREA : Integer;  { New conference and new area for BatchMove }
     Begin
       If FilesInBatch = 1 Then Begin
         Confirm := TRUE;
@@ -793,6 +817,7 @@ End;
       Clear_BatchDown;
     End;
 
+  { Update Def and BarLine during BarMenu. }
   Procedure BarMenu(Extended : Boolean);
 
   Label Complete;
@@ -802,9 +827,10 @@ End;
 
   Var Cnt : Integer;
       K : Char;
-      X,I,A,C,Backup,BarLine : Integer;
-      D,Done : Boolean;
+      X,I,A,C,Backup,BarLine : Integer;  { X through bar line for BarMenu }
+      D,Done : Boolean;  { D and done flag for BarMenu }
 
+    { Call AnsiColor and Goxy for BarMenu. }
     Procedure NumBar(Hi:Boolean);
     Begin
       If Hi
@@ -814,6 +840,7 @@ End;
       Write(Direct,Files[I].FileNum);
     End;
 
+    { Draw the selection bar. }
     Procedure PlaceBar(Hi:Boolean);
     Const Where : Array[1..7] Of Byte=(2,8,14,20,28,34,40);
     Var I : Byte;
@@ -826,6 +853,7 @@ End;
       Write(Direct,Names[X]);
     End;
 
+  { List group and update Inpt. }
   Procedure ListGroup;
   Var I : Byte;
   Begin
@@ -1005,6 +1033,7 @@ End;
     AnsiReset;
   End;
 
+  { Delete all and update Inpt. }
   Procedure Delete_All;
   Begin
     If FilesinBatch>0 then Begin
@@ -1015,6 +1044,7 @@ End;
     Inpt := Redraw;
   End;
 
+  { Edit all and update Inpt. }
   Procedure Edit_All;
   Begin
     If FilesinBatch>0 then Begin
@@ -1025,6 +1055,7 @@ End;
     Inpt := Redraw;
   End;
 
+  { View all using GetFILENum. }
   Procedure View_ALL;
   VAR S,F : Integer;
   BEGIN
@@ -1035,6 +1066,7 @@ End;
     ViewArchive(UD.FileName,UD.Path);
   END;
 
+  { Update Inpt during Move. }
   Procedure Move;
   Begin
     If FilesInBatch > 0 Then Begin
@@ -1045,12 +1077,14 @@ End;
     Inpt := Redraw;
   End;
 
+  { List files using WriteHdr. }
   Procedure ListFiles (Extended,NewScan : Boolean; ScanFrom : Longint);
-  Var Cnt, Max, R1, R2, Kn, X : Integer;
-      Total, NewTotal : Byte;
+  Var Cnt, Max, R1, R2, Kn, X : Integer;  { Count through x for ListFiles }
+      Total, NewTotal : Byte;  { Total and new total for ListFiles }
       T : Char;
-      Start_List,Done : Boolean;
+      Start_List,Done : Boolean;  { Start list and done flag for ListFiles }
 
+      { Check whether the entry may appear in the listing. }
       Function Ok_To_List : Boolean;
       Begin
         Ok_To_List := True;
@@ -1064,7 +1098,7 @@ End;
   Const BeenAborted : Boolean = False;
 
   Const ExtendedStr:Array[False..True] Of String[12]=('Configurable','Extended');
-  Var Shown : Boolean;
+  Var Shown : Boolean;  { Shown flag for Ok_To_List }
   Begin
 
     Max := NumUds;
@@ -1204,8 +1238,9 @@ End;
     NoBreak := False;
   End;
 
+  { Call nRead from SearchForFile. }
   Function SearchForFile(F : Sstr) : Integer;
-  Var Ud : Udrec;
+  Var Ud : Udrec;  { Working Udrec record }
       Cnt : Integer;
   Begin
     For Cnt:=1 To filesize(udfile) Do Begin
@@ -1219,13 +1254,14 @@ End;
     Searchforfile := 0
   End;
 
+{ Read the selected file number. }
 Procedure GetFileNum(Prompt : Lstr;
                      T      : Mstr;
                      VAR F,L: Integer);
-Var Rf,Rl   : Mstr;
-    P,V1,V2 : Integer;
-    NumENTS : Integer;
-    Remove  : Boolean;
+Var Rf,Rl   : Mstr;  { Rf and rl for GetFileNum }
+    P,V1,V2 : Integer;  { P, v1 and v2 for GetFileNum }
+    NumENTS : Integer;  { Number ents for GetFileNum }
+    Remove  : Boolean;  { Remove flag for GetFileNum }
 
 Begin
   F := 0;
@@ -1285,9 +1321,10 @@ Begin
   end;
 end;
 
+    { Update ud.filename during Renamefile. }
     Procedure Renamefile(Def:Integer);
-    Var CNT,S,E : Integer;
-        F       : File;
+    Var CNT,S,E : Integer;  { Count, s and e for Renamefile }
+        F       : File;  { File opened using getfname }
     Begin
       If Def < 1
         Then GetFileNum('|C1File(s) to Rename (Cr/|C3|DE|C1): ','',S,E)
@@ -1323,12 +1360,14 @@ end;
       End
     End;
 
+    { Update Flag and Aborted during NewFiles. }
     Procedure NewFiles;
-    Var a,fn,un:Integer;
-        U : UserRec;
-        KRad : Lstr;
-        Flag,Aborted : Boolean;
+    Var a,fn,un:Integer;  { A, filename and un for NewFiles }
+        U : UserRec;  { Working UserRec record }
+        KRad : Lstr;  { K rad for NewFiles }
+        Flag,Aborted : Boolean;  { Flag and aborted flag for NewFiles }
 
+    { Write ud record using SeekUDFile. }
     Procedure WriteUDRec;
     Begin
       SeekUDFile(FN);
@@ -1337,6 +1376,7 @@ end;
       NWrite(UDIndex,Index)
     End;
 
+    { Update UD.WhenRated for NewFiles. }
     Procedure RateFile(p:Integer);
     Begin
       INDEX.points := P;
@@ -1364,9 +1404,10 @@ end;
         End
       End;
 
+      { Update Advance and Flag for NewFiles. }
       Procedure DoArea;
-      Var I,AdVance : Integer;
-          Done : Boolean;
+      Var I,AdVance : Integer;  { I and ad vance for DoArea }
+          Done : Boolean;  { Signals completion of the loop }
       Begin
         FN := 1;
         Advance := 0;

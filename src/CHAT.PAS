@@ -1,3 +1,4 @@
+{ Operator chat and time limits. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+,O+}
 
 Unit Chat;
@@ -10,6 +11,7 @@ Procedure Fake_Chat;
 
 Implementation
 
+{ Call randomize and chat_with_eliza from Fake_Chat. }
 Procedure Fake_Chat;
 
 const
@@ -33,18 +35,21 @@ var
   case_switch : boolean;       {tells the input routine on the bbs to}
                                {convert lower case to upper.  serves}
                                {no purpose here, though}
-  text_file : text;
+  text_file : text;  { Text stream for Fake_Chat }
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure check_time_limit;
 
 begin
 end;
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure clear_buffer;
 
 begin
 end;
 
+  { Update my_resp.last_resp and null_resp.last_resp for Fake_Chat. }
   procedure chat_with_eliza;
 
   const
@@ -54,14 +59,14 @@ end;
 
   type
     keyrec = record
-               word : string_25;
-               resp_set : integer;
+               word : string_25;  { +0x00 Word in keyrec }
+               resp_set : integer;  { Resp set in keyrec }
              end;
 
     reprec = record
-               tot_resp : integer;
-               last_resp : integer;
-               reply : array[0..max_reply] of bull_line_ptr;
+               tot_resp : integer;  { +0x00 Tot resp in reprec }
+               last_resp : integer;  { Last resp in reprec }
+               reply : array[0..max_reply] of bull_line_ptr;  { Reply entries in reprec }
              end;
 
     key_word_array = array[1..max_key] of keyrec;
@@ -71,47 +76,50 @@ end;
     transpose_array = array[1..max_trans] of string_12;
 
    var
-    tmp_str               : string_255;
-    end_of_chat           : boolean;
-    this_keyword          : string_255;
-    user_input            : string_255;
-    current_response      : integer;
+    tmp_str               : string_255;  { Tmp string for chat_with_eliza }
+    end_of_chat           : boolean;  { End of chat flag for chat_with_eliza }
+    this_keyword          : string_255;  { This keyword for chat_with_eliza }
+    user_input            : string_255;  { User input for chat_with_eliza }
+    current_response      : integer;  { Current response for chat_with_eliza }
     i                     : integer;
-    key_no                : integer;
-    key                   : key_word_array;
-    key_found             : boolean;
-    keywords              : integer;
-    l                     : integer;
-    my_resp               : reprec;
-    my_str                : string_255;
-    no_key                : reprec;
-    null_input            : boolean;
-    null_resp             : reprec;
-    prog_output           : string_255;
-    puncs                 : set of char;
-    resp_no               : integer;
-    response              : string_255;
-    responses             : integer;
-    response_set          : resp_set_array;
-    save_key_no           : integer;
-    signon                : reprec;
-    transpose             : integer;
-    wordin                : transpose_array;
-    wordout               : transpose_array;
+    key_no                : integer;  { Key no for chat_with_eliza }
+    key                   : key_word_array;  { Key for chat_with_eliza }
+    key_found             : boolean;  { Key found flag for chat_with_eliza }
+    keywords              : integer;  { Keywords for chat_with_eliza }
+    l                     : integer;  { Index into response_set }
+    my_resp               : reprec;  { Working reprec record }
+    my_str                : string_255;  { My string for chat_with_eliza }
+    no_key                : reprec;  { Working reprec record }
+    null_input            : boolean;  { Null input flag for chat_with_eliza }
+    null_resp             : reprec;  { Working reprec record }
+    prog_output           : string_255;  { Prog output for chat_with_eliza }
+    puncs                 : set of char;  { Puncs for chat_with_eliza }
+    resp_no               : integer;  { Resp no for chat_with_eliza }
+    response              : string_255;  { Response for chat_with_eliza }
+    responses             : integer;  { Responses for chat_with_eliza }
+    response_set          : resp_set_array;  { Response set for chat_with_eliza }
+    save_key_no           : integer;  { Save key no for chat_with_eliza }
+    signon                : reprec;  { Working reprec record }
+    transpose             : integer;  { Transpose for chat_with_eliza }
+    wordin                : transpose_array;  { Wordin for chat_with_eliza }
+    wordout               : transpose_array;  { Wordout for chat_with_eliza }
     x                     : byte;
-    quit_str              : string_255;
+    quit_str              : string_255;  { Quit string for chat_with_eliza }
 
+  { Right-align text in the target field. }
   function right(rstr : string_255; len : integer) : string_255;
 
   begin
     right := copy(rstr,(length(rstr) - len + 1),len);
   end;
 
+  { Write line using write_char. }
   procedure write_line(tstr : string_255);
 
   var
     i : integer;
 
+    { Write character and update char1. }
     procedure write_char(char1 : char);
 
     begin
@@ -135,13 +143,15 @@ end;
     writeln;
   end;
 
+  { Read script and update line_no. }
   procedure read_script;
 
   var
-    line_buffered : boolean;
-    line_no : integer;
-    rec_type : char;
+    line_buffered : boolean;  { Line buffered flag for read_script }
+    line_no : integer;  { Line no for read_script }
+    rec_type : char;  { Record type for read_script }
 
+    { Read script line and update line_no. }
     procedure read_script_line;
 
     begin
@@ -158,6 +168,7 @@ end;
       until tmp_str[1] <> ';';
     end;
 
+    { Add transpose using read_script_line. }
     procedure add_transpose;
 
     begin
@@ -178,6 +189,7 @@ end;
         end;
     end;
 
+    { Add keyword and update keywords. }
     procedure add_keyword;
 
     begin
@@ -192,6 +204,7 @@ end;
         end_of_chat := true;
     end;
 
+    { Add response and update tot_resp. }
     procedure add_response(var tmp_resp : reprec);
 
     begin
@@ -206,6 +219,7 @@ end;
           end_of_chat := true;
     end;
 
+    { Add response set and update responses. }
     procedure add_response_set;
 
     begin
@@ -274,8 +288,9 @@ end;
       end;
   end;
 
+  { Retrieve response and update NoChain. }
   procedure get_response;
-  var l : byte;
+  var l : byte;  { Index into user_input }
   begin
     check_time_limit;
     clear_buffer;
@@ -314,6 +329,7 @@ end;
       end;
   end;
 
+  { Find keyword and update key_found. }
   procedure find_keyword;
   var i : byte;
   begin
@@ -339,6 +355,7 @@ end;
         ' ';
   end;
 
+  { Update prog_output and my_str for chat_with_eliza. }
   procedure conjugate_and_transpose;
   var i : byte;
   begin
@@ -367,6 +384,7 @@ end;
       my_str := prog_output;
   end;
 
+  { Show response and update resp_no. }
   procedure show_response(var rset : reprec; var prog_out : string_255);
 
   begin
@@ -396,6 +414,7 @@ end;
     writeln;
   end;
 
+  { Show reply and update current_response. }
   procedure show_reply;
 
   begin

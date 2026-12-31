@@ -1,3 +1,4 @@
+{ Archive contents and file display. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+,O+}
 
 Unit Archive;
@@ -13,14 +14,16 @@ Implementation
 
 Uses Dos,Crt,MDosIo,DosMem,MNET,ConfigRt,Gensubs,Modem,Subs1,Subs2;
 
+{ Update DefYes and CheckPageLength during TypeFile. }
 Procedure TypeFile(FN : Lstr);
 Type BufArray = Array[1..$3000] Of Char;
-Var Buf : ^BufArray;
-    Fd : File;
-    C,K : Char;
-    BufPos : Integer;
-    EndBuf : Word;
+Var Buf : ^BufArray;  { Pointer to buffer storage }
+    Fd : File;  { File opened using FN }
+    C,K : Char;  { C and k for TypeFile }
+    BufPos : Integer;  { Buffer position for TypeFile }
+    EndBuf : Word;  { End buffer for TypeFile }
 
+    { Check buffer and update BufPos. }
     Procedure CheckBuf;
     Begin
       If BufPos > EndBuf Then Begin
@@ -69,28 +72,30 @@ Begin
 End;
 
 
+{ View archive using EXTRACT.ZIP. }
 Procedure ViewArchive(FName:Sstr; ArcPath:Lstr);
 
 Type
     ArcRec = Record
-      FileName:String[30];
-      Length,
-      Size : Longint;
-      Ratio: Real;
-      When : Longint;
+      FileName:String[30];  { +0x00 File name in ArcRec }
+      Length,  { Length in ArcRec }
+      Size : Longint;  { Size in ArcRec }
+      Ratio: Real;  { Ratio in ArcRec }
+      When : Longint;  { When in ArcRec }
     End;
 
     AlotOfNames = Array[1..255] of ArcRec;
 
 Var
-    Names       : ^AlotOfNames;
-    TotalFiles,
-    StartLine,
-    EndLine     : Integer;
-    TempFile,
-    ArcName     : Lstr;
+    Names       : ^AlotOfNames;  { Pointer to names storage }
+    TotalFiles,  { Total files for ViewArchive }
+    StartLine,  { Start line for ViewArchive }
+    EndLine     : Integer;  { End line for ViewArchive }
+    TempFile,  { Temporary file for ViewArchive }
+    ArcName     : Lstr;  { Arc name for ViewArchive }
 
 
+  { Update Where and TotalFiles for ViewArchive. }
   Function ZIPVIEW : Byte;
 
    Const
@@ -98,24 +103,24 @@ Var
 
    Type
      ZFHeader = Record                 { Zip File Header }
-       Signature  : LongInt;
-       Version,
-       GPBFlag,
-       Compress   : Word;
-       When       : Longint;
-       CRC32,
-       CSize,
-       USize      : LongInt;
-       FNameLen,
-       ExtraField : Word;
+       Signature  : LongInt;  { +0x00 Signature in ZFHeader }
+       Version,  { Version in ZFHeader }
+       GPBFlag,  { Gpb flag in ZFHeader }
+       Compress   : Word;  { Compress in ZFHeader }
+       When       : Longint;  { When in ZFHeader }
+       CRC32,  { Crc32 in ZFHeader }
+       CSize,  { C size in ZFHeader }
+       USize      : LongInt;  { U size in ZFHeader }
+       FNameLen,  { F name length in ZFHeader }
+       ExtraField : Word;  { Extra field in ZFHeader }
      End;
 
    Var
      Z       : Integer;
-     Hdr     : ZFHeader;
-     F       : File;
+     Hdr     : ZFHeader;  { Header for ZIPVIEW }
+     F       : File;  { File opened using ArcName }
      S       : String;
-     Where   : Longint;
+     Where   : Longint;  { Record position for F }
      O       : Word;
 
   Begin
@@ -230,36 +235,38 @@ Var
 
   *)
 
+  { Update TotalFiles for ViewArchive. }
   FUNCTION ARJVIEW : BYTE;
 
   Const BSize = 4096;
 
   Type ARJHead = record
-                   FHeadSize : Byte;
-                   ArcVer1,
-                   ArcVer2   : Byte;
-                   HostOS,
-                   ARJFlags,
+                   FHeadSize : Byte;  { +0x00 F head size in ARJHead }
+                   ArcVer1,  { Arc ver1 in ARJHead }
+                   ArcVer2   : Byte;  { Arc ver2 in ARJHead }
+                   HostOS,  { Host os in ARJHead }
+                   ARJFlags,  { Arj flags in ARJHead }
                    Method    : Byte; {MethodType = (Stored, LZMost, LZFast);}
-                   R1,R2     : Byte;
-                   DOS_DT    : LongInt;
-                   CompSize,
-                   UCompSize,
-                   CRC       : LongInt;
-                   ENP, FM,
-                   HostData  : Word;
+                   R1,R2     : Byte;  { R1 and r2 in ARJHead }
+                   DOS_DT    : LongInt;  { DOS dt in ARJHead }
+                   CompSize,  { Comp size in ARJHead }
+                   UCompSize,  { U comp size in ARJHead }
+                   CRC       : LongInt;  { CRC in ARJHead }
+                   ENP, FM,  { Enp and fm in ARJHead }
+                   HostData  : Word;  { Host data in ARJHead }
                  end;
 
-  Var ARJ1     : ARJHead;
+  Var ARJ1     : ARJHead;  { Arj1 for ARJVIEW }
       ARJId    : Word;            { 60000, if ARJ file}
       HSize    : Word;            { Header Size}
-      F        : FILE;
+      F        : FILE;  { File opened using ArcName }
       Z,O      : WORD;
-      Buff     : Array[1..BSize] Of Byte;
-      SName    : String;
-      C,FSize  : Longint;
+      Buff     : Array[1..BSize] Of Byte;  { Buff table for ARJVIEW }
+      SName    : String;  { S name for ARJVIEW }
+      C,FSize  : Longint;  { C and f size for ARJVIEW }
       I        : Integer;
 
+  { Retrieve arj entry and update SNAME. }
   procedure GET_ARJ_ENTRY;
   BEGIN
   REPEAT
@@ -317,26 +324,28 @@ Var
     Close (F);
   end;  { DO_ARJ }
 
+  { Update OldFilePos and Oldfilepos for ViewArchive. }
   FUNCTION LHAVIEW : BYTE;
   TYPE
     Fileheadertype = Record                     { LZH file header }
-      Headsize,Headchk : byte;
-      HeadID : packed array[1..5] of char;
-      Packsize,Origsize,Filetime : longint;
-      Attr : word;
-      filename : String[12];
-      f32 : PathStr;
-      dt : DateTime;
+      Headsize,Headchk : byte;  { +0x00 Headsize and headchk in Fileheadertype }
+      HeadID : packed array[1..5] of char;  { Head ID in Fileheadertype }
+      Packsize,Origsize,Filetime : longint;  { Packsize, origsize and filetime in Fileheadertype }
+      Attr : word;  { Attribute in Fileheadertype }
+      filename : String[12];  { Filename in Fileheadertype }
+      f32 : PathStr;  { F32 in Fileheadertype }
+      dt : DateTime;  { Dt in Fileheadertype }
     End;
 
 
-  VAR F  : FILE;
-      FH : FileHeaderType;
-      FHA : ARRAY[1..SizeOf(FileHeaderType)] Of BYTE ABSOLUTE FH;
-      OldFilePos : LongINT;
+  VAR F  : FILE;  { File opened using ArcName }
+      FH : FileHeaderType;  { Fh for LHAVIEW }
+      FHA : ARRAY[1..SizeOf(FileHeaderType)] Of BYTE ABSOLUTE FH;  { Fha table for LHAVIEW }
+      OldFilePos : LongINT;  { Record position for F }
       I,O  : WORD;
       Z  : BYTE;
 
+      { Evaluate Mksum using headsize. }
       Function Mksum : byte;  {calculate check sum for file header }
       VAR
         i : integer;
@@ -389,11 +398,12 @@ Var
      Close(F);
   END;
 
+  { Update Name for ViewArchive. }
   Function RealFileName(fname:lstr):Sstr;
-  Var _Name: NameStr;
-      _Ext : ExtStr ;
-      Path : Lstr;
-      Name : Sstr;
+  Var _Name: NameStr;  { Name for RealFileName }
+      _Ext : ExtStr ;  { Extension for RealFileName }
+      Path : Lstr;  { Path for RealFileName }
+      Name : Sstr;  { Name for RealFileName }
       X    : Byte;
   Begin
     If Pos('/',Fname) <= 0
@@ -408,17 +418,19 @@ Var
     RealFilename := Name;
   End;
 
+  { Update TotalPages and Track for ViewArchive. }
   Procedure LookAtFiles;
   Var B,
-      TotalPages,
-      Page,
-      TotalTag,
-      Track : Byte;
+      TotalPages,  { Total pages for LookAtFiles }
+      Page,  { Page for LookAtFiles }
+      TotalTag,  { Total tag for LookAtFiles }
+      Track : Byte;  { Track for LookAtFiles }
       K     : Char;
-      Pick  : Set Of Byte;
+      Pick  : Set Of Byte;  { Pick for LookAtFiles }
       Temp  : Integer;
-      Last  : Array[1..15] of Integer;
+      Last  : Array[1..15] of Integer;  { Last table for LookAtFiles }
 
+      { Prepare the screen for input. }
       Procedure SetUpScreen;
       Var X : Byte;
       Begin
@@ -439,6 +451,7 @@ Var
         Write('ออออ');
       End;
 
+     { Call AnsiColor for LookAtFiles. }
      Procedure Tabul (N : AnyStr; NP : Integer);
      Var Cnt : Integer;
      Begin
@@ -449,6 +462,7 @@ Var
          Do Write ('๚');
     End;
 
+      { Call GoXy and Ansicolor for LookAtFiles. }
       Procedure PlaceX(Remove:Boolean);
       Begin
         GoXy(2,Track+4);
@@ -461,11 +475,13 @@ Var
         End;
       End;
 
+      { Evaluate Actual using Track and Page. }
       Function Actual : Integer;
       Begin
         Actual:=Track + ((Page-1) * 18);
       End;
 
+      { Display files using GoXy. }
       Procedure DisplayFiles;
       Var R,
           Y : Byte;
@@ -489,10 +505,11 @@ Var
         End;
       End;
 
+      { View file using PKUNZIP.EXE. }
       Procedure ViewFile;
       Label Abort;
-      Var Kill:File;
-          Line:String;
+      Var Kill:File;  { File opened using Cfg.UploadDir }
+          Line:String;  { Line for ViewFile }
       Begin
         If Pos('.ZIP',UpString(FName))>0 Then Begin
           GoXy(1,23);
@@ -519,6 +536,7 @@ Var
         End
       End;
 
+      { Clear files using GoXy. }
       Procedure ClearFiles;
       Var Y:Byte;
       Begin
@@ -528,8 +546,9 @@ Var
         End
       End;
 
+      { Return the result of Valu. }
       Function HowManyPages : Byte;
-      Var I,Total:Integer;
+      Var I,Total:Integer;  { I and total for HowManyPages }
           S:Sstr;
       Begin
         Total:=1;
@@ -546,6 +565,7 @@ Var
         HowManyPages := Valu(S);
       End;
 
+      { Write page using GoXy. }
       Procedure WritePage;
       Begin
         GoXy(37,1);
@@ -553,6 +573,7 @@ Var
         Write(Strr(Page) + ' of '+Strr(TotalPages) + #32);
       End;
 
+      { Call GoXy for LookAtFiles. }
       Procedure Message(M:Lstr);
       Begin
         GoXy(1,23);
@@ -560,18 +581,20 @@ Var
         Write(M);
       End;
 
+      { Pack files using FILELIST.TXT and PKUNZIP.EXE. }
       Procedure PackFiles;
       Var X:Byte;
-          Total:Integer;
-          A,B:Lstr;
-          T:Text;
-          F:File;
+          Total:Integer;  { Total for PackFiles }
+          A,B:Lstr;  { A and b for PackFiles }
+          T:Text;  { File opened using Cfg.ExtractDir }
+          F:File;  { Binary file handle for PackFiles }
           W:Word;
 
+       { Delete files using EXTRACT.ZIP. }
        Procedure DeleteFiles;
-       VAR Index:SearchRec;
-           Str:Lstr;
-           F:File;
+       VAR Index:SearchRec;  { Working SearchRec record }
+           Str:Lstr;  { String for DeleteFiles }
+           F:File;  { File opened using Cfg.ExtractDir }
        Begin
          Str := Cfg.ExtractDir+'*.*';
          FindFirst(Str,$17,Index);
@@ -747,7 +770,7 @@ Var
     Writeln;
   End;
 
-Var F : File;
+Var F : File;  { File opened using Cfg.ExtractDir }
 Begin
   Names := NiL;
   ArcName := ArcPath + FName;

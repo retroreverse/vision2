@@ -1,3 +1,4 @@
+{ Operator chat and DOS shell commands. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit chatstuf;
@@ -15,11 +16,12 @@ procedure OneLineChat;
 implementation
 
 Type ScreenType = array [0..3999] of Byte;
-Var ScreenAddr : ScreenType Absolute $B800:$0000;
-    U : Userrec;
+Var ScreenAddr : ScreenType Absolute $B800:$0000;  { Screen address in CHATSTUF }
+    U : Userrec;  { Working Userrec record }
 
+{ Write con using intr. }
 procedure writecon (k:char);
-var r:registers;
+var r:registers;  { R for writecon }
 begin
   if k=^J
     then write (usr,k)
@@ -31,8 +33,9 @@ begin
       end
 end;
 
+{ Send modemstr using sendchar. }
 procedure sendmodemstr (ss:anystr; endifcarrier:boolean);
-var cnt,ptr:integer;
+var cnt,ptr:integer;  { Count and pointer for sendmodemstr }
     k:char;
 label exit;
 begin
@@ -71,6 +74,7 @@ begin
   break:=keyhit
 end;
 
+{ Update ChainStr during gotodos. }
 procedure gotodos;
 var tmp1:integer;
     st:mstr;
@@ -106,8 +110,9 @@ begin
   ChainStr := #13;
 end;
 
+{ Update tries during hangupmodem. }
 procedure hangupmodem;
-var tries:integer;
+var tries:integer;  { Tries for hangupmodem }
 begin
   tries:=0;
   while carrier and (tries<5) do begin
@@ -118,6 +123,7 @@ begin
   setparam (Cfg.usecom,baudrate,parity)
 end;
 
+{ Update urec.lastnummsgs and urec.lastnumfiles during disconnect. }
 procedure disconnect;
 begin
   urec.lastnummsgs:=status.totalmsgs;
@@ -129,9 +135,11 @@ begin
   disconnected := true
 end;
 
+{ Update StartTime and ChainStr during SysOpCommands. }
 Procedure SysOpCommands;
-VAR InChat:Boolean;
+VAR InChat:Boolean;  { In chat flag for SysOpCommands }
 
+  { Update modeminlock for SysOpCommands. }
   procedure snoopmode;
   begin
     TextAttr:=31;
@@ -141,6 +149,7 @@ VAR InChat:Boolean;
     setoutlock (true)
   end;
 
+  { Update modeminlock for SysOpCommands. }
   procedure unsnoop;
   begin
     TextAttr:=31;
@@ -152,6 +161,7 @@ VAR InChat:Boolean;
 
 {$I SYSOPMEN.PAS}
 
+  { Clear box. }
   Procedure ClearBox;
   Var X : Byte;
   Begin
@@ -162,9 +172,10 @@ VAR InChat:Boolean;
     End;
   End;
 
+{ Update wildcarding and uname for SysOpCommands. }
 function lookupuser (var uname:mstr):integer;
-var cnt,s:integer;
-    wildcarding:boolean;
+var cnt,s:integer;  { Count and s for lookupuser }
+    wildcarding:boolean;  { Wildcarding flag for lookupuser }
     k:char;
     uh:mstr;
 begin
@@ -223,11 +234,12 @@ begin
     end
 end;
 
+  { Choose user using UE.EXE. }
   Procedure ChooseUser;
-  Var A:Byte;
+  Var A:Byte;  { Result of lookupuser }
       S:Integer;
-      Done:Boolean;
-      Name:Mstr;
+      Done:Boolean;  { Signals completion of the loop }
+      Name:Mstr;  { Name for ChooseUser }
 
   Begin
     Done:=False;
@@ -254,12 +266,13 @@ end;
     End;
   End;
 
+  { Update Show for SysOpCommands. }
   Procedure PrintF;
-  Var Done:Boolean;
+  Var Done:Boolean;  { Signals completion of the loop }
       P:lstr;
-      T:Text;
+      T:Text;  { File opened using P }
       K:Char;
-      Show:Boolean;
+      Show:Boolean;  { Show flag for PrintF }
   Begin
     Done:=False;
     Show:=False;
@@ -307,6 +320,7 @@ end;
       TextClose(T);
     End;
 
+  { Call ClearBox and Readline for SysOpCommands. }
   Procedure Execute;
   var f:lstr;
   Begin
@@ -332,6 +346,7 @@ end;
     End;
   End;
 
+  { Call clearBox and Readline for SysOpCommands. }
   Procedure SendToModem;
   Var Q:lstr;
   Begin
@@ -348,9 +363,10 @@ end;
     SendModemStr(Q,False);
   End;
 
+ { Call ClearBox and readline for SysOpCommands. }
  procedure hangupyn;
   var q:sstr;
-      mes:mstr;
+      mes:mstr;  { Mes for hangupyn }
   begin
     ClearBox;
     GotoXy(35,8);
@@ -384,10 +400,12 @@ CONST Name:Array [1..10] Of String[30] =
       NormColor=31;
       X=8;
 
+{ Update Finished and InChat for SysOpCommands. }
 Procedure Start_Up;
 VAR I:Byte;
-    Finished:Boolean;
+    Finished:Boolean;  { Finished flag for Start_Up }
 
+  { Draw the selection bar. }
   Procedure PlaceBar(X,Y:Byte; Hi:Boolean);
   BEGIN
     If Hi then Textattr:=barcolor Else Textattr:=normcolor;
@@ -395,6 +413,7 @@ VAR I:Byte;
     Write (usr,Name[i]);
   END;
 
+  { Update Finished and InChat for Start_Up. }
   Procedure ChatMenu;
   CONST ChatStr:Array[1..5] of String[25]=
   ('    Chat Screen #1     ',
@@ -405,6 +424,7 @@ VAR I:Byte;
 
   VAR I:Byte; Done:Boolean;
 
+     { Position the cursor for ChatMenu. }
      Procedure ChatBar(Hi:Boolean);
      Begin
        If Hi then TextAttr:=79 Else TextAttr:=NormColor;
@@ -412,7 +432,7 @@ VAR I:Byte;
        Write(usr,ChatStr[i]);
      End;
 
-  VAR ChatNum : SStr;
+  VAR ChatNum : SStr;  { Chat number for ChatBar }
   Begin
     ClearBox;
     GotoXy(34,8);
@@ -477,8 +497,9 @@ VAR I:Byte;
     UNTIL (DONE) or (HUNGUPON);
   END;
 
+  { Draw menu using DrawSysopMenu. }
   Procedure DrawMenu;
-  Var p:byte;
+  Var p:byte;  { Index into phonenum }
   Begin
   DrawSysopMenu;
   PlaceBar(x,i,True);
@@ -537,9 +558,9 @@ BEGIN
     UNTIL Finished;
 END;
 
-VAR StartTime:Integer;
+VAR StartTime:Integer;  { Time at the start of the operation }
     S:Screens;
-    XX,YY:Byte;
+    XX,YY:Byte;  { Xx and yy for DrawMenu }
 Begin
   Writeln;
   MultiColor(Strng^.SysopWorkingStr);
@@ -563,6 +584,7 @@ Begin
   ChainStr := #13;
 End;
 
+{ Move the cursor to the requested coordinates. }
 Procedure Goxy(x,y:byte);
 Begin
   If (WhereX = X) and (WhereY = Y)
@@ -586,28 +608,30 @@ Begin
   Write(Direct,'H');
 End;
 
+{ Update ChatMode and OldB during ConfigChat. }
 Procedure ConfigChat(Use:Integer);
 
 Type XyRec = Array[1..2] Of Byte;
 
      ChatRec=Record
-       US,UF,SS,SF : Array[1..30] of XyRec;
-       UserEOF,SysEOF : Boolean;
-       SysName,UName,Time,Date,Elapsed:XyRec;
+       US,UF,SS,SF : Array[1..30] of XyRec;  { +0x00 Us, uf, ss and sf entries in ChatRec }
+       UserEOF,SysEOF : Boolean;  { User end-of-file and sys end-of-file flag in ChatRec }
+       SysName,UName,Time,Date,Elapsed:XyRec;  { Sys name, u name, time, date and elapsed in ChatRec }
      End;
 
-Var C : ChatRec;
-    StartTime : Integer;
-    Col : Array[1..8] of Byte;
-    XSys, YSys, XUsr, YUsr,
-    CurColor, SysLine, UseLine,
-    SysTotal, UseTotal,
-    SysOpColor, UserColor,
-    StatColor : Byte;
-    SysOp1, User1 : Lstr;
-    SysClr, UseClr : Array[1..30] of Byte;
-    Ok, FromKbd, Color : Boolean;
+Var C : ChatRec;  { Working ChatRec record }
+    StartTime : Integer;  { Time at the start of the operation }
+    Col : Array[1..8] of Byte;  { Column table for ConfigChat }
+    XSys, YSys, XUsr, YUsr,  { X sys, y sys, x user and y user for ConfigChat }
+    CurColor, SysLine, UseLine,  { Current color, sys line and use line for ConfigChat }
+    SysTotal, UseTotal,  { Sys total and use total for ConfigChat }
+    SysOpColor, UserColor,  { Sys op color and user color for ConfigChat }
+    StatColor : Byte;  { Stat color for ConfigChat }
+    SysOp1, User1 : Lstr;  { Sys op1 and user1 for ConfigChat }
+    SysClr, UseClr : Array[1..30] of Byte;  { Sys clr and use clr table for ConfigChat }
+    Ok, FromKbd, Color : Boolean;  { Ok, from kbd and color flag for ConfigChat }
 
+    { Show thing using GoXy. }
     Procedure ShowThing(Id:Byte; W:XyRec);
     Begin
       If (W[1]<=0) or (W[2]<=0) Then Exit;
@@ -622,14 +646,16 @@ Var C : ChatRec;
       End;
     End;
 
+    { Load screen ok and update C.UserEof. }
     Function LoadScreenOk : Boolean;
     Label SysOpLine,UserLine;
-    Var F:Text;
-        L:String;
-        V:Byte;
+    Var F:Text;  { File opened using Cfg.textfiledir }
+        L:String;  { Result of UpString }
+        V:Byte;  { Index into Us }
 
+        { Decrease the counter for LoadScreenOk. }
         Procedure FixXy(Str:String; VAR XY:XyRec);
-        Var T1,T2:Sstr;
+        Var T1,T2:Sstr;  { T1 and t2 for FixXy }
             P:Byte;
         Begin
           P:=Length(Str)+1;
@@ -645,6 +671,7 @@ Var C : ChatRec;
           { Writeln('XY Valu for String ',str,' ',Xy[1],',',Xy[2]); }
         End;
 
+        { Retrieve column. }
         Procedure GetCol(Str:String; VAR T:Byte);
         Var P:Byte;
             Temp:Sstr;
@@ -657,10 +684,11 @@ Var C : ChatRec;
           { Writeln('Color for String ',str,' ',t); }
         End;
 
+        { Update Line for LoadScreenOk. }
         Procedure DoXyLocation(SysOp:Boolean);
-        Var P,Line,x,r:Byte;
+        Var P,Line,x,r:Byte;  { P, line, x and r for DoXyLocation }
             Temp:Sstr;
-            T1,T2:XyRec;
+            T1,T2:XyRec;  { Working XyRec record }
         Begin
           Temp:=L[1];
           If L[2] in ['0'..'9'] Then Temp:=Temp+L[2];
@@ -779,13 +807,15 @@ Var C : ChatRec;
       ModemInLock:=False;
     End;
 
+    { Update XSys and YSys for ConfigChat. }
     Procedure DoSomeChatting;
     Label Exit;
     Var K:Char;
-        Done:Boolean;
+        Done:Boolean;  { Signals completion of the loop }
 
+      { Call AnsiColor for DoSomeChatting. }
       Procedure AlternateColors;
-      Var X,Temp:Byte;
+      Var X,Temp:Byte;  { X and temporary for AlternateColors }
       Begin
         If Col[1]=0 Then
           For X:=1 to 8 Do Col[X]:=Cfg.CC[X];
@@ -795,6 +825,7 @@ Var C : ChatRec;
         AnsiColor(Col[1]);
       End;
 
+      { Update Sysline and XSys for DoSomeChatting. }
       Procedure ClrSysOpChat;
       Var X,Y:Byte;
       Begin
@@ -826,6 +857,7 @@ Var C : ChatRec;
           End;
         End;
 
+        { Update Useline and XUsr for DoSomeChatting. }
         Procedure ClrUserChat;
         Var X,Y:Byte;
         Begin
@@ -855,10 +887,11 @@ Var C : ChatRec;
           End;
         End;
 
+      { Update Cut and Sysline for DoSomeChatting. }
       Procedure SysOpWordWrap;
       Label Done;
-      Var Temp,S:Lstr;
-          Cut,X:Byte;
+      Var Temp,S:Lstr;  { Temporary and s for SysOpWordWrap }
+          Cut,X:Byte;  { Cut and x for SysOpWordWrap }
       Begin
         Cut:=0;
           AnsiColor(SysOpColor);
@@ -904,10 +937,11 @@ Var C : ChatRec;
           End;
         End;
 
+        { Update Cut and Useline for DoSomeChatting. }
         Procedure UserWordWrap;
         Label UserDone;
-        Var Temp,S:Lstr;
-            Cut,X:Byte;
+        Var Temp,S:Lstr;  { Temporary and s for UserWordWrap }
+            Cut,X:Byte;  { Cut and x for UserWordWrap }
         Begin
           Cut:=0;
           AnsiColor(UserColor);
@@ -952,6 +986,7 @@ Var C : ChatRec;
           End;
         End;
 
+      { Check chars using SysOpWordWrap. }
       Procedure CheckChars;
       Begin
         If FromKbd Then Begin
@@ -963,6 +998,7 @@ Var C : ChatRec;
         End;
       End;
 
+      { Update SysOp1 and User1 for DoSomeChatting. }
       Procedure TypeChar(K:Char; SysOp:Boolean);
       Begin
         If FromKbd Then Begin
@@ -1132,8 +1168,8 @@ Var C : ChatRec;
         Exit:
       End;
 
-Var SaveTime:Word;
-    OldB:Byte;
+Var SaveTime:Word;  { Save time for TypeChar }
+    OldB:Byte;  { Old b for TypeChar }
 Begin
   ChatMode := False;
   Writeln;
@@ -1164,15 +1200,17 @@ Begin
   ChainStr:=#13;
 End;
 
+{ Update carrierloss and chatmode during OnelineChat. }
 Procedure OnelineChat;
 VAR k:char;
-    cnt,displaywid:integer;
-    StartedTime:Word;
-    quit,carrierloss,fromkbd:boolean;
-    linebuffer:lstr;
-    l:byte absolute linebuffer;
-    CurColor : Byte;
+    cnt,displaywid:integer;  { Count and displaywid for OnelineChat }
+    StartedTime:Word;  { Started time for OnelineChat }
+    quit,carrierloss,fromkbd:boolean;  { Quit, carrierloss and fromkbd flag for OnelineChat }
+    linebuffer:lstr;  { Linebuffer for OnelineChat }
+    l:byte absolute linebuffer;  { L for OnelineChat }
+    CurColor : Byte;  { Current color for OnelineChat }
 
+  { Call AnsiReset and AnsiCls for OnelineChat. }
   Procedure Instruct;
   Begin
     AnsiReset;
@@ -1182,8 +1220,9 @@ VAR k:char;
     Writeln;
   End;
 
+  { Update linebuffer for OnelineChat. }
   Procedure wordwrap;
-  VAR cnt,wl:integer;
+  VAR cnt,wl:integer;  { Count and wl for wordwrap }
       ww:lstr;
   begin
     ww:='';
@@ -1203,6 +1242,7 @@ VAR k:char;
     linebuffer:=ww
   end;
 
+  { Call WordWrap for OnelineChat. }
   Procedure TypedChar (K : Char);
   Var Ec:  byte;
   Begin
@@ -1213,11 +1253,11 @@ VAR k:char;
       Else Write(k)
   End;
 
-VAR Ch ,KK: CHAR;
-    inchat:boolean;
-    time:integer;
+VAR Ch ,KK: CHAR;  { Character and kk for TypedChar }
+    inchat:boolean;  { Inchat flag for TypedChar }
+    time:integer;  { Time for TypedChar }
     f:Lstr;
-    t:Text;
+    t:Text;  { Text stream for TypedChar }
     Fo:Byte;
 
 begin

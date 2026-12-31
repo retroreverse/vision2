@@ -31,11 +31,12 @@ type
    rec = array[1..siz] of byte;
 
 var
-   inf:     buffered_file;
-   outf:    buffered_file;
-   v:       rec;
-   i,j:     integer;
+   inf:     buffered_file;  { Inf in BUFTEST }
+   outf:    buffered_file;  { Outf in BUFTEST }
+   v:       rec;  { Working rec record }
+   i,j:     integer;  { I and j }
 
+{ Write a line for iocheck. }
 procedure iocheck;
 begin
    if dos_write_err then

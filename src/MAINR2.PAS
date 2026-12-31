@@ -1,3 +1,4 @@
+{ Message editing, signatures and uploads. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+ }
 
 Unit Mainr2;
@@ -32,6 +33,7 @@ Uses Crt, Dos, Modem, ConfigRt, GenSubs, Windows, StatRet, TextRet,
      Subs1, SubsOvr, Subs2, UserRet, MailRet, LineEdit, AnsiEdit,
      MainR1, MNeT, Protocol;
 
+{ Call trimmessage from reedit. }
 function reedit (var m:message; g:boolean):boolean;
 begin
   if fseditor in urec.config
@@ -40,9 +42,10 @@ begin
   trimmessage (m)
 end;
 
+{ Append auto sig and update Line. }
 Procedure Append_AutoSig(VAR Q : Message);
-Var X, Line : Byte;
-    A : AutoSig;
+Var X, Line : Byte;  { X and line for Append_AutoSig }
+    A : AutoSig;  { A for Append_AutoSig }
 Begin
   If (Q.Add_AutoSig = False) Or (Urec.AutoSig < 1) Or (Q.Anon = True)
     Then Exit;
@@ -64,14 +67,15 @@ Begin
   End
 End;
 
+  { Return b.line after calling InputBox. }
   Function Uploadmsg(Txt,Mail : Sstr) : Longint;
-  Var F : Text;
-      B : Bulrec;
+  Var F : Text;  { File opened using Name }
+      B : Bulrec;  { Working Bulrec record }
       tu:mstr;
-      me:message;
-      sub,name:lstr;
-      ls:anystr;
-      lne, Trans:integer;
+      me:message;  { Me for Uploadmsg }
+      sub,name:lstr;  { Sub and name for Uploadmsg }
+      ls:anystr;  { Ls for Uploadmsg }
+      lne, Trans:integer;  { Lne and trans for Uploadmsg }
   Begin
     Uploadmsg := -1;
     Name := Cfg.TextDir + 'MESSAGE.XYZ';
@@ -138,6 +142,7 @@ End;
 End;
 
 
+{ Return the result of MakeText. }
 Function Editor (Var M : Message;
                  Sendto,
                  GetTitle : Boolean;
@@ -145,12 +150,13 @@ Function Editor (Var M : Message;
                  BS : Mstr;
                  Txt,Mail : SStr) : longint;
 
-Var Post : Boolean;
+Var Post : Boolean;  { Post flag for Editor }
     Cnt  : Byte;
 
+  { Retrieve the title and update post. }
   Function GetTheTitle : Boolean;
   Var Cnt   : Byte;
-      Check : Mstr;
+      Check : Mstr;  { Check for GetTheTitle }
   begin
     post:=true;
     m.anon:=false;
@@ -227,30 +233,34 @@ begin
    End;
 End;
 
+{ Position the board file at the requested record. }
 procedure seekbdfile (n:integer);
 begin
   seek (bdfile,n);
   seek (bifile,n); che
 end;
 
+{ Write bdfile. }
 procedure writebdfile (var bd:boardrec);
 begin
   write (bdfile,bd);
   write (bifile,bd.shortname)
 end;
 
+{ Write curboard using seekbdfile. }
 procedure writecurboard;
 begin
   seekbdfile (curboardnum);
   writebdfile (curboard); che
 end;
 
+{ Send mailto and update uname. }
 procedure sendmailto (uname:mstr; anon:boolean);
-var un:integer;
-    me:message;
-    line:longint;
-    u:userrec;
-    return:boolean;
+var un:integer;  { Record position for ufile }
+    me:message;  { Me for sendmailto }
+    line:longint;  { Line from editor }
+    u:userrec;  { Data read from ufile }
+    return:boolean;  { Return flag for sendmailto }
 begin
   if length(uname)=0 then exit;
   un:=lookupuser (uname);
@@ -273,8 +283,9 @@ begin
   end
 end;
 
+{ Add feedback and update Status.newfeedback. }
 procedure addfeedback (var m:mailrec);
-var ffile:file of mailrec;
+var ffile:file of mailrec;  { File opened using Cfg.DATADIR }
 begin
   assign (ffile,Cfg.DATADIR+'FEEDBACK');
   reset (ffile);
@@ -288,10 +299,11 @@ begin
   Status.newfeedback:=Status.newfeedback+1;
 end;
 
+  { Add lastcaller using Truncate. }
   procedure addlastcaller (n:mstr; LogOff:Boolean);
-  var qf:file of lastrec;
-      last,cnt,A:integer;
-      l:lastrec;
+  var qf:file of lastrec;  { File opened using Cfg.DATADIR }
+      last,cnt,A:integer;  { Last, count and a for addlastcaller }
+      l:lastrec;  { Data read from qf }
   begin
     If N<>'' then else Exit;
     Cnt:=LookUpUser(N);
@@ -335,8 +347,9 @@ end;
     Log.MinsUsed:=Log.MinsUsed+(timer - logontime);
   end;
 
+{ Update tries during hangupmodem. }
 procedure hangupmodem;
-var tries:integer;
+var tries:integer;  { Tries for hangupmodem }
 begin
   tries:=0;
   if local then begin
@@ -353,6 +366,7 @@ begin
   setparam (Cfg.usecom,baudrate,parity)
 end;
 
+{ Set upmodem using sendmodemstr. }
 procedure setupmodem;
 begin
   GotoXy(1,17);
@@ -375,11 +389,13 @@ begin
 {  if Cfg.hashayes then sendmodemstr ('|~~ATS0=0M0Q0V0X1|',true); }
 end;
 
+{ Leave the caller state unchanged in this empty hook. }
 procedure dialnumber (num:lstr);
 begin
 {  sendmodemstr (Cfg.modemdialprefix+num+Cfg.modemdialsuffix,true) }
 end;
 
+{ Update urec.lastnummsgs and urec.lastnumfiles during disconnect. }
 procedure disconnect;
 begin
   updatenode('0');
@@ -397,21 +413,25 @@ begin
   disconnected:=true;
 end;
 
+{ Choose a rumor at random. }
 procedure randomrumor;
 
+  { Count the stored rumors. }
   function numrumors:integer;
   begin
     numrumors:=filesize(rfile)
   end;
 
+  { Position the rumor file at the selected record. }
   procedure seekrfile (n:integer);
   begin
     seek (rfile,n-1)
   end;
 
+{ Call seekrfile and NRead for randomrumor. }
 procedure showit (n:integer);
-var rr:rumorrec;
-    go,i:byte;
+var rr:rumorrec;  { Working rumorrec record }
+    go,i:byte;  { Go and i for showit }
 
 begin
    seekrfile (n);
@@ -429,6 +449,7 @@ begin
    ansireset;
 end;
 
+{ Open rfile using RUMORS.DAT. }
 procedure openrfile;
 begin
   assign(rfile,cfg.datadir + 'RUMORS.DAT');
@@ -461,12 +482,13 @@ begin
  ansireset;
 end;
 
+{ Add news using NEWS.TXT and NEWS.MAP. }
 Procedure addnews;
-Var newline,r:longint;
-    ntmp,atmp:newsrec;
-    numnews,cnt:Integer;
-    m:message;
-    t:text;
+Var newline,r:longint;  { Newline and r for addnews }
+    ntmp,atmp:newsrec;  { Working newsrec record }
+    numnews,cnt:Integer;  { Numnews and count for addnews }
+    m:message;  { M for addnews }
+    t:text;  { Text stream for addnews }
 Begin
   writehdr('Adding to the news');
   Writestr(^P'Minimum Level to read news '^O'['^S'1'^O']: *');

@@ -8,7 +8,7 @@ interface
 
 Uses Dos,Gentypes;
 
-Var AverageCalls,AverageUls,AverageDls,AveragePosts : Integer;
+Var AverageCalls,AverageUls,AverageDls,AveragePosts : Integer;  { Average calls, average uls, average dls and average posts }
 
 Procedure BeepBeep;
 Procedure SummonBEEP;
@@ -83,15 +83,15 @@ const hot_keys_active : boolean = false;
       multitaskername : mstr = 'None';
       force_pause     : boolean = false;
 
-Var AnsiEditInUse,
-    DefYes,
-    KeepQuite : Boolean;
-    Password,
-    InptColor,
-    InptX,
-    InptY : Byte;
-    RegMe,
-    RegMe2  : Lstr;
+Var AnsiEditInUse,  { ANSI edit in use for SUBS2 }
+    DefYes,  { Default yes for SUBS2 }
+    KeepQuite : Boolean;  { Keep quite flag }
+    Password,  { Password for SUBS2 }
+    InptColor,  { Inpt color for SUBS2 }
+    InptX,  { Inpt x for SUBS2 }
+    InptY : Byte;  { Inpt y in SUBS2 }
+    RegMe,  { Reg me for SUBS2 }
+    RegMe2  : Lstr;  { Reg me2 in SUBS2 }
 
 {   ListBuf : ^ListBufType; }
 
@@ -103,8 +103,9 @@ Uses Printer, DosMem, MNeT, Crt, OpenShar,
 
 {$I DHOOKS.INC}
 
-VAR WriteDot:Boolean;
+VAR WriteDot:Boolean;  { Write dot flag }
 
+{ Sound two terminal bells. }
 Procedure BeepBeep;
 Begin
   NoSound;
@@ -113,6 +114,7 @@ Begin
   NoSound
 End;
 
+{ Signal the operator page. }
 procedure summonbeep;
 var cnt:integer;
 begin
@@ -126,6 +128,7 @@ begin
   nosound
 end;
 
+{ Check for input without consuming it. }
 Function charready : boolean;
 var k:char;
 begin
@@ -137,10 +140,11 @@ begin
       else charready:=false
 end;
 
+{ Read one input character. }
 Function ReadChar : Char;
-Var K,Rk : Char;
-    Ret  : Char;
-    DoReFresh, Quite : Boolean;
+Var K,Rk : Char;  { K and rk for ReadChar }
+    Ret  : Char;  { Ret for ReadChar }
+    DoReFresh, Quite : Boolean;  { Do re fresh and quite flag for ReadChar }
 
 Begin
   RequestChat := False;
@@ -254,10 +258,11 @@ Begin
   ReadChar := Ret
 End;
 
+  { Update lastcaller using Truncate. }
   procedure updatelastcaller;
-  var qf:file of lastrec;
-      last,cnt,A:integer;
-      l:lastrec;
+  var qf:file of lastrec;  { File opened using Cfg.DATADIR }
+      last,cnt,A:integer;  { Last, count and a for updatelastcaller }
+      l:lastrec;  { Working lastrec record }
   begin
     If (Urec.Handle='') Or (Unum<1)
       Then Exit;
@@ -287,10 +292,11 @@ End;
     Log.MinsUsed := Log.MinsUsed + (Timer - LogonTime);
   end;
 
+{ Call clearchain and Writelog from waitforchar. }
 function waitforchar(carriage:boolean):char;
 var t:integer;
     k:char;
-    timeout:minuterec;
+    timeout:minuterec;  { Working minuterec record }
     b : boolean;
 begin
   t := timer + Cfg.mintimeout;
@@ -333,6 +339,7 @@ begin
   End Else Waitforchar := K;
 end;
 
+{ Write con using Parse_Avt1. }
 Procedure WriteCON (k:char);
 Begin
     If No_Local_Output
@@ -340,22 +347,26 @@ Begin
     Parse_Avt1(K);
 End;
 
+{ Clear chain. }
 procedure clearchain;
 begin
   chainstr[0]:=#0
 end;
 
+{ Evaluate charpressed using chainstr. }
 function charpressed (k:char):boolean;  { TRUE if K is in typeahead }
 begin
   charpressed:=pos(k,chainstr)>0
 end;
 
+{ Add tochain and update chainstr. }
 procedure addtochain (l:lstr);
 begin
   if length(chainstr)<>0 then chainstr:=chainstr+',';
   chainstr:=chainstr+l
 end;
 
+{ Write one character directly to the output device. }
 procedure directoutchar (k:char);
 var n:integer;
 begin
@@ -376,6 +387,7 @@ begin
   { if printerecho then write (lst,k); }
 end;
 
+{ Update break and linecount during handleincoming. }
 procedure handleincoming;
 var k:char;
 begin
@@ -393,8 +405,10 @@ begin
   end
 end;
 
+{ Write character and update break. }
 Procedure WriteChar (k:char);
 
+  { Update Linecount and Non_Stop for WriteChar. }
   Procedure Endofline;
   Var K : Char;
   Begin
@@ -462,6 +476,7 @@ Begin
      and (not nobreak) then handleincoming
 end;
 
+{ Recognize a cursor movement key. }
 Function ArrowKey(Enter : Boolean) : Char;
 Var K:Char;
 Begin
@@ -495,6 +510,7 @@ Begin
     ArrowKey := K;
 End;
 
+{ Retrieve inputchar using delete. }
 function getinputchar:char;
 var k:char;
 begin
@@ -510,8 +526,9 @@ end;
 
 {$ifdef testingdevices}
 
+{ Call intr from devicedone. }
 procedure devicedone (var t:textrec; m:mstr);
-var r:registers;
+var r:registers;  { R for devicedone }
     cnt:integer;
 begin
   write (usr,'Device ');
@@ -530,6 +547,7 @@ end;
 
 {$F+}
 
+{ Open device and update t.handle. }
 function opendevice;
 begin
   {$ifdef testingdevices}  devicedone (t,'opened');  {$endif}
@@ -540,6 +558,7 @@ begin
   opendevice:=0
 end;
 
+{ Close device and update t.handle. }
 function closedevice;
 begin
   {$ifdef testingdevices}  devicedone (t,'closed');  {$endif}
@@ -550,6 +569,7 @@ begin
   closedevice:=0
 end;
 
+{ Clear device and update t.bufend. }
 function cleardevice;
 begin
   {$ifdef testingdevices}  devicedone (t,'cleared');  {$endif}
@@ -558,12 +578,14 @@ begin
   cleardevice:=0
 end;
 
+{ Call devicedone from ignorecommand. }
 function ignorecommand;
 begin
   {$ifdef testingdevices}  devicedone (t,'ignored');  {$endif}
   ignorecommand:=0
 end;
 
+{ Update t.bufend and t.bufpos during directoutchars. }
 function directoutchars;
 var cnt:integer;
 begin
@@ -574,6 +596,7 @@ begin
   directoutchars:=0
 end;
 
+{ Write chars and update t.bufend. }
 function writechars;
 var cnt:integer;
 begin
@@ -584,6 +607,7 @@ begin
   writechars:=0
 end;
 
+{ Update t.bufpos and t.bufend during directinchars. }
 function directinchars;
 begin
   with t do begin
@@ -594,6 +618,7 @@ begin
   directinchars:=0
 end;
 
+{ Read charfunc and update t.bufpos. }
 function readcharfunc;
 begin
   with t do begin
@@ -606,16 +631,19 @@ end;
 
 {$F-}
 
+{ Retrieve string and update linecount. }
 procedure getstr (usecolor : boolean);
-var marker,cnt,Where:integer;
-    p:byte absolute inpt;
+var marker,cnt,Where:integer;  { Marker, count and where for getstr }
+    p:byte absolute inpt;  { P for getstr }
     k:char;
-    oldinput:anystr;
-    done,wrapped:boolean;
-    wordtowrap:lstr;
+    oldinput:anystr;  { Oldinput for getstr }
+    done,wrapped:boolean;  { Done and wrapped flag for getstr }
+    wordtowrap:lstr;  { Wordtowrap for getstr }
 
+  { Back up one character. }
   procedure bkspace;
 
+    { Write output for bkspace. }
     procedure bkwrite (q:sstr);
     begin
       IF WriteDot THEN q:=^H+Cfg.BoxChar+B_(1);
@@ -645,6 +673,7 @@ var marker,cnt,Where:integer;
           end }
   end;
 
+  { Update NoBreak for getstr. }
   procedure sendit (k:sstr; n:integer);
   var temp:anystr;
       X:Byte;
@@ -656,9 +685,10 @@ var marker,cnt,Where:integer;
     write (temp);
   end;
 
+  { Update WhatToSend and Where for getstr. }
   procedure superbackspace (r1:integer);
-  var cnt,n:integer;
-      whattosend:char;
+  var cnt,n:integer;  { Count and n for superbackspace }
+      whattosend:char;  { Whattosend for superbackspace }
   begin
     n:=0;
     IF WriteDot THEN WhatToSend:=Cfg.BoxChar Else WhatToSend:=' ';
@@ -680,11 +710,13 @@ var marker,cnt,Where:integer;
     p:=r1-1
   end;
 
+  { Call superbackspace for getstr. }
   procedure cancelent;
   begin
     superbackspace (1)
   end;
 
+  { Find space. }
   function findspace:integer;
   var s:integer;
   begin
@@ -693,6 +725,7 @@ var marker,cnt,Where:integer;
     findspace:=s
   end;
 
+  { Update wrapped and wordtowrap for getstr. }
   procedure wrapaword (q:char);
   var s:integer;
   begin
@@ -705,6 +738,7 @@ var marker,cnt,Where:integer;
     superbackspace (s)
   end;
 
+  { Delete word and update Where. }
   procedure deleteword;
   var s,n:integer;
       x:Byte;
@@ -726,6 +760,7 @@ var marker,cnt,Where:integer;
     End;
   end;
 
+  { Add character using writechar. }
   procedure addchar (k:char);
   Var Temp:String[1];
   begin
@@ -753,12 +788,14 @@ var marker,cnt,Where:integer;
       else if wordwrap then wrapaword (k)
   end;
 
+  { Handle repeatent using oldinput and addchar. }
   procedure repeatent;
   var cnt:integer;
   begin
     for cnt:=1 to length(oldinput) do addchar (oldinput[cnt])
   end;
 
+  { Handle tab using buflen and addchar. }
   procedure tab;
   var n,c:integer;
   begin
@@ -767,8 +804,9 @@ var marker,cnt,Where:integer;
     for c:=1 to n-p do addchar (#32)
   end;
 
+  { Retrieve input and update oldinput. }
   procedure getinput;
-  var now, start, finish : longint;
+  var now, start, finish : longint;  { Now, start and finish for getinput }
   begin
     oldinput := inpt;
     ingetstr := true;
@@ -825,6 +863,7 @@ var marker,cnt,Where:integer;
     hot_keys_active := false
   end;
 
+  { Split the input into command arguments. }
   procedure divideinput;
   var p:integer;
   begin
@@ -858,11 +897,13 @@ begin
   linecount:=1
 end;
 
+{ Write the supplied string. }
 procedure writestr (s:anystr);
-var k,g:char;
-    fromkbd,ex,Yes:boolean;
-    usefile:boolean;
+var k,g:char;  { K and g for writestr }
+    fromkbd,ex,Yes:boolean;  { Fromkbd, ex and yes flag for writestr }
+    usefile:boolean;  { Usefile flag for writestr }
 
+    { Display the yes or no selection. }
     Procedure PlaceYesNo;
     Begin
       ansireset; Write(#32);
@@ -948,8 +989,9 @@ begin
   clearbreak
 end;
 
+{ Access MULTNODE.DAT and NODELIST.TOP. }
 Procedure Node_Listing;
-Var M : MultiNodeRec;
+Var M : MultiNodeRec;  { Working MultiNodeRec record }
     X : Byte;
 Begin
   If Not IsOpen(MNFile) Then
@@ -970,8 +1012,9 @@ Begin
   ListingFile(Cfg.TextFileDir + 'NODELIST.BOT',False);
 End;
 
+{ Input box and update Buflen. }
 Procedure InputBox(A:Byte);
-Var Back : Byte;
+Var Back : Byte;  { Back for InputBox }
 Begin
   Buflen:=A;
   If Cfg.UseBox then Begin
@@ -989,6 +1032,7 @@ Begin
   WriteStr('&');
 End;
 
+{ Clear the display. }
 procedure cls;
 begin
   bottom;
@@ -996,11 +1040,13 @@ begin
   bottomline
 end;
 
+{ Clear scr. }
 procedure ClearScr;
 Begin
   If AnsiGraphics in urec.config then Write(#27+'[2J');
 End;
 
+{ Call MultiColor and Ansireset from Header. }
 Procedure Header(q:lstr);
 Begin
   Write(^B);
@@ -1011,10 +1057,11 @@ Begin
   Writeln(^M);
 End;
 
+{ Update EMUL.TextDir during Correct_Dir. }
 Function Correct_Dir(S:String) : String;
-Var Path : PathStr;
-    F    : NameStr;
-    Ext  : ExtStr;
+Var Path : PathStr;  { Path for Correct_Dir }
+    F    : NameStr;  { F for Correct_Dir }
+    Ext  : ExtStr;  { Extension for Correct_Dir }
     Temp : Lstr;
 Begin
   If Urec.Graphics < 1
@@ -1031,14 +1078,15 @@ Begin
     Else Correct_Dir := Temp;
 End;
 
+{ Write header using HEADER.ANS. }
 Procedure WriteHDR (q:lstr);
 
 Type BufArray = Array[1..3072] Of Char;
 
-Var Buf : ^BufArray;
+Var Buf : ^BufArray;  { Pointer to buffer storage }
     Cnt : Byte;
-    Fd : File;
-    BufPos,EndBuf : Word;
+    Fd : File;  { File opened using S }
+    BufPos,EndBuf : Word;  { Buffer position and end buffer for WriteHDR }
     K : Char;
     S : String;
 
@@ -1109,6 +1157,7 @@ Begin
   End
 End;
 
+{ Test the caller's operator privileges. }
 function issysop:boolean;
 begin
   issysop := (urec.level>=Cfg.sysoplevel)
@@ -1116,22 +1165,25 @@ begin
           or (TempSysOp);
 end;
 
+{ Write a line for reqlevel. }
 procedure reqlevel (l:integer);
 begin
   writeln (^B'Nice try, but level ',l,' is required.')
 end;
 
+{ Update BufPos and EndBuf during ListingFile. }
 Procedure ListingFile(FN : Lstr; Top : Boolean);
 Type LB = Array[1..$FFF] Of Char;
-Var T : File;
+Var T : File;  { File opened using FN }
     K : Char;
     S : Lstr;
     X : Byte;
-    BufPos, Temp : Integer;
-    EndBuf : Word;
-    AddSpaces,FileOpen : Boolean;
-    ListBuf : ^LB;
+    BufPos, Temp : Integer;  { Buffer position and temporary for ListingFile }
+    EndBuf : Word;  { End buffer for ListingFile }
+    AddSpaces,FileOpen : Boolean;  { Add spaces and file open flag for ListingFile }
+    ListBuf : ^LB;  { Pointer to list buffer storage }
 
+    { Check buffer and update BufPos. }
     Procedure CheckBuf;
     Begin
       If BufPos > EndBuf
@@ -1219,17 +1271,19 @@ Begin
   FillChar(Sr,SizeOf(Sr),0);
 End;
 
+{ Update EndBuf and BufPos during DataFile. }
 Procedure DataFile(fn:lstr);
 
 Type BufArray = Array[1..$3000] Of Char;
 
-Var Buf : ^BufArray;
-    Fd : File;
+Var Buf : ^BufArray;  { Pointer to buffer storage }
+    Fd : File;  { File opened using FN }
     K : Char;
     X : Byte;
-    BufPos : Integer;
-    EndBuf : Word;
+    BufPos : Integer;  { Buffer position for DataFile }
+    EndBuf : Word;  { End buffer for DataFile }
 
+    { Check buffer and update BufPos. }
     Procedure CheckBuf;
     Begin
       If BufPos > EndBuf Then Begin
@@ -1301,24 +1355,26 @@ Begin
   CurAttrib := 0;
 End;
 
+{ Print file and update EndBuf. }
 Procedure PrintFile(FN : Lstr);
 
 Label Abort;
 
 Type BufArray = Array[1..$3000] Of Char;
 
-Var Buf : ^BufArray;
+Var Buf : ^BufArray;  { Pointer to buffer storage }
     Fd : File; {Dos_Handle;}
-    C,K : Char;
+    C,K : Char;  { C and k for PrintFile }
     S : String[2];
-    BufPos : Integer;
-    EndBuf : Word;
+    BufPos : Integer;  { Buffer position for PrintFile }
+    EndBuf : Word;  { End buffer for PrintFile }
     Z : Byte;
-    R : Real;
+    R : Real;  { Result of Percentage }
 
+   { Display the previous caller. }
    Function LastCaller : Mstr;
-   Var F : File Of LastRec;
-       L : LastRec;
+   Var F : File Of LastRec;  { File opened using Cfg.DataDir }
+       L : LastRec;  { Working LastRec record }
    Begin
      LastCaller := 'Nobody!';
      If Not Exist(Cfg.DataDir + 'CALLERS')
@@ -1333,6 +1389,7 @@ Var Buf : ^BufArray;
      Close(F);
    End;
 
+    { Check buffer and update BufPos. }
     Procedure CheckBuf;
     Begin
       If BufPos > EndBuf Then Begin
@@ -1499,31 +1556,34 @@ Begin
 
 End;
 
+{ Update HotK and Cur during Bars_File. }
 Procedure Bars_File(FN:Lstr);
 
 Type Bar_Record = Record
-       X,Y    : Byte;
-       HiLite : Byte;
-       Regular: Byte;
-       Return : SStr;
-       Title  : MStr;
-       HotKey : String[1];
+       X,Y    : Byte;  { +0x00 X and y in Bar_Record }
+       HiLite : Byte;  { Hi lite in Bar_Record }
+       Regular: Byte;  { Regular in Bar_Record }
+       Return : SStr;  { Return in Bar_Record }
+       Title  : MStr;  { Title in Bar_Record }
+       HotKey : String[1];  { Hot key in Bar_Record }
      End;
 
      Bar_Array = Array[1..30] of Bar_Record;
 
-Var  Bars : ^Bar_Array;
-     Total,
-     Cur  : Byte;
-     Done : Boolean;
+Var  Bars : ^Bar_Array;  { Pointer to bars storage }
+     Total,  { Total for Bars_File }
+     Cur  : Byte;  { Current for Bars_File }
+     Done : Boolean;  { Signals completion of the loop }
      S    : String;
-     HotK : MStr;
+     HotK : MStr;  { Hot k for Bars_File }
 
+     { Read it in and update HotK. }
      Procedure READ_IT_IN;
 
+       { Return Temp after calling Delete. }
        Function Get_Next : Mstr;
        Var Temp: Mstr;
-           Len : Byte Absolute Temp;
+           Len : Byte Absolute Temp;  { Index into Temp }
        Begin
          Len := 0;
          While S[1] = #44 Do Delete(S,1,1);
@@ -1548,6 +1608,7 @@ Var  Bars : ^Bar_Array;
        HotK := HotK + Bars^[Total].HotKey;
      END;
 
+     { Write bar using GoXy. }
      Procedure Write_Bar(HiLited:Boolean);
      Begin
        GoXy(Bars^[Cur].X,Bars^[Cur].Y);
@@ -1557,11 +1618,12 @@ Var  Bars : ^Bar_Array;
        Write(Direct,Bars^[Cur].Title);
      End;
 
+  { Update Total for Bars_File. }
   Procedure Read_In_File;
-  Var CurDir : PathStr;
-      CurFile: NameStr;
-      CurExt : ExtStr;
-      T      : Text;
+  Var CurDir : PathStr;  { Current directory for Read_In_File }
+      CurFile: NameStr;  { Current file for Read_In_File }
+      CurExt : ExtStr;  { Current extension for Read_In_File }
+      T      : Text;  { File opened using CurDir }
   Begin
     FSplit(FN,CurDir,CurFile,CurExt);
     Total := 0;
@@ -1612,17 +1674,19 @@ End;
 
 
 
+{ Input file and update Break. }
 Procedure InputFile(FN : Lstr);
 
 Type BufArray = Array[1..$3000] Of Char;
 
-Var Fd : File;
-    Buf : ^BufArray;
+Var Fd : File;  { File opened using FN }
+    Buf : ^BufArray;  { Pointer to buffer storage }
     K : Char;
-    B : String[4];
-    BufPos : Integer;
-    EndBuf : Word;
+    B : String[4];  { B for InputFile }
+    BufPos : Integer;  { Buffer position for InputFile }
+    EndBuf : Word;  { End buffer for InputFile }
 
+    { Check buffer and update BufPos. }
     Procedure CheckBuf;
     Begin
       If BufPos > EndBuf Then Begin
@@ -1638,9 +1702,9 @@ Var Fd : File;
 
 
 Var X : Byte;
-    PathName : PathStr;
-    FileName : NameStr;
-    ExtName  : ExtStr;
+    PathName : PathStr;  { Path name for CheckBuf }
+    FileName : NameStr;  { File name for CheckBuf }
+    ExtName  : ExtStr;  { Extension name for CheckBuf }
 Begin
   ClearBreak;
   Break := False;
@@ -1764,10 +1828,11 @@ begin
 end;
 *)
 
+{ Update rsec and min during minstr. }
 function minstr (blocks:integer):sstr;
-var min,sec:integer;
-    rsec:real;
-    ss:sstr;
+var min,sec:integer;  { Minimum and seconds for minstr }
+    rsec:real;  { Rsec for minstr }
+    ss:sstr;  { Result of strr }
     Temp:Word;
 begin
   If Pos('1200',ConnectStr)>0 Then Temp:=1200 Else
@@ -1786,9 +1851,10 @@ begin
   minstr:=strr(min)+':'+ss
 end;
 
+{ Update Inpt during parserange. }
 procedure parserange (numents:integer; var f,l:integer; Name : Mstr);
-var rf,rl:mstr;
-    p,v1,v2:integer;
+var rf,rl:mstr;  { Rf and rl for parserange }
+    p,v1,v2:integer;  { P, v1 and v2 for parserange }
 begin
   f:=0;
   l:=0;
@@ -1841,9 +1907,10 @@ begin
   writeln (^B)
 end;
 
+{ Check incoming messages and update last_in_check. }
 Function Check_Incoming_Messages : Boolean;
 Var X : Byte;
-    MNI : Node_Message;
+    MNI : Node_Message;  { Mni for Check_Incoming_Messages }
 Begin
   check_incoming_messages := false;
   If Cfg.TotalNodes < 2
@@ -1892,8 +1959,9 @@ Begin
   check_is_okay := true;
 end;
 
+{ Load emulation using EMULATE.DAT and STRINGS.DAT. }
 Procedure Load_Emulation(Which : Byte);
-Var S : File of StringRec;
+Var S : File of StringRec;  { File opened using Emul.TextDir }
 Begin
   Assign(EMUFile,Cfg.DataDir + 'EMULATE.DAT');
   Reset(EMUFile);
@@ -1929,8 +1997,9 @@ Begin
   Close(EMUFile);
 End;
 
+{ Open message file. }
 Procedure Open_Message_File(Where : Byte);
-Var MNI : Node_Message;
+Var MNI : Node_Message;  { Mni for Open_Message_File }
     X : Byte;
 Begin
   Assign(MNIFile,Cfg.DataDir + 'INCOMING.' + Strr(Where));
@@ -1942,16 +2011,19 @@ Begin
   Reset(MNIFile);
 End;
 
+{ Close message file. }
 Procedure Close_Message_File;
 Begin
   Close(MNIFile);
 End;
 
+{ Send node message and update nodenum. }
 procedure send_node_message(nuke:boolean);
-var mni : node_message;
+var mni : node_message;  { Mni for send_node_message }
 
+  { Return which. }
   function get_which_node : byte;
-  var which : byte;
+  var which : byte;  { Which from valu }
   begin
     get_which_node := 0;
     repeat
@@ -1974,8 +2046,9 @@ var mni : node_message;
     get_which_node := which;
   end;
 
+  { Return m.name after calling nread. }
   function get_node_name(x:byte) : mstr;
-  var m : multinoderec;
+  var m : multinoderec;  { Working multinoderec record }
   begin
     if not isopen(mnfile) then begin
       assign(mnfile,cfg.datadir + 'MULTNODE.DAT');
@@ -1986,8 +2059,8 @@ var mni : node_message;
     get_node_name := m.name
   end;
 
-var nodenum : byte;
-    who     : mstr;
+var nodenum : byte;  { Nodenum for get_node_name }
+    who     : mstr;  { Who for get_node_name }
 begin
   fillchar(mni,sizeof(mni),0);
   writehdr('Send Multi-Node Message');
@@ -2248,6 +2321,7 @@ end;
 
 *)
 
+{ Return hungupon after calling InputBox. }
 function getpassword:boolean;
 var t:sstr;
     A:Byte;
@@ -2275,9 +2349,10 @@ begin
     end
 end;
 
+{ Check password using PASSWORD.ANS. }
 Function CheckPassword (VAR U:UserRec):Boolean;
-VAR Tries,W:Byte;
-    UseFile:Boolean;
+VAR Tries,W:Byte;  { Tries and w for CheckPassword }
+    UseFile:Boolean;  { Use file from Exist }
 BEGIN
   Tries:=1;
   CheckPassword:=False;
@@ -2333,6 +2408,7 @@ BEGIN
   CheckPassword:=False;
 End;
 
+{ Retrieve acflag. }
 procedure getacflag (var ac:accesstype; var tex:mstr);
 const accessstr:array [accesstype] of string[8]=
         ('By level','Keep out','Let in','');
@@ -2348,6 +2424,7 @@ begin
   tex:=accessstr[ac]
 end;
 
+{ Move the cursor to the requested coordinates. }
 Procedure Goxy(x,y:byte);
 Begin
   If Avatar In Urec.Config Then Begin
@@ -2370,12 +2447,14 @@ Begin
   Write(Direct,'H');
 End;
 
+{ Write text at the supplied screen coordinates. }
 Procedure PrintXy(x,y:byte; S:anyStr);
 Begin
   Goxy(X,Y);
   Write(S);
 End;
 
+{ Call ClearBreak and MultiColor from HoldScreen. }
 Procedure HoldScreen;
 Var I : Byte;
     K : Char;
@@ -2387,6 +2466,7 @@ Begin
     Do Write(Direct,^H + ' ' + ^H);
 End;
 
+{ Call AnsiColor from tabul. }
 procedure tabul (n:anystr; np:integer);
 var cnt:integer;
 begin
@@ -2397,12 +2477,14 @@ begin
     To Np - 1 Do Write ('ú');
 end;
 
+{ Update McStrLength and BackGround during MultiColor. }
 Procedure MultiColor(M:String);
 Const HexStr = '0123456789ABCDEF';
-Var X, Z, ForeGround, BackGround : Byte;
-    A : String[2];
-    SChar : Char;
+Var X, Z, ForeGround, BackGround : Byte;  { X, z, fore ground and back ground for MultiColor }
+    A : String[2];  { Result of UpString }
+    SChar : Char;  { Data written to Direct }
 
+    { Convert hex. }
     Function ConvertHex (S:Sstr) : Byte; { PCB COLOR CODES ARE LAME!! }
     Var X : Byte;
     Begin
@@ -2411,7 +2493,7 @@ Var X, Z, ForeGround, BackGround : Byte;
       ConvertHex := X;
     End;
 
-Var PCB : String[2];
+Var PCB : String[2];  { Pcb for ConvertHex }
 Begin
   ClearBreak;
   X := 1;
@@ -2527,6 +2609,7 @@ Begin
   End
 End;
 
+{ Update Urec.Color4 and inpt during NoCRInput. }
 Procedure NoCRInput(Defualt:Mstr; L:Byte);
 VAR K:Char;
     A,B:Byte;

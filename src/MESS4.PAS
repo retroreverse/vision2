@@ -15,19 +15,20 @@ Implementation
 Uses Dos, Crt, MNet, ConfigRT, GenSubs, Windows, Subs1, Subs2, Mess0,
      StatRet, UserRet, Flags, TextRet, Mainr1, Protocol;
 
-Var Index : Real;
-    IndexRot : Integer;
-    IndexArray : Array[1..300] Of Real;
-    TextFile : File;
+Var Index : Real;  { Index in MESS4 }
+    IndexRot : Integer;  { Index rot in MESS4 }
+    IndexArray : Array[1..300] Of Real;  { Index array table }
+    TextFile : File;  { Binary file handle }
 
+{ Create index and update Preal. }
 Procedure Create_Index (CurArea : Integer);
 Type BSingle = Array [0..3] of Byte;
-Var Preal : Real;
-    R : Array [0..5] of byte absolute preal;
+Var Preal : Real;  { Preal for Create_Index }
+    R : Array [0..5] of byte absolute preal;  { R table for Create_Index }
     S : SStr;
-    T : File Of Byte;
+    T : File Of Byte;  { File opened using Cfg.VisionDir }
     Z : Byte;
-    B : BSingle;
+    B : BSingle;  { Data written to T }
     X : Integer;
 Begin
   S := Strr(CurArea);
@@ -48,14 +49,16 @@ Begin
   Close(T);
 End;
 
+{ Access MESSAGES.DAT. }
 Procedure AddToDat(B : BulRec; M : Message; CurArea,MsgNum,Rot : Integer);
 TYPE String128 = String[128];
-VAR Done : Boolean;
-    TotalBlocks,X,A : Integer;
+VAR Done : Boolean;  { Signals completion of the loop }
+    TotalBlocks,X,A : Integer;  { Total blocks, x and a for AddToDat }
     F : Byte;
     S : String128;
-    St : Array[1..63] of String128;
+    St : Array[1..63] of String128;  { St table for AddToDat }
 
+    { Strip pipe. }
     Function Strip_Pipe(Str:Lstr):Lstr;
     VAR St:Lstr; X:Byte; Done:Boolean;
     BEGIN
@@ -75,6 +78,7 @@ VAR Done : Boolean;
       Strip_Pipe := St;
     END;
 
+    { Evaluate Fill using Spaces. }
     Function Fill(Str:String; Spaces:Byte):String;
     Var St:String;
         X:Byte;
@@ -93,9 +97,10 @@ VAR Done : Boolean;
       Fill := St;
     End;
 
+    { Write text using BlockWrite. }
     Procedure WriteText(S : String128);
-    Var Err : Word;
-        A : Array[1..128] Of Char;
+    Var Err : Word;  { Index into A }
+        A : Array[1..128] Of Char;  { Data written to TextFile }
     Begin
       If Length(S) < 128
         Then S := Fill(S,128);
@@ -105,6 +110,7 @@ VAR Done : Boolean;
       BlockWrite(TextFile,A,1,Err);
     End;
 
+    { Build txt and update TotalBlocks. }
     Procedure MakeTxt;
     VAR A,Z,C,L,N:Byte;
         Temp:Lstr;
@@ -149,9 +155,9 @@ VAR Done : Boolean;
       TotalBlocks := L;
     End;
 
-Var Err,CB : Word;
-    Wow : Byte;
-    Ax : Array[1..128] Of Char;
+Var Err,CB : Word;  { Error and cb for MakeTxt }
+    Wow : Byte;  { Wow for MakeTxt }
+    Ax : Array[1..128] Of Char;  { Ax table for MakeTxt }
 Begin
   If Index = 2 Then Begin
     Assign(TextFile,Cfg.VisionDir+'MESSAGES.DAT');
@@ -201,16 +207,18 @@ Begin
     Index := Index + TotalBlocks + 1;
 End;
 
+{ Process rep using PKUNZIP.EXE. }
 Procedure ProcessRep;
-VAR T : File Of Char;
+VAR T : File Of Char;  { File opened using Cfg.UploadDir }
     S : String[128];
     Temp : String[1];
     Temp1 : Mstr;
-    Blocks, Line, A, X, Where, Total : Byte;
-    B : BulRec;
-    M : Message;
+    Blocks, Line, A, X, Where, Total : Byte;  { Blocks through total for ProcessRep }
+    B : BulRec;  { Working BulRec record }
+    M : Message;  { M for ProcessRep }
     K : Char;
 
+    { Convert the supplied text to lowercase. }
     Function LowerCase(S:Mstr):Mstr;
     VAR X:Byte;
         Temp:Mstr;
@@ -229,15 +237,16 @@ VAR T : File Of Char;
       Lowercase:=Temp;
     END;
 
+    { Call Erase for ProcessRep. }
     Procedure Nuke(S:STRING);
-    VAR F : FILE;
+    VAR F : FILE;  { File opened using S }
     BEGIN
       If Not Exist(S) Then EXIT;
       Assign(F,S);
       Erase(F);
     END;
 
-Var Trans : Integer;
+Var Trans : Integer;  { Trans for Nuke }
 BEGIN
   WriteHdr('QWK Reply Packet Processor');
   Writeln(^R'Note'^A': '^S'ViSiON/2 assumes the PKZipped Reply Packet is called '+cfg.qwkname+Strr(MsgConf)+'.REP,');
@@ -375,16 +384,18 @@ BEGIN
   Writeln;
 End;
 
+{ Build QWK using MESSAGES.DAT and PKZIP.EXE. }
 Procedure MakeQwk;
 Label Xfer;
-Var CB, It, Totalconf : Integer;
-    M : Message;
-    A : Set Of Byte;
+Var CB, It, Totalconf : Integer;  { Cb, it and totalconf for MakeQwk }
+    M : Message;  { M for MakeQwk }
+    A : Set Of Byte;  { A for MakeQwk }
 
+    { Delete index using *.NDX. }
     Procedure DeleteIndex;
-    VAR Index:SearchRec;
-        Str:Lstr;
-        F:File;
+    VAR Index:SearchRec;  { Working SearchRec record }
+        Str:Lstr;  { String for DeleteIndex }
+        F:File;  { File opened using Cfg.ViSiONDir }
     Begin
       Str:=Cfg.ViSiONDir+'*.NDX';
       FindFirst(Str,Anyfile,Index);
@@ -397,8 +408,9 @@ Var CB, It, Totalconf : Integer;
       End;
     End;
 
+    { Create door using DOOR.ID and vo.84. }
     Procedure Create_Door;
-    Var F : Text;
+    Var F : Text;  { File opened using Cfg.VisionDir }
     Begin
       Assign(F,Cfg.VisionDir+'DOOR.ID');
       ReWrite(F);
@@ -409,8 +421,9 @@ Var CB, It, Totalconf : Integer;
       TextClose(F);
     End;
 
+    { Create control using CONTROL.DAT. }
     Procedure Create_Control;
-    Var F : Text;
+    Var F : Text;  { File opened using Cfg.VISIONDir }
         CB : Integer;
     Begin
       Assign(F,Cfg.VISIONDir+'CONTROL.DAT');
@@ -442,12 +455,13 @@ Var CB, It, Totalconf : Integer;
       TextClose(F);
     End;
 
+    { Create messages and update ShowLine. }
     Procedure Create_Messages;
     Var CB : Integer;
-        ShowLine : Boolean;
-        Temp,Temp2 : Real;
-        T,OldT,StartBul,X : Integer;
-        Msgs : Word;
+        ShowLine : Boolean;  { Show line flag for Create_Messages }
+        Temp,Temp2 : Real;  { Temporary and temp2 for Create_Messages }
+        T,OldT,StartBul,X : Integer;  { T, old t, start bul and x for Create_Messages }
+        Msgs : Word;  { Messages for Create_Messages }
     Begin
       A:=[];
       ShowLine := False;
@@ -527,10 +541,12 @@ Var CB, It, Totalconf : Integer;
       Close(TextFile);
     End;
 
+    { Call DeleteIndex and Check for MakeQwk. }
     Procedure Nuke_Files(All : Boolean);
 
+      { Call Erase for Nuke_Files. }
       Procedure Check(FileName : Sstr);
-      Var F : File;
+      Var F : File;  { File opened using Cfg.ViSiONDir }
       Begin
         If Exist(Cfg.ViSiONDir + FileName)
           Then Begin
@@ -548,7 +564,7 @@ Var CB, It, Totalconf : Integer;
       Check('CONTROL.DAT');
     End;
 
-Var Trans : Integer;
+Var Trans : Integer;  { Trans for Check }
 Begin
   WriteUrec;
   Index := 2;
@@ -605,6 +621,7 @@ Begin
   Nuke_Files(False);
 End;
 
+{ Retrieve maximum QWK and update Urec.MaxQwk. }
 Procedure GetMaxQwk;
 Begin
   WriteHdr('Maximum QWK Messages per Area');

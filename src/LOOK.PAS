@@ -1,8 +1,9 @@
+{ DOS character table display. }
 Program lookatchars;
 
 Uses DOS;
 
-VAR i,rec:Byte;
+VAR i,rec:Byte;  { I and record }
 
 BEGIN
   rec:=1;

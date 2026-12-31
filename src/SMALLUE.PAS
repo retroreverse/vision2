@@ -13,72 +13,74 @@ Program UE;
 Uses Dos,Crt,MNet,DispEdit,ConfigRT,GenTypes;
 
 Type Userrec = Record
-      Handle : Mstr;
-      Realname : String[40];
-      Password : Mstr;
-      Phonenum : String[15];
-      SysOpNote : String[35];
-      PrivateNote : String[50];
-      Prompt : Lstr;
-      Expires,
-      Laston : Longint;
-      Timbank,
-      Numon,
-      Timetoday,
-      nup,
-      ndn,
-      nbu,
-      uploads,
-      downloads:integer;
-      totaltime:real;
-      Voted : Voteset;
-      udlevel,
-      udpoints,
-      level,
-      beepedpwd:integer;
-      emailannounce:LongInt;
-      infoform:array[1..5] of LongInt;
-      Color1,
-      Color2,
-      Color3,
-      Color4,
-      Color5,
-      Color6,
-      Color7,
-      Displaylen,
-      Graphics : Byte;
-      Config:Set of Configtype;
-      kup,
-      kdown:longint;
-      UDKratio,
-      UDFratio,
-      Pcr,
-      msglength,
-      hackattempts,
-      lastrevision:integer;
-      MsgHdr,
-      DefMsgConf,
-      DefFileConf:Byte;
-      Lastnummsgs,
-      Lastnumfiles:integer;
-      FileList:Array [1..9] of Boolean;
-      DefProto:Char;
+      Handle : Mstr;  { +0x00 Handle in Userrec }
+      Realname : String[40];  { Account holder's real name }
+      Password : Mstr;  { Password in Userrec }
+      Phonenum : String[15];  { Contact telephone number }
+      SysOpNote : String[35];  { Sys op note in Userrec }
+      PrivateNote : String[50];  { Private note in Userrec }
+      Prompt : Lstr;  { Prompt in Userrec }
+      Expires,  { Expires in Userrec }
+      Laston : Longint;  { Most recent login }
+      Timbank,  { Timbank in Userrec }
+      Numon,  { Numon in Userrec }
+      Timetoday,  { Timetoday in Userrec }
+      nup,  { Nup in Userrec }
+      ndn,  { Ndn in Userrec }
+      nbu,  { Nbu in Userrec }
+      uploads,  { Uploads in Userrec }
+      downloads:integer;  { Downloads in Userrec }
+      totaltime:real;  { Totaltime in Userrec }
+      Voted : Voteset;  { Voted in Userrec }
+      udlevel,  { Udlevel in Userrec }
+      udpoints,  { Udpoints in Userrec }
+      level,  { Level in Userrec }
+      beepedpwd:integer;  { Beepedpwd in Userrec }
+      emailannounce:LongInt;  { Emailannounce in Userrec }
+      infoform:array[1..5] of LongInt;  { Infoform entries in Userrec }
+      Color1,  { Color1 in Userrec }
+      Color2,  { Color2 in Userrec }
+      Color3,  { Color3 in Userrec }
+      Color4,  { Color4 in Userrec }
+      Color5,  { Color5 in Userrec }
+      Color6,  { Color6 in Userrec }
+      Color7,  { Color7 in Userrec }
+      Displaylen,  { Displaylen in Userrec }
+      Graphics : Byte;  { Graphics in Userrec }
+      Config:Set of Configtype;  { Config in Userrec }
+      kup,  { Kup in Userrec }
+      kdown:longint;  { Kdown in Userrec }
+      UDKratio,  { Ud kratio in Userrec }
+      UDFratio,  { Ud fratio in Userrec }
+      Pcr,  { Pcr in Userrec }
+      msglength,  { Msglength in Userrec }
+      hackattempts,  { Hackattempts in Userrec }
+      lastrevision:integer;  { Lastrevision in Userrec }
+      MsgHdr,  { Message header in Userrec }
+      DefMsgConf,  { Default message conference in Userrec }
+      DefFileConf:Byte;  { Default file conference in Userrec }
+      Lastnummsgs,  { Lastnummsgs in Userrec }
+      Lastnumfiles:integer;  { Lastnumfiles in Userrec }
+      FileList:Array [1..9] of Boolean;  { File list entries in Userrec }
+      DefProto:Char;  { Default proto in Userrec }
       Flags : String[26]; { A-Z Flags }
-      KDownToday : Longint;
-      MaxQwk,
-      DailyKBLimit:Integer;
-      PlayLottery,
-      UseDemons:Boolean;
-      DemonChance,ListType:Byte;
-      TimeLock : Boolean;
-      AutoSig : Longint;
+      KDownToday : Longint;  { K down today in Userrec }
+      MaxQwk,  { Maximum QWK in Userrec }
+      DailyKBLimit:Integer;  { Daily KB limit in Userrec }
+      PlayLottery,  { Play lottery in Userrec }
+      UseDemons:Boolean;  { Use demons flag in Userrec }
+      DemonChance,ListType:Byte;  { Demon chance and list type in Userrec }
+      TimeLock : Boolean;  { Time lock flag in Userrec }
+      AutoSig : Longint;  { Auto sig in Userrec }
      End;
 
-Var UFile : File Of UserRec;
-    U : UserRec;
+Var UFile : File Of UserRec;  { File of UserRec records }
+    U : UserRec;  { Working UserRec record }
 
+{ Prepare the screen for input. }
 Procedure SetUpScreen;
 
+  { Call Disp for SetUpScreen. }
   Procedure Message(X,Y,BColor,TColor : Byte; M : LStr);
   Begin
     GotoXy(X,Y);
@@ -101,17 +103,19 @@ Begin
   Message(57,19,9,7,'F3 ú Add Account');
 End;
 
+{ Edit user and update Total. }
 Procedure EditUser;
 Label
    Start;
 Const
    MaxEnt = 25;
 Var
-   PEntry : Integer;
-   Entry : Integer;
-   Current : Integer;
+   PEntry : Integer;  { P entry for EditUser }
+   Entry : Integer;  { Entry for EditUser }
+   Current : Integer;  { Record position for UFile }
    K : Char;
 
+   { Process the selected editor entry. }
    Procedure Proc_Entry(Func : Edit_Functions);
    Begin
 
@@ -146,8 +150,9 @@ Var
      Select_Next_Entry(Func,Entry,MaxEnt,K);
    End;
 
+   { Return Search after calling Disp. }
    Function GetName : Mstr;
-   Var Search : Mstr;
+   Var Search : Mstr;  { Search for GetName }
    Begin
      Search[0] := #0;
 
@@ -168,6 +173,7 @@ Var
      GetName := Search;
    End;
 
+   { Convert letters in the supplied string to uppercase. }
    Function Upstring(S : Mstr) : Mstr;
    Var X : Byte;
    Begin
@@ -176,9 +182,10 @@ Var
      UpString := S;
    End;
 
+  { Parse a decimal integer from text. }
   Function Valu (Q : Mstr) : Integer;
-  Var I,S,Pu : Integer;
-      R : Real;
+  Var I,S,Pu : Integer;  { I, s and pu for Valu }
+      R : Real;  { R for Valu }
   Begin
     Valu := 0;
     If Length(q) = 0
@@ -195,9 +202,9 @@ Var
   end;
 
 Var X : Byte;
-    Total : Integer;
-    Search : Mstr;
-    Yes : Boolean;
+    Total : Integer;  { Total for Valu }
+    Search : Mstr;  { Search for Valu }
+    Yes : Boolean;  { Yes flag for Valu }
 Begin
   Assign(UFile,Cfg.DataDir+'USERS.');
   Reset(UFile);
@@ -301,6 +308,7 @@ Begin
   Close(UFile);
 End;
 
+{ Call Disp from Show. }
 Procedure Show(S : Mstr);
 Begin
   TextAttr := 3;

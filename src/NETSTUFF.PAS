@@ -1,3 +1,4 @@
+{ Incoming network transfers. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 unit NetStuff;
@@ -14,22 +15,24 @@ Implementation
 
 Var
    { MsgFile : File Of AnyStr; }
-   MsgFile : File Of Lstr;
+   MsgFile : File Of Lstr;  { File of Lstr records }
 
+  { Retrieve incomming using NODELIST.BBS and NodeList.BBS. }
   procedure get_incomming;
-  var i,j,k,l,NumBase,NodeNumber:integer;
-      done,sending,upgrade,email,bulletins:boolean;
-      f:file;
-      t:text;
-      ID,Pass:String;
-      Bases:Array[1..255] of Byte;
-      NodeRec:NodeNetRec;
-      NodeFile:File of NodeNetRec;
+  var i,j,k,l,NumBase,NodeNumber:integer;  { I through node number for get_incomming }
+      done,sending,upgrade,email,bulletins:boolean;  { Done, sending, upgrade, email and bulletins flag for get_incomming }
+      f:file;  { Binary file handle for get_incomming }
+      t:text;  { Text stream for get_incomming }
+      ID,Pass:String;  { ID and pass for get_incomming }
+      Bases:Array[1..255] of Byte;  { Bases table for get_incomming }
+      NodeRec:NodeNetRec;  { Working NodeNetRec record }
+      NodeFile:File of NodeNetRec;  { File opened using Cfg.ViSiONDir }
 
+      { Access NET.ZiP in get_incomming. }
       Function ExecDsz:boolean;
-      Var tries:integer;
-           ken:boolean;
-           ff:file;
+      Var tries:integer;  { Tries for ExecDsz }
+           ken:boolean;  { Ken flag for ExecDsz }
+           ff:file;  { File opened using Cfg.visiondir }
       Begin
         Ken := False;
         Assign(ff,Cfg.visiondir+'NET.ZiP');
@@ -46,10 +49,11 @@ Var
         Execdsz := Ken;
       End;             (* End ExecDsz *)
 
+  { Find base name using nRead. }
   Function FindBaseName(BaseId:Byte):SStr;
-  Var Board:BoardRec;
-      Fbd:File of BoardRec;
-      Sek:Integer;
+  Var Board:BoardRec;  { Working BoardRec record }
+      Fbd:File of BoardRec;  { File opened using Cfg.BoardDir }
+      Sek:Integer;  { Record position for Fbd }
   Begin           (* Echo should equal baseId *)
       Assign(Fbd,Cfg.BoardDir+'BoardDir.'+Strr(NodeRec.Conference));
       Reset(Fbd);
@@ -65,20 +69,22 @@ Var
   End;             (* End FindBaseName *)
 
 
+  { Update NodeRec.LastDate for get_incomming. }
   Procedure SendOutGoing; (* This sends the outgoing netmail. *)
-  Var Ct,Loper,NumMsgs:Integer;
-      NetPost:NetPostRec;
-      FNP:File of NetPostRec;
-      Bul:BulRec;
-      M:Message;
-      Bfile:File of BulRec;
-      BaseName:SStr;
-      CurBase:Byte;
+  Var Ct,Loper,NumMsgs:Integer;  { Ct, loper and number messages for SendOutGoing }
+      NetPost:NetPostRec;  { Working NetPostRec record }
+      FNP:File of NetPostRec;  { File of NetPostRec records }
+      Bul:BulRec;  { Working BulRec record }
+      M:Message;  { M for SendOutGoing }
+      Bfile:File of BulRec;  { File of BulRec records }
+      BaseName:SStr;  { Base name for SendOutGoing }
+      CurBase:Byte;  { Current base for SendOutGoing }
       Temp : String;
-      s1,s2 : SStr;
+      s1,s2 : SStr;  { S1 and s2 for SendOutGoing }
 
+      { Access NETMAiL.PKG and TEXT.DAT in SendOutGoing. }
       Procedure Package;
-      Var X,Track : Byte;
+      Var X,Track : Byte;  { X and track for Package }
           Temp : Sstr;
           Temp1 : LStr;
       Begin
@@ -136,8 +142,9 @@ Var
        Close(MsgFile);
       End;               (* End Package *)
 
+      { Access TEXT.DAT and NETMAIL.PKG in SendOutGoing. }
       Procedure ZipPackage;
-      Var F:File;
+      Var F:File;  { File opened using Cfg.uploaddir }
       Begin
         ExecuteWithSwap('PKZIP.EXE ',Cfg.uploaddir+'NET.ZIP '+Cfg.uploaddir+'NETMAIL.PKG '+Cfg.UploadDir+'TEXT.DAT');
         Assign(F,Cfg.uploaddir+'NETMAIL.PKG');
@@ -148,8 +155,9 @@ Var
         Close(F);
       End;          (* End ZipPackage *)
 
+      { Send dsz using NET.ZIP and Net.Zip. }
       Procedure SendDsz;
-      Var F:File;
+      Var F:File;  { File opened using Cfg.uploaddir }
       Begin
         ClrScr;
         WriteLn(Usr,'Sending NetMail Packet.');
@@ -159,6 +167,7 @@ Var
         Erase(F);
       End;       (* End SendDsz *)
 
+      { Update story using Notice. }
       Procedure UpdateStory;
       Begin
         Notice(Cfg.SysopName,Strr(NumMsgs)+' were sent to '+NodeRec.Name+'/'+NodeRec.Node);
@@ -172,6 +181,7 @@ Var
         UpDateStory;
       End;                    (* End SendOutGoing *)
 
+  { Update node using NODELIST.BBS. }
   Procedure UpdateNode;
   Begin
     Assign(Nodefile,Cfg.ViSiONDir+'NODELIST.BBS');
@@ -181,14 +191,16 @@ Var
     Close(Nodefile);
   End;              (* End UpdateNode *)
 
+  { Process incomming and update NodeRec.LastDate. }
   Procedure ProcessIncomming;
-  Var Fnp:File of NetPostRec;
-      NetPost:NetPostRec;
-      M:Message;
-      B:BulRec;
-      NumMsgs:Integer;
-      Bfile:File of BulRec;
+  Var Fnp:File of NetPostRec;  { File of NetPostRec records }
+      NetPost:NetPostRec;  { Working NetPostRec record }
+      M:Message;  { M for ProcessIncomming }
+      B:BulRec;  { Working BulRec record }
+      NumMsgs:Integer;  { Number messages for ProcessIncomming }
+      Bfile:File of BulRec;  { File of BulRec records }
 
+      { Update Status.NewPosts and Status.TotalMsgs for ProcessIncomming. }
       Procedure UpDateStory;
       Begin
         Notice(Cfg.SysopName,Strr(NumMsgs)+' messages were received from '+NodeRec.Name+'/'+NodeRec.Node);
@@ -197,8 +209,9 @@ Var
         WriteStatus;
       End;              (* End UpDateStory *)
 
+      { Access NET.ZIP in ProcessIncomming. }
       Procedure UnZipNet;
-      Var F:File;
+      Var F:File;  { File opened using Cfg.visiondir }
       Begin
         SwapVectors;
         Exec(GetEnv('COMSPEC'),'/C PKUNZIP '+Cfg.visiondir+'NET.ZIP -o '+Cfg.visiondir);
@@ -213,15 +226,16 @@ Var
         End
       End;          (* End UnZipNet *)
 
+      { Access NETMAIL.PKG and TEXT.DAT in ProcessIncomming. }
       Procedure PostMsgs;
-      Var F:File;
-          TId:Word;
-          Current,X:Byte;
-          BaseName:Sstr;
+      Var F:File;  { File opened using Cfg.visiondir }
+          TId:Word;  { T ID for PostMsgs }
+          Current,X:Byte;  { Current and x for PostMsgs }
+          BaseName:Sstr;  { Base name from FindBaseName }
           { Line:AnyStr; }
-          Line : LStr;
-          Total:Word;
-          Temp, Mess1, Mess2 : Sstr;
+          Line : LStr;  { Data read from MsgFile }
+          Total:Word;  { Record position for MsgFile }
+          Temp, Mess1, Mess2 : Sstr;  { Temporary, mess1 and mess2 for PostMsgs }
       Begin
         ClrScr;
         WriteLn(Usr,'Posting NetMail Messages.');
@@ -294,7 +308,7 @@ Var
         NodeRec.LastDate:=Now;
       End;           (* End ProcessIncomming *)
 
-Var Rec : Boolean;
+Var Rec : Boolean;  { Record flag for PostMsgs }
 Begin
   WriteStr(^B'ID: *');
   Id := Inpt;
@@ -354,22 +368,24 @@ Begin
 End;                   (* End Get_Incomming *)
 
 
+{ Process network mail. }
 Procedure Do_Net_Mail;        (* ViSiON NetMail Version 1.01 *)
 Var
-    NodeRec : NodeNetRec;
-    CurrentNodeNumber,
-    NumMsgs,
+    NodeRec : NodeNetRec;  { Working NodeNetRec record }
+    CurrentNodeNumber,  { Current node number for Do_Net_Mail }
+    NumMsgs,  { Number messages for Do_Net_Mail }
     Jo : Integer;
-    Fnode : File of NodeNetRec;
-    Chrr : Char;
-    Simplex  : Boolean;
-    Finished : Boolean;
-    OKToSend : BooLean;
+    Fnode : File of NodeNetRec;  { File of NodeNetRec records }
+    Chrr : Char;  { Chrr for Do_Net_Mail }
+    Simplex  : Boolean;  { Simplex flag for Do_Net_Mail }
+    Finished : Boolean;  { Finished flag for Do_Net_Mail }
+    OKToSend : BooLean;  { Ok to send flag for Do_Net_Mail }
 
+  { Find base name using nRead. }
   Function FindBaseName(BaseId:Byte):SStr;
-  Var Board : BoardRec;
-      Fbd : File of BoardRec;
-      Sek : Integer;
+  Var Board : BoardRec;  { Working BoardRec record }
+      Fbd : File of BoardRec;  { File opened using Cfg.BoardDir }
+      Sek : Integer;  { Record position for Fbd }
   Begin           (* Echo should equal baseId *)
     Assign(Fbd,Cfg.BoardDir+'BoardDir.'+Strr(NodeRec.Conference));
     Reset(Fbd);
@@ -385,12 +401,14 @@ Var
     Close(Fbd);
   End;             (* End FindBaseName *)
 
+  { Send string. }
   Procedure SendString(S:Lstr);
   Var I:Integer;
   Begin
     For I:=1 to Length(S) Do SendChar(S[I]);
   End;     (* End Send String *)
 
+  { Call Notice for Do_Net_Mail. }
   procedure UpDateStory(Nums:Integer; Sent:Boolean);
   Var T:Sstr;
   Begin
@@ -398,6 +416,7 @@ Var
     Notice(Cfg.SysopName,Strr(Nums)+' Messages were '+T+' '+NodeRec.Name);
   End;      (* End UpdateStory *)
 
+  { Retrieve it all using WriteCon. }
   Procedure GetItAll;
   Var C:Char;
   Begin
@@ -406,6 +425,7 @@ Var
      { Write(usr,getchar); }
   End;                    (* End GetItAll *)
 
+  { Access NodeList.BBS in Do_Net_Mail. }
   Procedure SetUpForNetMail;
   Begin
     TextMode(Co80);
@@ -443,9 +463,11 @@ Var
     WriteLn(Usr,'There. All done.');
   End;                  (* End SetUpForNetMail *)
 
+  { Dial the configured network nodes. }
   Procedure DialNodes;
-  Var Packaged : Boolean;
+  Var Packaged : Boolean;  { Packaged flag for DialNodes }
 
+    { Call SendString for DialNodes. }
     Function Connected : Boolean;
     Var C : Char;
         S : String;
@@ -467,25 +489,28 @@ Var
         Then Connected:=True;
     End;         (* End Connected *)
 
+   { Call PrepNetMail and TextMode for DialNodes. }
    Procedure DialNode;
 
+       { Collect outgoing posts for the network mail package. }
        Procedure PrepNetMail;
        Var Ct,
-           Loper : Integer;
-           NetPost : NetPostRec;
-           FNP : File of NetPostRec;
-           Bul : BulRec;
-           M : Message;
-           BFile : File of BulRec;
-           BaseName : SStr;
-           CurBase : Byte;
+           Loper : Integer;  { Loper for PrepNetMail }
+           NetPost : NetPostRec;  { Working NetPostRec record }
+           FNP : File of NetPostRec;  { File of NetPostRec records }
+           Bul : BulRec;  { Working BulRec record }
+           M : Message;  { M for PrepNetMail }
+           BFile : File of BulRec;  { File of BulRec records }
+           BaseName : SStr;  { Base name for PrepNetMail }
+           CurBase : Byte;  { Current base for PrepNetMail }
            Temp : String[255];
 
+       { Access NetMail.Pkg and TEXT.DAT in PrepNetMail. }
        Procedure Package;
        Var X : Byte;
            Temp : Sstr;
-           Track : Byte;
-           s1,s2 : sstr;
+           Track : Byte;  { Index into Text }
+           s1,s2 : sstr;  { S1 and s2 for Package }
        Begin
        TextAttr:=9;
        DontAnswer;
@@ -550,8 +575,9 @@ Var
        Close(MsgFile);
       End;            (* End Package *)
 
+      { Access TEXT.DAT and NetMail.Pkg in PrepNetMail. }
       Procedure ZipPackage;
-      Var F:File;
+      Var F:File;  { File opened using Cfg.uploaddir }
       Begin
         ExecuteWithSwap('PKZIP.EXE ',Cfg.uploaddir+'Net.Zip '+Cfg.uploaddir+'NetMail.Pkg '+Cfg.UploadDir+'TEXT.DAT');
         If DosExitCode=0 then Begin
@@ -572,11 +598,13 @@ Var
         End;
       End;                    (* End SendOutGoing *)
 
+       { Return Carrier after calling Dontanswer. }
        Function Call(X:Lstr):Boolean;
-       Var Pre,Suf:Lstr;
+       Var Pre,Suf:Lstr;  { Pre and suf for Call }
            Jo:Integer;
-           Finished:Boolean;
+           Finished:Boolean;  { Finished flag for Call }
 
+           { Evaluate Busy using NumChars and getchar. }
            Function Busy:Boolean;
            Var K:String;
                C:Char;
@@ -659,12 +687,14 @@ Var
          (Not WithinTime(Cfg.NetStc,Cfg.NetEnc));
     End; (* End DialNode *)
 
+  { Update Received for DialNodes. }
   Function SuccessfulNetMail : Boolean;
-  Var T:Text;
-      Received:Boolean;
-      F:File;
+  Var T:Text;  { Text stream for SuccessfulNetMail }
+      Received:Boolean;  { Received flag for SuccessfulNetMail }
+      F:File;  { Binary file handle for SuccessfulNetMail }
       I:Integer;
 
+  { Send via dsz using Net.Zip. }
   Procedure SendViaDSZ;
   Begin
     Delay(3000);
@@ -678,8 +708,9 @@ Var
     NumMsgs:=0;
   End;                   (* End SendViaDSZ *)
 
+  { Access Net.Zip in SuccessfulNetMail. }
   Function ExecDsz : Boolean;
-  Var ken : char;
+  Var ken : char;  { Ken for ExecDsz }
   Begin
     If Exist(Cfg.visiondir+'Net.Zip') then
     Begin
@@ -697,16 +728,18 @@ Var
     ExecDsz:=True;
   End;
 
+  { Process incomming using UnZipNet. }
   Procedure ProcessIncomming;
-  Var Fnp:File of NetPostRec;
-      NetPost:NetPostRec;
-      M:Message;
-      B:BulRec;
-      Bfile:File of BulRec;
-      Upgrade,oktosend:Boolean;
+  Var Fnp:File of NetPostRec;  { File of NetPostRec records }
+      NetPost:NetPostRec;  { Working NetPostRec record }
+      M:Message;  { M for ProcessIncomming }
+      B:BulRec;  { Working BulRec record }
+      Bfile:File of BulRec;  { File of BulRec records }
+      Upgrade,oktosend:Boolean;  { Upgrade and oktosend flag for ProcessIncomming }
 
+      { Access Net.Zip in ProcessIncomming. }
       Procedure UnZipNet;
-      Var F:File;
+      Var F:File;  { File opened using Cfg.visiondir }
       Begin
         SwapVectors;
         Exec(GetEnv('COMSPEC'),'/C Pkunzip '+Cfg.visiondir+'Net.Zip -o '+Cfg.visiondir);
@@ -716,15 +749,16 @@ Var
         Close(F);
       End;          (* End UnZipNet *)
 
+      { Access NetMail.Pkg and TEXT.DAT in ProcessIncomming. }
       Procedure PostMsgs;
-      Var F : File;
-          TId : Word;
-          Current,X : Byte;
-          BaseName : Sstr;
+      Var F : File;  { File opened using Cfg.visiondir }
+          TId : Word;  { T ID for PostMsgs }
+          Current,X : Byte;  { Current and x for PostMsgs }
+          BaseName : Sstr;  { Base name from FindBaseName }
           { Line : AnyStr; }
-          Line : LStr;
-          Total : Word;
-          Temp,Mess1,Mess2 : Mstr;
+          Line : LStr;  { Data read from MsgFile }
+          Total : Word;  { Record position for MsgFile }
+          Temp,Mess1,Mess2 : Mstr;  { Temporary, mess1 and mess2 for PostMsgs }
       Begin
         ClrScr;
         WriteLn(Usr,'Posting NetMail Messages.');
@@ -798,6 +832,7 @@ Var
     UpDateStory(NumMsgs,True);
   End;           (* End ProcessIncomming *)
 
+  { Update NodeRec.LastDate for SuccessfulNetMail. }
   Procedure UpDateNode;
   Begin
     NodeRec.LastDate:=Now;
@@ -886,6 +921,7 @@ Var
     End      (* End While Not EofFnode *)
   End;      (* End DialNodes *)
 
+  { Leave the network mail session. }
   Procedure ExitNetMail;
   Begin
     ClrScr;

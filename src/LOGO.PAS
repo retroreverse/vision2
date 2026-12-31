@@ -1,3 +1,5 @@
+{ Draw logo using UnCrunch. }
+{ Logo drawing. }
 Procedure DrawLogo;
 
 const ImageData : array [1..516] of Char = (

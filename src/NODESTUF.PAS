@@ -14,34 +14,36 @@ Uses Dos, MNeT, Crt, Configrt, General, Gentypes, Subs1, Modem, Windows,
 Const MaxNodes = 10;
 
 Type Chat_Rec = Record
-       Active : Boolean;
-       Color  : Byte;
-       StartY : Byte;
-       EndY   : Byte;
-       Name   : Mstr;
+       Active : Boolean;  { +0x00 Active flag in Chat_Rec }
+       Color  : Byte;  { Color in Chat_Rec }
+       StartY : Byte;  { Start y in Chat_Rec }
+       EndY   : Byte;  { End y in Chat_Rec }
+       Name   : Mstr;  { Name in Chat_Rec }
      End;
 
 Const Invalid : Set Of Char = [#0..#31,'"',']','[',':','\','>','<','/','?',
   '*','|','+','=',';', ','];
 
-Var ChatFile    : File Of Chat_Rec;
-    Chat        : Chat_Rec;
-    TotalActive : Byte;
-    WhichActive : Array[1..MaxNodes] Of Boolean;
-    Who         : Array[1..MaxNodes] Of Chat_Rec;
-    Save_Str    : Array[1..MaxNodes] Of String[255];
-    Dirs        : Array[1..MaxNodes] Of DirStr;
-    NNum        : Byte;
-    Lock        : Boolean;
+Var ChatFile    : File Of Chat_Rec;  { File of Chat_Rec records }
+    Chat        : Chat_Rec;  { Working Chat_Rec record }
+    TotalActive : Byte;  { Total active in NODESTUF }
+    WhichActive : Array[1..MaxNodes] Of Boolean;  { Which active table }
+    Who         : Array[1..MaxNodes] Of Chat_Rec;  { Working Array[1..MaxNodes] Of Chat_Rec record }
+    Save_Str    : Array[1..MaxNodes] Of String[255];  { Save string table }
+    Dirs        : Array[1..MaxNodes] Of DirStr;  { Dirs table }
+    NNum        : Byte;  { N number in NODESTUF }
+    Lock        : Boolean;  { Lock flag }
 
+{ Retrieve dirs using NODE.DIR. }
 Procedure Get_Dirs;
-Var T : Text;
+Var T : Text;  { File opened using Cfg.VisionDir }
     S : Lstr;
-    P,Num : Byte;
+    P,Num : Byte;  { P and number for Get_Dirs }
 
+  { Test whether I = 0. }
   Function Dir_Exists(Dir : Lstr) : Boolean;
   Var I : Integer;
-      F : File;
+      F : File;  { File opened using Dir }
   Begin
     Assign(F,Dir + 'CON');
     Reset(F);
@@ -50,9 +52,10 @@ Var T : Text;
     Close(F);
   End;
 
+  { Check IsPath for the caller using GetDir. }
   Procedure IsPath (Var X : Lstr; Name : Lstr);
   Var Lc : Char;
-      Cur : Lstr;
+      Cur : Lstr;  { Current for IsPath }
       N : Integer;
   Begin
     If Not Dir_Exists(X)
@@ -75,8 +78,9 @@ Var T : Text;
    End;
   End;
 
+    { Update Num for Get_Dirs. }
     Procedure Process;
-    Var P : Byte;
+    Var P : Byte;  { Index into S }
         Temp : String[60];
     Begin
       Num := 0;
@@ -126,6 +130,7 @@ Begin
   Writeln('Done');
 End;
 
+{ Add user using NODECHAT.DAT. }
 Procedure Add_User;
 Var X : Byte;
 Begin
@@ -156,6 +161,7 @@ Begin
 
 End;
 
+{ Access NODECHAT.DAT. }
 Procedure Outta_Here;
 Begin
   Assign(ChatFile,Cfg.DataDir + 'NODECHAT.DAT');
@@ -168,6 +174,7 @@ Begin
   Close(ChatFile);
 End;
 
+{ Update who using NODECHAT.DAT. }
 Procedure Update_Who;
 Var X : Byte;
     Temp : Chat_Rec;
@@ -206,9 +213,10 @@ Begin
 
 End;
 
+{ Call FindFirst and Erase from NextKey. }
 Function NextKey(X : Byte) : Char;
 Var S : SearchRec;
-    F : File;
+    F : File;  { File opened using Dirs }
     L : Lstr;
     K : Char;
 Begin
@@ -237,6 +245,7 @@ Begin
     Then Writeln('Error Deleteing: '+Dirs[NNum] + S.Name);
 End;
 
+{ Write output for Display. }
 Procedure Display(K : Char);
 Begin
   Case K Of
@@ -246,6 +255,7 @@ Begin
   End
 End;
 
+{ Check keys using AnsiColor. }
 Procedure CheckKeys;
 Var X : Byte;
     K : Char;
@@ -260,10 +270,12 @@ Begin
     End
 End;
 
+{ Write character and update Name. }
 Procedure Write_Char(X : Byte);
 Var K : Char;
-    F : File;
+    F : File;  { File opened using Dirs }
 
+  { Test whether DosError = 0. }
   Function Still_There : Boolean;
   Var S : SearchRec;
       L : Lstr;
@@ -273,7 +285,7 @@ Var K : Char;
     Still_There := DosError = 0;
   End;
 
-Var Name : String[2];
+Var Name : String[2];  { Name for Still_There }
 Begin
   If Not Still_There Then Begin
     K := Save_Str[X][1];
@@ -297,6 +309,7 @@ Begin
   End;
 End;
 
+{ Call Write_Char from Check_Up. }
 Procedure Check_Up;
 Var X : Byte;
 Begin
@@ -306,6 +319,7 @@ Begin
       Then Write_Char(X);
 End;
 
+{ Add character. }
 Procedure Add_Char(C : Char);
 Var X : Byte;
 Begin
@@ -314,10 +328,11 @@ Begin
       Then Save_Str[X] := Save_Str[X] + C;
 End;
 
+{ Call FindFirst and Update_Who from Do_Update. }
 Procedure Do_Update;
 Var S : SearchRec;
     L : Lstr;
-    F : File;
+    F : File;  { File opened using Dirs }
 Begin
   L := Dirs[NNum] + 'UPDATE';
   FindFirst(L,AnyFile,S);
@@ -328,8 +343,9 @@ Begin
   Erase(F);
 End;
 
+{ Use Assign for I_Am_Here. }
 Procedure I_Am_Here;
-Var F : File;
+Var F : File;  { File opened using Dirs }
     X : Byte;
 Begin
   For X := 1 to Cfg.TotalNodes Do
@@ -341,6 +357,7 @@ Begin
     End
 End;
 
+{ Call Check_Up and CheckKeys from Do_Some_Chatting. }
 Procedure Do_Some_Chatting;
 Var K : Char;
     X : Byte;
@@ -366,6 +383,7 @@ Begin
   Until (HungUpOn) Or (K = ^Z);
 End;
 
+{ Access NODE.DIR. }
 Procedure MultiNode_Chat;
 Var X : Byte;
 Begin

@@ -1,10 +1,11 @@
+{ FIG to SMC file conversion. }
 {$I-}
 {$M 10024,0,0}
 
 Program Fig2Smc;
 
-Var F : File of Byte;
-    B : Byte;
+Var F : File of Byte;  { File of Byte records }
+    B : Byte;  { B in FIG2SMC }
 
 Begin
   If ParamCount < 1 Then Begin

@@ -1,8 +1,11 @@
+{ Load protos using PROT_R.DAT and PROT_R.Dat. }
+{ Protocol loading and transfer selection. }
 procedure load_protos;
-var tp:protorec;
+var tp:protorec;  { Working protorec record }
     ct:integer;
-    ft:file of protorec;
+    ft:file of protorec;  { File opened using Cfg.DataDir }
 
+    { Load prot. }
     procedure LoadProt(AF:Boolean; Var TempPro:ArProtoRec; Var Num:Integer);
     Var C:Char;
     Begin
@@ -39,13 +42,14 @@ var tp:protorec;
   End;
 end;
 
+{ Return the result of pos. }
 function protocaseselection(send:byte):integer;
 var a:mstr;
-    i,total:integer;
+    i,total:integer;  { I and total for protocaseselection }
     K:Char;
-    exp:mstr;
-    ffile:Sstr;
-    E:Boolean;
+    exp:mstr;  { Exp for protocaseselection }
+    ffile:Sstr;  { Ffile for protocaseselection }
+    E:Boolean;  { Result of Exist }
 begin
   Case Send Of
     1:Begin fFile:='PROT_S.'; Exp:='Upload'; total:=totalupro; End;
@@ -116,8 +120,9 @@ begin
   protocaseselection:=pos(k,a);
 end;
 
+{ Update u.udpoints during pointcom. }
 procedure pointcom(name:mstr;pts:integer);
-var u:userrec;
+var u:userrec;  { Working userrec record }
     i:integer;
 begin
   if (cfg.pointcommision<=0) or (Pts<=0) then exit;
@@ -133,17 +138,19 @@ begin
   Notice(Name,'You received '+Strr(pts)+' '+Cfg.FilePoints+' via Point Commision..');
 end;
 
+{ Call starttimer and execdsz from protocolxfer. }
 Function protocolxfer(send:integer; crcmode,ymodem:Boolean;Protocol:Integer;fn:lstr):Integer;
-   var TimeAtXfer:longint;
+   var TimeAtXfer:longint;  { Time at transfer for protocolxfer }
 
+  { Update protocolxfer and fn1 for protocolxfer. }
   Procedure Then_Charge;
-    Var a,b,c,d,FN1,Sn:String[255];
-      cnt,longerthen,junk:Integer;
-      Trans:Char;
-      CPS,ttt,CompleteBytes,Errors:sstr;
-      num3,Num1,num2,Tr1,Tr2:longint;
-      FF:Text;
-      F2f:file of byte;
+    Var a,b,c,d,FN1,Sn:String[255];  { A through sn for Then_Charge }
+      cnt,longerthen,junk:Integer;  { Count, longerthen and junk for Then_Charge }
+      Trans:Char;  { Trans for Then_Charge }
+      CPS,ttt,CompleteBytes,Errors:sstr;  { Cps, ttt, complete bytes and errors for Then_Charge }
+      num3,Num1,num2,Tr1,Tr2:longint;  { Num3, num1, num2, tr1 and tr2 for Then_Charge }
+      FF:Text;  { File opened using d }
+      F2f:file of byte;  { File opened using fn }
     Begin
       protocolxfer:=2;
       if not exist(Cfg.DszLog) then exit;
@@ -225,15 +232,17 @@ Function protocolxfer(send:integer; crcmode,ymodem:Boolean;Protocol:Integer;fn:l
      End;
     End;
 
+  { Update TimeAtXfer for protocolxfer. }
   Procedure ExecDsz;
-    Var a,b,tmnt,ttt:anystr;
-      ff:File;
+    Var a,b,tmnt,ttt:anystr;  { A, b, tmnt and ttt for ExecDsz }
+      ff:File;  { File opened using b }
       X,Y,Z:longint;
       ct:byte;
-      Tsc:String[150];
-      bd,cb:mstr; C:Char;
+      Tsc:String[150];  { Tsc for ExecDsz }
+      bd,cb:mstr; C:Char;  { Bd and cb for ExecDsz }
       W : Word;
 
+      { Build command line. }
       Procedure MakeCommandLine(tp:AnyStr);
       Begin
         if baudrate=38400 then bd:='38400' else bd:=strr(baudrate);
@@ -333,13 +342,15 @@ Function protocolxfer(send:integer; crcmode,ymodem:Boolean;Protocol:Integer;fn:l
     Bottomline;
   End;
 
+{ Call make_list and execdsz from batch_download. }
 Function batch_download(Protocol,AllTheFiles:Integer;batchdown:batchlist):Integer;
-  Var Count:longint;
+  Var Count:longint;  { Count for batch_download }
 
+   { Find etcharge and update urec.downloads. }
    Procedure findetcharge(The:lstr);
-    Var cnt,oldn:Integer;
-      ud:udrec;
-      c:string[255];
+    Var cnt,oldn:Integer;  { Count and oldn for findetcharge }
+      ud:udrec;  { Working udrec record }
+      c:string[255];  { C for findetcharge }
     Begin
     urec.downloads:=urec.downloads+1;
       For cnt:=1 To AllTheFiles Do Begin
@@ -362,13 +373,14 @@ Function batch_download(Protocol,AllTheFiles:Integer;batchdown:batchlist):Intege
       End;
     End;
 
+  { Update batch_download and longerthen for batch_download. }
   Procedure Then_Charge;
-  VAR c,fn:String[255];
-      cnt,longerthen,junk:Integer;
-      cps,krad:sstr;
-      Trans:Char;
-      FF:Text;
-      CompleteBytes,sn:longint;
+  VAR c,fn:String[255];  { C and filename for Then_Charge }
+      cnt,longerthen,junk:Integer;  { Count, longerthen and junk for Then_Charge }
+      cps,krad:sstr;  { Cps and krad for Then_Charge }
+      Trans:Char;  { Trans for Then_Charge }
+      FF:Text;  { File opened using Cfg.DszLog }
+      CompleteBytes,sn:longint;  { Complete bytes and sn for Then_Charge }
     Begin
       batch_download:=0;
       If Not exist(Cfg.DszLog) Then exit;
@@ -412,12 +424,13 @@ Function batch_download(Protocol,AllTheFiles:Integer;batchdown:batchlist):Intege
       batch_download:=count;
     End;
 
+  { Use Assign for batch_download. }
   Procedure ExecDsz;
-    Var a,b:anystr;
-    tmnt:anystr;
-      qq:File;
-      cnt,p:Integer;
-      ttt:lstr;
+    Var a,b:anystr;  { A and b for ExecDsz }
+    tmnt:anystr;  { Tmnt for ExecDsz }
+      qq:File;  { File opened using b }
+      cnt,p:Integer;  { Count and p for ExecDsz }
+      ttt:lstr;  { Ttt for ExecDsz }
     Begin
      b:=Cfg.DszLog;
       Assign(qq,b);
@@ -429,10 +442,11 @@ Function batch_download(Protocol,AllTheFiles:Integer;batchdown:batchlist):Intege
       WriteLn(Usr,^M^M^M);
     End;
 
+  { Build list. }
   Procedure make_list;
-    Var tf:Text;
-      cnt,a:Integer;
-      d,e:anystr;
+    Var tf:Text;  { File opened using d }
+      cnt,a:Integer;  { Count and a for make_list }
+      d,e:anystr;  { D and e for make_list }
     Begin
       d:=Cfg.ViSiONDiR+'FILELIST.';
       Assign(tf,d);
@@ -458,9 +472,10 @@ Function batch_download(Protocol,AllTheFiles:Integer;batchdown:batchlist):Intege
   End;
 
 
+{ Return slarvdod. }
 function okudratio:boolean;
-var x3:integer;
-slarvdod:boolean;
+var x3:integer;  { Result of ratio }
+slarvdod:boolean;  { Slarvdod flag for okudratio }
 begin
   okudratio:=false;
   slarvdod:=false;
@@ -470,9 +485,10 @@ begin
   okudratio:=slarvdod;
 end;
 
+  { Retrieve apath and update inpt. }
   Function getapath:lstr;
     Var q,r:Integer;
-      f:File;
+      f:File;  { File opened using p }
       b:Boolean;
       p:lstr;
     Begin
@@ -506,9 +522,10 @@ end;
       getapath:=p
     End;
 
+{ Return slarvdod. }
 function okudk:boolean;
-var x3:integer;
-    slarvdod:boolean;
+var x3:integer;  { Result of ratio }
+    slarvdod:boolean;  { Slarvdod flag for okudk }
 begin
   slarvdod:=false;
   okudk:=false;
@@ -518,9 +535,11 @@ begin
   okudk:=slarvdod;
 end;
 
+  { Update filesinbatch during batchupload. }
   Function batchupload(Protocol:Integer):Integer;
-  Var Count:longint;
+  Var Count:longint;  { Count for batchupload }
 
+    { Advance the counter for batchupload. }
     Procedure find_and_charge(The:lstr);
       Var cnt:Integer;
       Begin
@@ -531,14 +550,15 @@ end;
         batchdown[cnt].mins:=0;
       End;
 
+    { Update filesinbatch and batchupload for batchupload. }
     Procedure Then_Charge;
-    Var c,d,fn,sn:String[255];
-        cnt,longerthen,junk:Integer;
-        Trans:Char;
-        FF,qq:Text;
-        krad,cps:sstr;
-        tpp:lstr;
-        Completebytes:longint;
+    Var c,d,fn,sn:String[255];  { C, d, filename and sn for Then_Charge }
+        cnt,longerthen,junk:Integer;  { Count, longerthen and junk for Then_Charge }
+        Trans:Char;  { Trans for Then_Charge }
+        FF,qq:Text;  { Text stream for Then_Charge }
+        krad,cps:sstr;  { Krad and cps for Then_Charge }
+        tpp:lstr;  { Tpp for Then_Charge }
+        Completebytes:longint;  { Completebytes for Then_Charge }
       Begin
         filesinbatch:=0;
         batchupload:=0;
@@ -588,12 +608,13 @@ end;
         batchupload:=1;
       End;
 
+    { Call ansicolor and bottomline for batchupload. }
     Procedure ExecDsz;
-      Var a,b:anystr;
-        tmnt:anystr;
-        qq:File;
+      Var a,b:anystr;  { A and b for ExecDsz }
+        tmnt:anystr;  { Tmnt for ExecDsz }
+        qq:File;  { File opened using b }
         cnt:Integer;
-        p:integer;
+        p:integer;  { Result of Protocaseselection }
       Begin
         b:=Cfg.DszLog;
         Assign(qq,b);
@@ -619,6 +640,7 @@ end;
       Then_Charge;
     End;
 
+  { Sound two terminal bells. }
   Procedure beepbeep(ok:Integer);
     Begin
       Delay(500);
@@ -631,26 +653,31 @@ end;
       WriteLn('!'^M)
     End;
 
+  { Position the area file at the requested record. }
   Procedure seekafile(n:Integer);
     Begin
       Seek(afile,n-1)
     End;
 
+  { Count the available file areas. }
   Function numareas:Integer;
     Begin
       numareas:=FileSize(afile)
     End;
 
+  { Position the file listing at the selected entry. }
   Procedure seekudfile(n:Integer);
     Begin
       Seek(udfile,n-1)
     End;
 
+  { Count file area entries. }
   Function numuds:Integer;
   Begin
     numuds:=FileSize(udfile)
   End;
 
+  { Bind the file handle to the selected area. }
   Procedure assignud;
   Var M:Mstr;
   Begin
@@ -659,14 +686,16 @@ end;
     Assign(udfile,m);
   End;
 
+  { Evaluate sponsoron using match and area. }
   Function sponsoron:Boolean;
   Begin
     Sponsoron:=match(area.sponsor,unam) Or issysop
   End;
 
+  { Calculate the post-to-call ratio. }
   Function PCRatio:Boolean;
-  var x3:integer;
-      SlarvDodE:Boolean;
+  var x3:integer;  { Result of ratio }
+      SlarvDodE:Boolean;  { Slarv dod e flag for PCRatio }
   Begin
    pcratio:=False;
    slarvdode:=False;
@@ -680,6 +709,7 @@ end;
     pcratio:=slarvdode;
   End;
 
+{ Update nobreak and dontstop during doheader. }
 procedure doheader;
 VAR S:String[80];
  begin
@@ -713,6 +743,7 @@ VAR S:String[80];
   dontstop:=false;
 end;
 
+{ Update nobreak and dontstop during doextended. }
 procedure doextended;
 begin
   ansicls;
@@ -723,9 +754,10 @@ begin
   dontstop:=false;
 end;
 
+{ Build area using InputBox. }
 Function Makearea:Boolean;
-VAR num,n:Integer;
-    a:arearec;
+VAR num,n:Integer;  { Number and n for Makearea }
+    a:arearec;  { Working arearec record }
 BEGIN
   Makearea:=False;
   num:=numareas+1;
@@ -782,8 +814,9 @@ BEGIN
   End
 End;
 
+  { Check area access and optionally verify its password. }
   Function allowed_in_area(N:Byte; CheckPW:Boolean; Where:Arearec):Boolean;
-  Var c:Boolean;
+  Var c:Boolean;  { Result of CheckFlags }
   Begin
     C:=False;
     If (where.level<=urec.udlevel) Then
@@ -802,10 +835,12 @@ End;
     Allowed_In_Area:=c;
   End;
 
+  { Switch the current file area and optionally display it. }
   Procedure setarea(n:Integer; Showit:boolean);
   Var C : Boolean;
       Temp : Byte;
 
+    { Report an unavailable file area. }
     Procedure nosucharea;
     Begin
       WriteLn(^B^P'Invalid Area'^O': '^S+Strr(N))
@@ -846,10 +881,11 @@ End;
      End;
    End;
 
+  { Display the available file areas. }
   Procedure ListAreas;
-  Var A : Arearec;
-      Cnt,OldArea,X : Integer;
-      Total : Word;
+  Var A : Arearec;  { Working Arearec record }
+      Cnt,OldArea,X : Integer;  { Count, old area and x for ListAreas }
+      Total : Word;  { Total for ListAreas }
   Begin
 
     OldArea := CurArea;
@@ -896,9 +932,10 @@ End;
     SetArea(OldArea,False);
   End;
 
+  { Read the requested file area number. }
   Function getareanum:Integer;
-    Var areastr:sstr;
-      areanum:Integer;
+    Var areastr:sstr;  { Areastr for getareanum }
+      areanum:Integer;  { Areanum from valu }
     Begin
       getareanum:=0;
       If Length(inpt)>1
@@ -924,14 +961,16 @@ End;
       End
     End;
 
+  { Retrieve area and update AreaNum. }
   Procedure getarea;
-  Var AreaNum : Integer;
+  Var AreaNum : Integer;  { Area number for getarea }
   Begin
     AreaNum := Getareanum;
     If AreaNum <> 0
       Then SetArea(AreaNum,True)
   End;
 
+  { Retrieve f name. }
   Function GetFName(path:lstr;name:mstr):lstr;
   Var L : Lstr;
   Begin
@@ -943,16 +982,18 @@ End;
     GetFName:=l
   End;
 
+  { Split a file specification into its path and name. }
   Procedure getpathname(fname:lstr;Var path:lstr;Var name:sstr);
-  Var _Name: NameStr;
-      _Ext : ExtStr ;
+  Var _Name: NameStr;  { Name for getpathname }
+      _Ext : ExtStr ;  { Extension for getpathname }
   Begin
     FSplit(fname,path,_name,_ext);
     name := _name + _ext ;
   End;
 
+ { Check the download size and points against caller limits. }
  Function CanDownload(Fsz:longint;pts:integer) : Boolean;
- Var t1,t2:longint;
+ Var t1,t2:longint;  { T1 and t2 for CanDownload }
      Dl:boolean;
   begin
   dl:=false;
@@ -964,15 +1005,16 @@ End;
   candownload:=dl;
   end;
 
+  { List file and update NoBreak. }
   Procedure Listfile(n:Integer;extended:Boolean);
-  Var UD : Udrec;
+  Var UD : Udrec;  { Working Udrec record }
       Q : Sstr;
-      Path,
-      Filez : AnyStr;
-      _Name : Namestr;
-      _Ext : Extstr;
-      Sze : Longint;
-      Ofline : Boolean;
+      Path,  { Path for Listfile }
+      Filez : AnyStr;  { Filez from GetFName }
+      _Name : Namestr;  { Name for Listfile }
+      _Ext : Extstr;  { Extension for Listfile }
+      Sze : Longint;  { Sze for Listfile }
+      Ofline : Boolean;  { Ofline flag for Listfile }
   Begin
     NoBreak:=True;
     Seekudfile(n);
@@ -1064,6 +1106,7 @@ End;
      NoBreak:=False;
   End;
 
+  { Test whether the file list is empty. }
   Function NoFiles : Boolean;
   Begin
     If NumUDs = 0 Then Begin

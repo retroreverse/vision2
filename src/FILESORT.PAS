@@ -12,13 +12,15 @@ Implementation
 
 Uses Dos, Crt, MNET, GenSubs, Windows, Subs1, Subs2, File0, File1;
 
+  { Sort area and update DoAll. }
   Procedure SortArea;
-  VAR A,Mark:Integer;
+  VAR A,Mark:Integer;  { A and mark for SortArea }
       k:Char;
-      DoAll:Boolean;
+      DoAll:Boolean;  { Do all flag for SortArea }
 
   Const BeenAborted : Boolean = False;
 
+  { Compute XPressed Or Hungupon for the caller. }
   Function Aborted : Boolean;
   Begin
     If BeenAborted Then Begin
@@ -32,13 +34,14 @@ Uses Dos, Crt, MNET, GenSubs, Windows, Subs1, Subs2, File0, File1;
     End
   End;
 
+  { Update Pivot and tp4 for SortArea. }
   procedure filesizesort(Left,Right:integer);
   label
      Again;
   var
-     Pivot:integer;
+     Pivot:integer;  { Record position for udfile }
      P,Q:integer;
-     tp1,tp2,tp3,tp4:udrec;
+     tp1,tp2,tp3,tp4:udrec;  { Working udrec record }
 
      begin
         P:=Left;
@@ -81,13 +84,14 @@ Uses Dos, Crt, MNET, GenSubs, Windows, Subs1, Subs2, File0, File1;
         if P<Right then filesizesort(P,Right);
   end;
 
+  { Update Pivot and tp4 for SortArea. }
   Procedure filenamesort(Left,Right:integer);
   label
      Again;
   var
-     Pivot:integer;
+     Pivot:integer;  { Record position for udfile }
      P,Q:integer;
-     tp1,tp2,tp3,tp4:udrec;
+     tp1,tp2,tp3,tp4:udrec;  { Working udrec record }
 
      begin
         P:=Left;
@@ -130,13 +134,14 @@ Uses Dos, Crt, MNET, GenSubs, Windows, Subs1, Subs2, File0, File1;
         if P<Right then filenamesort(P,Right);
   end;
 
+  { Update Pivot and tp4 for SortArea. }
   procedure filedatesort(Left,Right:integer);
   label
      Again;
   var
-     Pivot:integer;
+     Pivot:integer;  { Record position for udfile }
      P,Q:integer;
-     tp1,tp2,tp3,tp4:udrec;
+     tp1,tp2,tp3,tp4:udrec;  { Working udrec record }
 
      begin
         P:=Left;
@@ -179,6 +184,7 @@ Uses Dos, Crt, MNET, GenSubs, Windows, Subs1, Subs2, File0, File1;
         if P<Right then filenamesort(P,Right);
   end;
 
+      { Update Mark for SortArea. }
       Procedure DoSort;
       Begin
         Mark := NumUDS-1;

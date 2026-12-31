@@ -1,3 +1,4 @@
+{ Shared conversion and formatting routines. }
 
 unit general;
 
@@ -33,13 +34,14 @@ implementation
 
 const maxexitprocs=25;
 
-var exitstack:array [1..maxexitprocs] of pointer;
-    exitstackptr:integer;
+var exitstack:array [1..maxexitprocs] of pointer;  { Exitstack table }
+    exitstackptr:integer;  { Exitstackptr in GENERAL }
 
 type packedtimerec=record
-       date,time:word
+       date,time:word  { +0x00 Date and time in packedtimerec }
      end;
 
+{ Convert an integer to display text. }
 function strr (n:integer):mstr;
 var q:mstr;
 begin
@@ -47,6 +49,7 @@ begin
   strr:=q
 end;
 
+{ Format a real number as text. }
 function streal (r:real):mstr;
 var q:mstr;
 begin
@@ -54,6 +57,7 @@ begin
   streal:=q
 end;
 
+{ Format a long integer as text. }
 function strlong (l:longint):mstr;
 var q:mstr;
 begin
@@ -61,9 +65,10 @@ begin
   strlong:=q
 end;
 
+{ Parse a decimal integer from text. }
 function valu (q:mstr):integer;
-var i,s,pu:integer;
-    r:real;
+var i,s,pu:integer;  { I, s and pu for valu }
+    r:real;  { R for valu }
 begin
   valu:=0;
   if length(q)=0 then exit;
@@ -75,8 +80,9 @@ begin
     then valu:=round(r)
 end;
 
+{ Parse a long integer from text. }
 function longvalu (q:mstr):longint;
-var i,s,pu:integer;
+var i,s,pu:integer;  { I, s and pu for longvalu }
     r:longint;
 begin
   longvalu:=0;
@@ -89,10 +95,13 @@ begin
     then longvalu:=r
 end;
 
+{ Add rstr. }
 function addrstr (p:pointer):sstr;
 
+  { Format the integer as hexadecimal. }
   function hexstr (n:integer):sstr;
 
+    { Format one byte as hexadecimal. }
     function hexbytestr (b:byte):sstr;
     const hexchars:array[0..15] of char='0123456789ABCDEF';
     begin
@@ -107,9 +116,11 @@ begin
   addrstr:=hexstr(seg(p^))+':'+hexstr(ofs(p^))
 end;
 
+{ Call parse1 from parse3. }
 procedure parse3 (s:lstr; var a,b,c:word);
 var p:integer;
 
+  { Handle parse1 using valu. }
   procedure parse1 (var n:word);
   var ns:lstr;
   begin
@@ -131,6 +142,7 @@ begin
   parse1 (c)
 end;
 
+{ Pack the date and time into a DOS timestamp. }
 function packtime (var dt:datetime):longint;
 var l:longint;
 begin
@@ -138,10 +150,11 @@ begin
   packtime:=l
 end;
 
+{ Call gettime and getdate from now. }
 function now:longint;
-var dt:datetime;
+var dt:datetime;  { Dt for now }
     t:word;
-    l:longint;
+    l:longint;  { Result of packtime }
 begin
   gettime (dt.hour,dt.min,dt.sec,t);
   getdate (dt.year,dt.month,dt.day,t);
@@ -149,10 +162,11 @@ begin
   now:=l
 end;
 
+{ Format the time for display. }
 function timestr (time:longint):sstr;
 var h1:integer;
-    ms:sstr;
-    dt:datetime;
+    ms:sstr;  { Result of strr }
+    dt:datetime;  { Dt for timestr }
 const ampmstr:array [false..true] of string[2]=('am','pm');
 begin
   unpacktime (time,dt);
@@ -166,32 +180,37 @@ begin
   timestr:=strr(h1)+':'+ms+' '+ampmstr[dt.hour>11]
 end;
 
+{ Format the date for display. }
 function datestr (time:longint):sstr;
-var dt:datetime;
+var dt:datetime;  { Dt for datestr }
 begin
   unpacktime (time,dt);
   datestr:=strr(dt.month)+'/'+strr(dt.day)+'/'+strr(dt.year-1900)
 end;
 
+{ Extract the time component of the timestamp. }
 Function Timepart (Time:Longint) : Longint;
 Begin
   Timepart := Time And $0000FFFF;
 end;
 
+{ Extract the date component of the timestamp. }
 Function Datepart (Time:Longint) : Longint;
 Begin
   DatePart := Time And $FFFF0000;
 End;
 
+{ Clear datetime using unpacktime. }
 procedure cleardatetime (var dt:datetime);
 begin
   unpacktime (0,dt)
 end;
 
+{ Update dt.hour during timeval. }
 function timeval (q:sstr):longint;
-var h1,t:word;
+var h1,t:word;  { H1 and t for timeval }
     k:char;
-    dt:datetime;
+    dt:datetime;  { Dt for timeval }
 begin
   cleardatetime (dt);
   parse3 (q,h1,dt.min,t);
@@ -209,8 +228,9 @@ begin
   timeval := (dt.hour * 60) + (dt.min);
 end;
 
+{ Update Dt.Year during dateval. }
 function dateval (q:sstr):longint;
-var dt:datetime;
+var dt:datetime;  { Dt for dateval }
 begin
   cleardatetime (dt);
   Parse3 (q,dt.month,dt.day,dt.year);
@@ -218,6 +238,7 @@ begin
   dateval:=datepart(packtime(dt))
 end;
 
+{ Convert letters in the supplied string to uppercase. }
 function upstring (s:anystr):anystr;
 var cnt:integer;
 begin
@@ -225,6 +246,7 @@ begin
   upstring:=s
 end;
 
+{ Evaluate match using upcase. }
 function match (s1,s2:anystr):boolean;
 var cnt:integer;
 begin
@@ -236,10 +258,11 @@ begin
   match:=true
 end;
 
+{ Call intr from devicename. }
 function devicename (name:lstr):boolean;
-var f:file;
-    n:integer absolute f;
-    r:registers;
+var f:file;  { File opened using name }
+    n:integer absolute f;  { N for devicename }
+    r:registers;  { R for devicename }
 begin
   devicename:=false;
   assign (f,name);
@@ -252,8 +275,9 @@ begin
   close (f)
 end;
 
+{ Check whether the named file exists. }
 function exist (n:lstr):boolean;
-var f:file;
+var f:file;  { Binary file handle for exist }
     i:integer;
 Begin
    Exist := Dos_Exists(N);
@@ -266,10 +290,11 @@ Begin
   }
 End;
 
+{ Open the file for appending. }
 procedure appendfile (name:lstr; var q:text);
 var n:integer;
     b:boolean;
-    f:file of char;
+    f:file of char;  { File opened using name }
 begin
   close (q);
   n:=ioresult;
@@ -284,6 +309,7 @@ begin
     else append (q)
 end;
 
+{ Add exitproc. }
 procedure addexitproc (p:pointer);
 begin
   inc (exitstackptr);
@@ -296,6 +322,7 @@ begin
   end
 end;
 
+{ Update exitproc during doneexitproc. }
 procedure doneexitproc;
 begin
   exitproc:=exitstack[exitstackptr];

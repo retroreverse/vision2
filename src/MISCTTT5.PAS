@@ -42,10 +42,10 @@ CONST
 
 VAR
    LPTport,     {0=lpt1, 1=lpt2, 2=lpt3}
-   ClockX,
-   ClockY,
-   ClockF,
-   ClockB : byte;
+   ClockX,  { Clock x for MISCTTT5 }
+   ClockY,  { Clock y for MISCTTT5 }
+   ClockF,  { Clock f for MISCTTT5 }
+   ClockB : byte;  { Clock b in MISCTTT5 }
 
 Function  Exist(Filename:string):boolean;
 Function  CopyFile(SourceFile, TargetFile:string): byte;
@@ -80,14 +80,16 @@ Implementation
 Const
     LastYearNextCentuary = 78;
 
+{ Check whether the named file exists. }
 Function Exist(Filename:string):boolean;
 {returns true if file exists}
-var Inf: SearchRec;
+var Inf: SearchRec;  { Working SearchRec record }
 begin
     FindFirst(Filename,AnyFile,Inf);
     Exist := (DOSError = 0);
 end;  {Func Exist}
 
+{ Copy file using BlockRead. }
 Function CopyFile(SourceFile, TargetFile:string): byte;
 {return codes:  0 successful
                 1 source and target the same
@@ -96,11 +98,11 @@ Function CopyFile(SourceFile, TargetFile:string): byte;
                 4 error during copy
 }
 var
-  Source,
-  Target : file;
-  BRead,
-  Bwrite : word;
-  FileBuf  : array[1..2048] of char;
+  Source,  { Source for CopyFile }
+  Target : file;  { File opened using TargetFile }
+  BRead,  { B read for CopyFile }
+  Bwrite : word;  { Bwrite for CopyFile }
+  FileBuf  : array[1..2048] of char;  { Data read from Source }
 begin
     If SourceFile = TargetFile then
     begin
@@ -137,10 +139,11 @@ begin
        CopyFile := 0;
 end; {of func CopyFile}
 
+ { Return the file size. }
  Function File_Size(Filename:string): longint;
  {returns  -1   if file not found}
  var
-    F : file of byte;
+    F : file of byte;  { File opened using Filename }
  begin
      Assign(F,Filename);
      {$I-}
@@ -156,12 +159,13 @@ end; {of func CopyFile}
  end; {of func File_Size}
 
 {$IFNDEF VER40}
+ { Separate the path into file specification components. }
  Function File_Split(Part:byte;Full:string): string;
  {used internally}
  var
-    D : DirStr;
-    N : NameStr;
-    E : ExtStr;
+    D : DirStr;  { D for File_Split }
+    N : NameStr;  { N for File_Split }
+    E : ExtStr;  { E for File_Split }
  begin
      FSplit(Full,D,N,E);
      Case Part of
@@ -171,6 +175,7 @@ end; {of func CopyFile}
      end;
  end; {of func File_Split}
 
+ { Extract the drive from the file specification. }
  Function File_Drive(Full:string): string;
  {}
  var
@@ -185,6 +190,7 @@ end; {of func CopyFile}
         File_Drive := upcase(Temp[1]);
  end; {of func File_Drive}
 
+ { Return Temp after calling Delete. }
  Function File_Directory(Full:string): string;
  {}
  var
@@ -200,12 +206,14 @@ end; {of func CopyFile}
      File_Directory := Temp;
  end; {of func File_Directory}
 
+ { Extract the name from the file specification. }
  Function File_Name(Full:string): string;
  {}
  begin
      File_Name := File_Split(2,Full);
  end; {of func File_Name}
 
+ { Extract the filename extension. }
  Function File_Ext(Full:string): String;
  {}
  var
@@ -218,9 +226,10 @@ end; {of func CopyFile}
         File_Ext := copy(Temp,2,3);
  end; {of func File_Ext}
 {$ENDIF}
+{ Update sec and min during time. }
 function time: string;
 var
-  hour,min,sec:     string[2];
+  hour,min,sec:     string[2];  { Hour, minimum and seconds for time }
   H,M,S,T : word;
 begin
     GetTime(H,M,S,T);
@@ -244,6 +253,7 @@ begin
 end;
 
 {$F+}
+{ Call Fastwrite from Clock. }
 Procedure Clock;
 {}
 begin
@@ -251,6 +261,7 @@ begin
 end; {of proc Clock}
 {$F-}
 
+{ Call GetDate from Date. }
 function Date: String;
 type
   WeekDays = array[0..6]  of string[9];
@@ -265,9 +276,9 @@ var
  Y,
  M,
  D,
- DayOfWeek : word;
- Year   : string;
- Day    : string;
+ DayOfWeek : word;  { Index into DayNames }
+ Year   : string;  { Year for Date }
+ Day    : string;  { Day for Date }
 begin
     GetDate(Y,M,D,DayofWeek);
     Str(Y,Year);
@@ -275,12 +286,14 @@ begin
     Date := DayNames[DayOfWeek]+' '+MonthNames[M]+' '+Day+', '+Year;
 end;
 
+{ Print screen using intr. }
 Procedure PrintScreen;
-var Regpack : registers;
+var Regpack : registers;  { Regpack for PrintScreen }
 begin
     intr($05,regpack);
 end;
 
+{ Sound the terminal bell. }
 procedure Beep;
 begin
     sound(800);Delay(150);
@@ -288,10 +301,11 @@ begin
     Nosound;
 end;
 
+{ Read the printer status. }
 Function Printer_Status:byte;
 {Credits: Robert W. Lewis, VA thanks! Special masking employed for non-
           standard printers, e.g. daisy wheels!!! }
-var Recpack : registers;
+var Recpack : registers;  { Recpack for Printer_Status }
 begin
     with recpack do
     begin
@@ -315,8 +329,9 @@ begin
     end;
 end;
 
+{ Query the alternate printer status. }
 Function Alternate_Printer_Status:byte;
-var Recpack : registers;
+var Recpack : registers;  { Recpack for Alternate_Printer_Status }
 begin
     with recpack do
     begin
@@ -340,13 +355,15 @@ begin
 end;
 
 
+{ Test whether the printer is ready. }
 function printer_ready :boolean;
 begin
     Printer_ready := (Printer_Status = 0);
 end;
 
+{ Discard pending keystrokes. }
 Procedure FlushKeyBuffer;
-var Recpack : registers;
+var Recpack : registers;  { Recpack for FlushKeyBuffer }
 begin
     with recpack do
     begin
@@ -356,9 +373,10 @@ begin
     Intr($21,recpack);
 end;
 
+{ Reset printer and update portno. }
 Procedure Reset_Printer;
-var address: integer absolute $0040:$0008;
-             portno,delay : integer;
+var address: integer absolute $0040:$0008;  { Address for Reset_Printer }
+             portno,delay : integer;  { Portno and delay for Reset_Printer }
 begin
     portno := address + 2;
     port[portno] := 232;
@@ -400,11 +418,12 @@ end;
  Only the numerical digits are significant, the alphas are ignored.
 
 *)
+  { Update Len during Nth_Number. }
   Function Nth_Number(InStr:string;Nth:byte) : char;
   {Returns the nth number in an alphanumeric string}
   var
-     Counter : byte;
-     B, Len : byte;
+     Counter : byte;  { Counter for Nth_Number }
+     B, Len : byte;  { B and length for Nth_Number }
   begin
       Counter := 0;
       B := 0;
@@ -420,10 +439,11 @@ end;
          Nth_Number := InStr[B];
   end; {of func Nth_Number}
 
+ { Return the result of Str_To_Int. }
  Function Day(DStr:string;Format:byte): word;
  {INTERNAL}
  var
-    DayStr: string;
+    DayStr: string;  { Day string from Nth_Number }
  begin
      Case Format of
      MMDDYY,
@@ -435,10 +455,11 @@ end;
      Day := Str_To_Int(DayStr);
  end; {of func Day}
 
+ { Return the result of Str_To_Int. }
  Function Month(DStr:string;Format:byte): word;
  {INTERNAL}
  var
-    MonStr: string;
+    MonStr: string;  { Mon string from Nth_Number }
  begin
      Case Format of
      MMDDYY,
@@ -451,11 +472,12 @@ end;
      Month := Str_To_Int(MonStr);
  end; {of func Month}
 
+ { Return TmpYr after calling Nth_Number. }
  Function Year(DStr:string;Format:byte): word;
  {INTERNAL}
  var
-    YrStr   : string;
-    TmpYr   : word;
+    YrStr   : string;  { Yr string from Nth_Number }
+    TmpYr   : word;  { Tmp yr from Str_To_Int }
  begin
      Case Format of
      MMDDYY,
@@ -476,12 +498,13 @@ end;
      Year := TmpYr;
  end; {of func Year}
 
+ { Format day, month and year as text. }
  Function DMY_to_String(D,M,Y:word;format:byte): string;
  {INTERNAL}
  const
      PadChar = '/';
  var
-    DD,MM,YY : string[4];
+    DD,MM,YY : string[4];  { Dd, mm and yy for DMY_to_String }
  begin
      DD := Int_to_Str(D);
      If D < 10 then
@@ -521,6 +544,7 @@ end;
      end; {case}
  end; {of func DMY_to_String}
 
+ { Convert a calendar date to a Julian day number. }
  Function Date_To_Julian(InDate:string;format:byte): dates;
  {Does not check the date is valid. Passed a date string and
   returns a julian date}
@@ -556,11 +580,12 @@ end;
      Date_to_Julian := Temp;
  end; {of func Date_To_Julian}
 
+ { Update Factored and Remainder during Julian_to_Date. }
  Function Julian_to_Date(J:dates;format:byte):string;
  {}
  var
     D,M,Y : word;
-    Remainder,Factored : longint;
+    Remainder,Factored : longint;  { Remainder and factored for Julian_to_Date }
  begin
      If J = 0 then
      begin
@@ -605,12 +630,14 @@ end;
      Julian_to_date := DMY_to_String(D,M,Y,format);
  end; {of proc Julian_to_Date}
 
+ { Test the date against the supplied bounds. }
  Function Date_Within_Range(Min,Max,Test:dates):boolean;
  {}
  begin
      Date_Within_Range := ((Test >= Min) and (Test <= Max));
  end; {of func Date_Within_Range}
 
+ { Validate the calendar date. }
  Function Valid_Date(Indate:string;format:byte): boolean;
  {}
  var
@@ -646,20 +673,22 @@ end;
      Valid_Date := OK;
  end; {of func Valid_Date}
 
+ { Convert today's date to a Julian day number. }
  Function Today_in_Julian: dates;
  {}
  var
  Y,
  M,
  D,
- DayOfWeek : word;
- Year   : string;
- Day    : string;
+ DayOfWeek : word;  { Day of week for Today_in_Julian }
+ Year   : string;  { Year for Today_in_Julian }
+ Day    : string;  { Day for Today_in_Julian }
  begin
      GetDate(Y,M,D,DayofWeek);
      Today_in_Julian := Date_to_Julian(DMY_to_String(D,M,Y,1),1);
  end; {of func Today_in_Julian}
 
+ { Calculate a later date. }
  Function Future_Date(InDate:string;format:byte;Days:word): string;
  {}
  var J : dates;
@@ -667,10 +696,12 @@ end;
      Future_date := Julian_to_date(Date_to_Julian(InDate,Format)+Days,Format);
  end; {of func Future_Date}
 
+ { Return Indate after calling Delete. }
  Function Unformatted_date(InDate:string): string;
  {strips all non numeric characters}
  var I : Integer;
 
+           { Test for a decimal digit. }
            Function digit(C:char): boolean;
            {}
            begin

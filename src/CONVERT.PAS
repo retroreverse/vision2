@@ -1,3 +1,4 @@
+{ Legacy user record conversion. }
 {$M 65000,0,65000}
 
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+}
@@ -7,74 +8,74 @@ Program Conv;
 Uses Crt,GenTypes,ConfigRt,General;
 
 Type OldUserrec = Record
-      Handle : Mstr;
-      Realname : String[40];
-      Password : Mstr;
-      Phonenum : String[15];
-      SysOpNote : String[35];
-      PrivateNote : String[50];
-      Prompt : Lstr;
-      Expires,
-      Laston : Longint;
-      Timbank,
-      Numon,
-      Timetoday,
-      NUp,
-      Ndn,
-      Nbu,
-      Uploads,
-      Downloads : Integer;
-      Totaltime : Real;
-      Voted : Voteset;
-      UDLevel,
-      UDPoints,
-      Level,
-      Beepedpwd : Integer;
-      EmailAnnounce : LongInt;
-      Infoform : Array[1..5] of LongInt;
-      Color1,
-      Color2,
-      Color3,
-      Color4,
-      Color5,
-      Color6,
-      Color7,
-      DisplayLen,
-      Graphics : Byte;
-      Config : Set of Configtype;
-      KUp,
-      KDown:longint;
-      UDKratio,
-      UDFratio,
-      Pcr,
-      MsgLength,
-      HackAttempts,
-      LastRevision : Integer;
-      MsgHdr,
-      DefMsgConf,
-      DefFileConf : Byte;
-      Lastnummsgs,
-      Lastnumfiles : Integer;
-      FileList : Array [1..9] of Boolean;
-      DefProto : Char;
+      Handle : Mstr;  { +0x00 Handle in OldUserrec }
+      Realname : String[40];  { Account holder's real name }
+      Password : Mstr;  { Password in OldUserrec }
+      Phonenum : String[15];  { Contact telephone number }
+      SysOpNote : String[35];  { Sys op note in OldUserrec }
+      PrivateNote : String[50];  { Private note in OldUserrec }
+      Prompt : Lstr;  { Prompt in OldUserrec }
+      Expires,  { Expires in OldUserrec }
+      Laston : Longint;  { Most recent login }
+      Timbank,  { Timbank in OldUserrec }
+      Numon,  { Numon in OldUserrec }
+      Timetoday,  { Timetoday in OldUserrec }
+      NUp,  { N up in OldUserrec }
+      Ndn,  { Ndn in OldUserrec }
+      Nbu,  { Nbu in OldUserrec }
+      Uploads,  { Uploads in OldUserrec }
+      Downloads : Integer;  { Downloads in OldUserrec }
+      Totaltime : Real;  { Totaltime in OldUserrec }
+      Voted : Voteset;  { Voted in OldUserrec }
+      UDLevel,  { Ud level in OldUserrec }
+      UDPoints,  { Ud points in OldUserrec }
+      Level,  { Level in OldUserrec }
+      Beepedpwd : Integer;  { Beepedpwd in OldUserrec }
+      EmailAnnounce : LongInt;  { Email announce in OldUserrec }
+      Infoform : Array[1..5] of LongInt;  { Infoform entries in OldUserrec }
+      Color1,  { Color1 in OldUserrec }
+      Color2,  { Color2 in OldUserrec }
+      Color3,  { Color3 in OldUserrec }
+      Color4,  { Color4 in OldUserrec }
+      Color5,  { Color5 in OldUserrec }
+      Color6,  { Color6 in OldUserrec }
+      Color7,  { Color7 in OldUserrec }
+      DisplayLen,  { Display length in OldUserrec }
+      Graphics : Byte;  { Graphics in OldUserrec }
+      Config : Set of Configtype;  { Config in OldUserrec }
+      KUp,  { K up in OldUserrec }
+      KDown:longint;  { K down in OldUserrec }
+      UDKratio,  { Ud kratio in OldUserrec }
+      UDFratio,  { Ud fratio in OldUserrec }
+      Pcr,  { Pcr in OldUserrec }
+      MsgLength,  { Message length in OldUserrec }
+      HackAttempts,  { Hack attempts in OldUserrec }
+      LastRevision : Integer;  { Last revision in OldUserrec }
+      MsgHdr,  { Message header in OldUserrec }
+      DefMsgConf,  { Default message conference in OldUserrec }
+      DefFileConf : Byte;  { Default file conference in OldUserrec }
+      Lastnummsgs,  { Lastnummsgs in OldUserrec }
+      Lastnumfiles : Integer;  { Lastnumfiles in OldUserrec }
+      FileList : Array [1..9] of Boolean;  { File list entries in OldUserrec }
+      DefProto : Char;  { Default proto in OldUserrec }
       Flags : String[26]; { A-Z Flags }
-      KDownToday : Longint;
-      MaxQwk,
-      DailyKBLimit : Integer;
-      PlayLottery,
-      UseDemons : Boolean;
-      DemonChance,
-      ListType : Byte;
-      TimeLock : Boolean;
+      KDownToday : Longint;  { K down today in OldUserrec }
+      MaxQwk,  { Maximum QWK in OldUserrec }
+      DailyKBLimit : Integer;  { Daily KB limit in OldUserrec }
+      PlayLottery,  { Play lottery in OldUserrec }
+      UseDemons : Boolean;  { Use demons flag in OldUserrec }
+      DemonChance,  { Demon chance in OldUserrec }
+      ListType : Byte;  { List type in OldUserrec }
+      TimeLock : Boolean;  { Time lock flag in OldUserrec }
      End;
 
-Var OldFile : File Of OldUserRec;
-    OldRec : OldUserRec;
-    NewFile : File Of UserRec;
-    NewRec : UserRec;
-    Total,Temp,T : Integer;
-    K : Char;
-    FF : File;
+Var OldFile : File Of OldUserRec;  { File of OldUserRec records }
+    OldRec : OldUserRec;  { Working OldUserRec record }
+    NewFile : File Of UserRec;  { File of UserRec records }
+    NewRec : UserRec;  { Working UserRec record }
+    Total,Temp,T : Integer;  { Total, temporary and t }
+    K : Char;  { K in CONVERT }
+    FF : File;  { Binary file handle }
 
     Begin
      ClrScr;

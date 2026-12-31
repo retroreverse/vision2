@@ -1,6 +1,8 @@
+{ Update Bottom and Top during Alphabetize. }
+{ Alphabetical sorting. }
 Procedure Alphabetize(VAR U:UseArray; N:Integer);
   Var
-    I, J, Bottom, Top, Middle : Integer;
+    I, J, Bottom, Top, Middle : Integer;  { I, j, bottom, top and middle for Alphabetize }
     Temp : Use;
 
   Begin

@@ -1,3 +1,4 @@
+{ Application screen colors and boxes. }
 {$V-,I-,B-,R-}
 {$M 15000,1024,1024}
 
@@ -9,8 +10,9 @@ Uses Dos,Crt,General,DispEdit,Video,Little;
 
 type tstr = string[71];
 
-var a : array[1..25] of tstr;
+var a : array[1..25] of tstr;  { A table }
 
+{ Prompt for colors and update PColor. }
 Procedure Ask_Colors;
 Begin
   PColor := 5 * 16 + 14;
@@ -19,6 +21,7 @@ Begin
   Def_Fill := #32;
 End;
 
+{ Call ReadScr and Ask_Colors from Ask. }
 Procedure Ask(X1,Y1,X2,Y2 : Byte;     { Where }
               Title       : tstr;     { Title of Box }
               Question    : tstr;     { Da Question }
@@ -44,6 +47,7 @@ Begin
   WriteScr(S);
 End;
 
+{ Create box using color. }
 procedure create_box(top,bottom:byte; title:tstr);
 begin
   color(9,15);
@@ -57,15 +61,17 @@ begin
   write(']');
 end;
 
+{ Update entry and savefile during do_input. }
 procedure do_input;
 const maxentry = 23;
-var pentry, entry : integer;
+var pentry, entry : integer;  { Pentry and entry for do_input }
     k : char;
-    savefile : string[12];
+    savefile : string[12];  { Savefile for do_input }
     i : integer;
-    t : text;
+    t : text;  { File opened using savefile }
     temp : string[80];
 
+    { Process entry using color. }
     procedure process_entry(func:edit_functions);
     begin
       if func = display then
@@ -102,6 +108,7 @@ var pentry, entry : integer;
       select_next_entry(func,entry,maxentry,k);
     end;
 
+    { Update normcolor and pcolor for do_input. }
     procedure def_colors;
     begin
       normcolor := 16 * 9 + 11;
@@ -139,6 +146,7 @@ begin
     end;
 end;
 
+{ Initialize screen using fill_screen. }
 procedure init_screen;
 begin
   fill_screen('²',7,1);

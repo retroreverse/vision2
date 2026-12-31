@@ -21,8 +21,8 @@ var   NR,BCT       : Word;                { # Records, Block Count }
       RSC          : char;                     { RecSize character }
       FASTEOF      : boolean;              { EOF flag for Fast I/O }
       FN           : string[60];                        { Filename }
-      S            : string;
-      FW           : file;
+      S            : string;  { S in FASTIO }
+      FW           : file;  { Binary file handle }
       B            : ^BLKTYP;                     { buffer for i/o }
 
 procedure FAST_INIT;               { Initialize Fast Text file I/O }
@@ -33,20 +33,23 @@ function UNBLOCK : string;          { Unblock a record from buffer }
 
 implementation
 
+{ Update CBRC during FAST_IO. }
 procedure FAST_IO;              { read a block of file & check EOF }
 begin
   BlockRead (FW,B^,FRPB,NR); Inc (BCT);
   C := 1; CBRC := 0;                             { read next block }
 end;  { FAST_IO }
 
+{ Update CREC and BCT during REWIND. }
 procedure REWIND;                       { Restart File @ beginning }
 begin
   Seek (FW,0); C := 1; CREC := 0; BCT := 0; CBRC := 0; NR := 0;
   FASTEOF := false
 end;  { REWIND }
 
+{ Access INPUT.DAT. }
 procedure FAST_INIT;            { Initialize Fast RP Text file I/O }
-var F : Text;
+var F : Text;  { File opened using FN }
 begin
   FN := 'INPUT.DAT';                             { assign filename }
   Assign (F,FN);
@@ -70,6 +73,7 @@ begin
   FAST_IO;                                { read 1st block }
 end;  { FAST_INIT }
 
+{ Update FASTEOF during UNBLOCK. }
 function UNBLOCK : string;          { Unblock a record from buffer }
 begin
   if CBRC < NR then
@@ -87,6 +91,7 @@ begin
   UNBLOCK := S
 end;  { UNBLOCK }
 
+{ Handle FAST_WINDUP using Close and Dispose. }
 procedure FAST_WINDUP;               { Windup Fast I/O Processing }
 begin
   Close (FW); Dispose (B);

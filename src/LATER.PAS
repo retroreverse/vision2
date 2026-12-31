@@ -1,3 +1,4 @@
+{ Caller disconnect and session cleanup. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+ }
 
 Unit Later;
@@ -10,8 +11,9 @@ Procedure DisConnect;
 
 Implementation
 
+{ Send modemstr using sendchar. }
 procedure sendmodemstr (ss:string; endifcarrier:boolean);
-var cnt,ptr:integer;
+var cnt,ptr:integer;  { Count and pointer for sendmodemstr }
     k:char;
 label exit;
 begin
@@ -50,8 +52,9 @@ begin
   break:=keyhit
 end;
 
+{ Update tries during hangupmodem. }
 procedure hangupmodem;
-var tries:integer;
+var tries:integer;  { Tries for hangupmodem }
 begin
   tries:=0;
   if local then begin
@@ -67,6 +70,7 @@ begin
   setparam (Cfg.usecom,baudrate,parity)
 end;
 
+{ Update urec.lastnummsgs and urec.lastnumfiles during disconnect. }
 procedure disconnect;
 begin
   If unum>0 then Begin

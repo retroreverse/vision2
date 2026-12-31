@@ -1,3 +1,4 @@
+{ BBS directory records and navigation. }
 {$R-,S-,I-,D-,F-,V-,B-,N-,L+,O+}
 
 Unit BBSList;
@@ -17,26 +18,30 @@ Implementation
 
 Uses Dos, MNET, ConfigRt, GenSubs, Subs1, Subs2, TextRet, Mainr2, OverRet1;
 
+   { Return the result of FileSize. }
    Function NumBBSes : Integer;
    Begin
      NumBBSes := FileSize(BLFile)
    End;
 
+   { Use Seek for SeekBLFile. }
    Procedure SeekBLFile (N : Integer);
    Begin
      Seek (blfile,N - 1);
    End;
 
+   { Evaluate NumBBS using Filesize and blfile. }
    Function NumBBS : Integer;
    Begin
      NumBBS := Filesize (blfile);
    End;
 
+   { List BBS using ParseRange. }
    Procedure ListBBS;
-   Var Cnt,
+   Var Cnt,  { Count for ListBBS }
        b1,
        b2 : Integer;
-       B : BBSRec;
+       B : BBSRec;  { Working BBSRec record }
    Begin
      Seek (BLFile,0);
      If FileSize(BLFile) < 1 Then Begin
@@ -65,9 +70,10 @@ Uses Dos, MNET, ConfigRt, GenSubs, Subs1, Subs2, TextRet, Mainr2, OverRet1;
       End
     End;
 
+    { Add BBS using BBSANSI.TXT and BBSANSI.MAP. }
     Procedure AddBBS;
-    Var M : Message;
-        B : BBSRec;
+    Var M : Message;  { M for AddBBS }
+        B : BBSRec;  { Working BBSRec record }
     Begin
       WriteHdr('Adding to BBS List');
       Writeln;
@@ -112,12 +118,14 @@ Uses Dos, MNET, ConfigRt, GenSubs, Subs1, Subs2, TextRet, Mainr2, OverRet1;
       MultiColor (Strng^.BBS_Added);
     End;
 
+   { Change BBS and update Inpt. }
    Procedure ChangeBBS;
    Var Q,
-       Spock : Integer;
+       Spock : Integer;  { Record position for blfile }
        K : Char;
-       B : BBSRec;
+       B : BBSRec;  { Working BBSRec record }
 
+     { Show BBS. }
      Procedure ShowBBS;
      Begin
        Writeln
@@ -129,7 +137,7 @@ Uses Dos, MNET, ConfigRt, GenSubs, Subs1, Subs2, TextRet, Mainr2, OverRet1;
         ^M^R'['^A'Q'^R'] Quit');
      End;
 
-   Var M : Message;
+   Var M : Message;  { M for ShowBBS }
    Begin
      Writehdr ('Change an Entry');
      Repeat
@@ -177,10 +185,11 @@ Uses Dos, MNET, ConfigRt, GenSubs, Subs1, Subs2, TextRet, Mainr2, OverRet1;
      NWrite (blfile,b);
    End;
 
+   { View ANSI and update More. }
    Procedure ViewAnsi;
-   Var B : BBSRec;
+   Var B : BBSRec;  { Working BBSRec record }
        S,F : Integer;
-       More : Boolean;
+       More : Boolean;  { More flag for ViewAnsi }
    Begin
      If NumBBSes < 1
        Then Begin
@@ -209,12 +218,13 @@ Uses Dos, MNET, ConfigRt, GenSubs, Subs1, Subs2, TextRet, Mainr2, OverRet1;
      Writeln;
    End;
 
+    { Delete BBS using BBSANSI.TXT and BBSANSI.MAP. }
     Procedure Deletebbs;
-    Var Bud,
-        Cnt,
-        N : Integer;
-        F : File;
-        B : BBSRec;
+    Var Bud,  { Bud for Deletebbs }
+        Cnt,  { Count for Deletebbs }
+        N : Integer;  { Record position for blfile }
+        F : File;  { Binary file handle for Deletebbs }
+        B : BBSRec;  { Working BBSRec record }
     Begin
       Writehdr ('Delete a BBS');
       Repeat
@@ -262,6 +272,7 @@ Uses Dos, MNET, ConfigRt, GenSubs, Subs1, Subs2, TextRet, Mainr2, OverRet1;
       Writeln(^M'Deleted.');
     End;
 
+    { Initialize BBS list using BBSLIST.DAT. }
     Function Init_BBSList : Boolean;
     Begin
       Init_BBSList := True;

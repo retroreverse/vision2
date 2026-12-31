@@ -78,6 +78,7 @@ IMPLEMENTATION
 
 Uses Crt;
 
+{ Set baud using ASN. }
 Function SetBaud(Port, Baud : Word; Parms : Byte) : Boolean;
 VAR Dummy : Word;
 Begin
@@ -110,6 +111,7 @@ Begin
              ((Dummy AND DCD) = DCD)        { data carrier detect }
 End;
 
+{ Check whether the transmit buffer is full. }
 Function OutBufferFull(Port : Word) : Boolean;
 VAR Dummy : Byte;
 Begin
@@ -123,6 +125,7 @@ Begin
                    ((Dummy AND TSRE) <> TSRE)     { out buffer empty }
 End;
 
+{ Test for a pending character. }
 Function CharWaiting(Port : Word) : Boolean;
 VAR Dummy : Byte;
 Begin
@@ -135,6 +138,7 @@ Begin
   CharWaiting := (Dummy AND RDA) = RDA        { character waiting }
 End;
 
+{ Receive a character through the serial driver. }
 Function ComReadChar(Port : Word) : Char;
 VAR Dummy : Byte;
 Begin
@@ -147,6 +151,7 @@ Begin
   ComReadChar := Char(Dummy)
 End;
 
+{ Test the modem carrier signal. }
 Function CarrierDetected(Port : Word) : Boolean;
 VAR Dummy : Byte;
 Begin
@@ -159,6 +164,7 @@ Begin
   CarrierDetected := (Dummy AND DCD) = DCD       { carrier detected }
 End;
 
+{ Check for an incoming call. }
 Function ModemRinging(Port : Word) : Boolean;
 VAR Dummy : Byte;
 Begin
@@ -171,6 +177,7 @@ Begin
   ModemRinging := (Dummy AND RI) = RI       { ring indicated }
 End;
 
+{ Check the installed FOSSIL driver. }
 Function FossilPresent : Boolean;
 VAR Dummy : Word;
 Begin
@@ -183,6 +190,7 @@ Begin
   FossilPresent := Dummy = $1954;
 End;
 
+{ Call ComWriteChar and ClearInBuffer from RemoteAnsiDetected. }
 Function RemoteAnsiDetected(Port : Word) : Boolean;
 VAR Dummy : Char;
 Begin
@@ -197,6 +205,7 @@ Begin
   ClearInBuffer(Port)
 End;
 
+{ Evaluate LocalAnsiDetected using dummy and Dummy. }
 Function LocalAnsiDetected : Boolean;
 VAR Dummy : Byte;
 Begin
@@ -209,6 +218,7 @@ Begin
   LocalAnsiDetected := Dummy = $FF
 End;
 
+{ Call ComWriteChar and ClearInBuffer from RemoteAvatarDetected. }
 Function RemoteAvatarDetected(Port : Word) : Boolean;
 Begin
   If Not OutBufferFull(Port) then
@@ -223,6 +233,7 @@ Begin
 End;
 
 
+{ Invoke interrupt 14h. }
 Procedure ActivatePort(Port : Word); Assembler;
 Asm
   mov ah,04h
@@ -230,6 +241,7 @@ Asm
   int 14h
 End;
 
+{ Invoke interrupt 14h. }
 Procedure DTR(Port : Word; Action : Byte); Assembler;
 Asm
   mov ah,06h
@@ -238,6 +250,7 @@ Asm
   int 14h
 End;
 
+{ Invoke interrupt 14h. }
 Procedure ReBoot(Action : Byte); Assembler;
 Asm
   mov ah,17h
@@ -245,6 +258,7 @@ Asm
   int 14h
 End;
 
+{ Invoke interrupt 14h. }
 Procedure DeActivatePort(Port : Word); Assembler;
 Asm
   mov ax,05h
@@ -252,6 +266,7 @@ Asm
   int 14h
 End;
 
+{ Transmit one character through the serial driver. }
 Procedure ComWriteChar(Port : Word; Ch : Char);
 VAR Dummy : Byte;
 Begin
@@ -264,6 +279,7 @@ Begin
   End;
 End;
 
+{ Invoke interrupt 14h. }
 Procedure ClearOutBuffer(Port : Word); Assembler;
 Asm
   mov ah,09h
@@ -271,6 +287,7 @@ Asm
   int 14h
 End;
 
+{ Invoke interrupt 14h. }
 Procedure ClearInBuffer(Port : Word); Assembler;
 Asm
   mov ah,0ah
@@ -278,6 +295,7 @@ Asm
   int 14h
 End;
 
+{ Configure serial flow control. }
 Procedure FlowControl(Port : Word; XON_XOFFR, XON_XOFFT, RTS_CTS : Boolean);
 VAR Dummy : Byte;
 Begin
@@ -299,6 +317,7 @@ Begin
   End
 End;
 
+{ Invoke interrupt 14h. }
 Procedure WatchDog(Port : Word; Action : Byte); Assembler;
 Asm
   mov ah,14h
@@ -307,10 +326,11 @@ Asm
   int 14h
 End;
 
+{ Update AnsiCh during Chat. }
 Procedure Chat(Port : Word);
 VAR Ch,
-  AnsiCh : Char;
-  Ansi   : Text;
+  AnsiCh : Char;  { Data written to Ansi }
+  Ansi   : Text;  { Text stream for Chat }
 Begin
   Assign(Ansi,'');
   ReWrite(Ansi);
@@ -336,12 +356,13 @@ Begin
   Close(Ansi)
 End;
 
+{ Update SegMsg and OfsMsg during ComWrite. }
 Procedure ComWrite(Port : Word; Msg : String);
-VAR Dummy, x,
-    SegMsg,
-    OfsMsg : Word;
-    Ansich : Char;
-    Ansi   : Text;
+VAR Dummy, x,  { Dummy and x for ComWrite }
+    SegMsg,  { Seg message for ComWrite }
+    OfsMsg : Word;  { Ofs message from Ofs }
+    Ansich : Char;  { Ansich from ComReadChar }
+    Ansi   : Text;  { Text stream for ComWrite }
 Begin
   Assign(Ansi,'');
   ReWrite(Ansi);
@@ -377,14 +398,16 @@ Begin
   Close(Ansi)
 End;
 
+{ Update Msg during ComWriteln. }
 Procedure ComWriteln(Port : Word; Msg : String);
 Begin
    Msg := Msg + #13 + #10;
    ComWrite(Port, Msg)
 End;
 
+{ Update Delay during Wait. }
 Procedure Wait(Seconds : Word);
-VAR Delay : Word;
+VAR Delay : Word;  { Delay for Wait }
 Begin
    Delay := ((976 SHL 10) * Seconds) SHR 16;  { (976*1024*seconds)/65536 }
    Asm
@@ -395,8 +418,9 @@ Begin
    End
 End;
 
+{ Retrieve cursor. }
 Procedure GetCursor(VAR x, y : Byte);
-VAR x1, y1 : Byte;
+VAR x1, y1 : Byte;  { X1 and y1 for GetCursor }
 Begin
   If FossilPresent then
   Asm
@@ -416,8 +440,9 @@ Begin
   y := y1
 End;
 
+{ Set cursor using ComWrite. }
 Procedure SetCursor(Port : Word; x, y : Byte);
-VAR x1,y1 : String;
+VAR x1,y1 : String;  { X1 and y1 for SetCursor }
 Begin
   If FossilPresent then
   Asm
@@ -441,6 +466,7 @@ Begin
   End
 End;
 
+{ Send break via interrupt 14h. }
 Procedure SendBreak(Port : Word); Assembler;
 Asm
   mov ah,1ah             {; start sending break }
@@ -460,10 +486,11 @@ Asm
   int 14h
 End;
 
+{ Update SegMsg and OfsMsg during ComReadln. }
 Procedure ComReadln(Port : Word; VAR Msg : String; Count : Byte);
-VAR WLength,
-    SegMsg,
-    OfsMsg : Word;
+VAR WLength,  { W length for ComReadln }
+    SegMsg,  { Seg message for ComReadln }
+    OfsMsg : Word;  { Ofs message from Ofs }
 Begin
    SegMsg := Seg(Msg);
    OfsMsg := Ofs(Msg);
@@ -478,6 +505,7 @@ Begin
    End;
 End;
 
+{ Clear the display. }
 Procedure CLS(Port : Word);
 Begin
   ClrScr;

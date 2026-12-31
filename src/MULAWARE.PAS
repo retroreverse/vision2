@@ -14,12 +14,13 @@ Interface
 Type MultiType = (None, DESQview, TopView, OS2, WinEnh, DoubleDOS,
                   WinStandard, TaskSwitcher, MDOSPlus, Int15Mul, OS2v30);
 
-Var MultiTasker : MultiType;
+Var MultiTasker : MultiType;  { Multi tasker in MULAWARE }
 
 Function MulVersion : Word;
 
 Implementation
 
+{ Invoke interrupt 15h. }
 Function Check4Int15Mul : Boolean; Assembler;
 Asm
   xor ax,ax
@@ -31,12 +32,14 @@ Asm
 @1:
 End;
 
+{ Invoke interrupt 15h. }
 Function Int15Mul_Version : Word; Assembler;
 Asm
   xor ax,ax
   int 15h
 End;
 
+{ Retrieve vec via interrupt 21h. }
 Procedure GetVec(IntNo : Byte; Var Vec : Pointer); Assembler;
 Asm
   mov ah,35h
@@ -51,6 +54,7 @@ Asm
   stosw
 End;
 
+{ Implement BackPtr in assembly using di, ax and dx. }
 Procedure BackPtr(Var P : Pointer; N : Word); Assembler;
 Asm
   les di,P
@@ -71,9 +75,10 @@ Asm
   mov es:[di],ax
 End;
 
+{ Call GetVec and BackPtr from Check4MDOSPlus. }
 Function Check4MDOSPlus : Boolean;
 Var S : String[5];
-    P : Pointer;
+    P : Pointer;  { Pointer to p storage }
 Begin
   GetVec($15,P);
   BackPtr(P,5);
@@ -84,6 +89,7 @@ Begin
     Else Check4MDOSPlus := False;
 End;
 
+{ Invoke interrupt 21h. }
 Function Check4OS2 : Boolean; Assembler;
 Asm
   mov ax,3000h
@@ -97,6 +103,7 @@ Asm
 @2:
 End;
 
+{ Invoke interrupt 21h. }
 Function Check4OS2v30 : Boolean; Assembler;
 Asm
   mov ax,3000h
@@ -110,6 +117,7 @@ Asm
 @2:
 End;
 
+{ Invoke interrupt 21h. }
 Function OS2_Version : Word; Assembler;
 Asm
   mov ah,30h
@@ -117,6 +125,7 @@ Asm
   xchg al,ah
 End;
 
+{ Invoke interrupt 2Fh. }
 Function Check4WinStandard : Boolean; Assembler;
 Asm
   mov ax,4680h
@@ -130,6 +139,7 @@ Asm
 @2:
 End;
 
+{ Invoke interrupt 2Fh. }
 Function Check4TaskSwitcher : Boolean; Assembler;
 Asm
   mov ax,4B02h
@@ -152,6 +162,7 @@ Asm
   mov al,dl
 End;
 
+{ Invoke interrupt 21h. }
 Function Check4DDOS : Boolean; Assembler;
 Asm
   mov ax,0F400h
@@ -165,6 +176,7 @@ Asm
 @1:
 End;
 
+{ Invoke interrupt 21h. }
 Function Check4DV : Boolean; Assembler;
 Asm
   mov cx,4445h
@@ -181,6 +193,7 @@ Asm
 @1:
 End;
 
+{ Invoke interrupt 21h. }
 Function DV_Version : Word; Assembler;
 Asm
   mov cx,4445h
@@ -190,6 +203,7 @@ Asm
   mov ax,bx
 End;
 
+{ Invoke interrupt 15h. }
 Function Check4TV : Boolean; Assembler;
 Asm
   mov ax,1022h
@@ -202,6 +216,7 @@ Asm
 @1:
 End;
 
+{ Invoke interrupt 15h. }
 Function TV_Version : Word; Assembler;
 Asm
   mov ax,1022h
@@ -217,6 +232,7 @@ Asm
 @1:
 End;
 
+{ Invoke interrupt 2Fh. }
 Function Check4WinEnh : Boolean; Assembler;
 Asm
   mov ax,1600h
@@ -233,6 +249,7 @@ Asm
 @1:
 End;
 
+{ Invoke interrupt 2Fh. }
 Function Win_Version : Word; Assembler;
 Asm
   mov ax,1600h
@@ -240,6 +257,7 @@ Asm
   xchg al,ah
 End;
 
+{ Evaluate MulVersion using MultiTasker and DESQview. }
 Function MulVersion : Word;
 Begin
   Case MultiTasker Of

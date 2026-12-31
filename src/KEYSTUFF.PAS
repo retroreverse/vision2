@@ -26,12 +26,13 @@ const
   BufEndAddr      = $3C;
   
   
+  { Update Head and Tail during StuffChar. }
   function StuffChar(Ch : Char)      : Boolean;
     {  This procedure inserts a single character into the keyboard buffer. }
   var
-    Tail, Head      : Integer;
-    NextPos         : Integer;
-    Ch2             : Char;
+    Tail, Head      : Integer;  { Tail and head for StuffChar }
+    NextPos         : Integer;  { Next position for StuffChar }
+    Ch2             : Char;  { Ch2 for StuffChar }
     
   begin
     inline($fa);                  {disable int's}

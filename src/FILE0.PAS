@@ -22,34 +22,39 @@ Procedure AddFile(ud:udrec);
 Const CurArea : Byte = 1;
       Def     : Integer = 0;
 
-Var UD    : UDRec;
-    Index : UDIndexRec;
-    Area  : AreaREC;
+Var UD    : UDRec;  { Working UDRec record }
+    Index : UDIndexRec;  { Working UDIndexRec record }
+    Area  : AreaREC;  { Working AreaREC record }
 
 Implementation
 
 Uses Dos, Crt, MNET, ConfigRT, GenSubs, StatRet, Windows, Subs1, Subs2;
 
+  { Position the area file at the requested record. }
   Procedure SeekAFile(n:Integer);
   Begin
     Seek(AFile,N - 1)
   End;
 
+  { Count the available file areas. }
   Function NumAreas : Integer;
   Begin
     NumAreas := FileSize(afile)
   End;
 
+  { Position the file listing at the selected entry. }
   Procedure SeekUDFile(N : Integer);
   Begin
     Seek(UDfile,N - 1)
   End;
 
+  { Count file area entries. }
   Function NumUDS : Integer;
   Begin
     NumUDs := FileSize(udfile)
   End;
 
+  { Load udrec using SeekUDFile. }
   Procedure LoadUDREC(X : Word);
   Begin
     SeekUDFile(X);
@@ -58,6 +63,7 @@ Uses Dos, Crt, MNET, ConfigRT, GenSubs, StatRet, Windows, Subs1, Subs2;
     NRead(UDIndex,Index);
   End;
 
+  { Bind the file handle to the selected area. }
   Procedure AssignUD (Close_It:Boolean);
   Var M:Mstr;
   Begin
@@ -70,11 +76,13 @@ Uses Dos, Crt, MNET, ConfigRT, GenSubs, StatRet, Windows, Subs1, Subs2;
       Else Rewrite(UDFile);
   End;
 
+  { Evaluate SponsorON using Match and Area. }
   Function SponsorON : Boolean;
   Begin
     SponsorON := Match(Area.Sponsor,Unam) OR ISSYSOP;
   End;
 
+  { Retrieve f name. }
   Function GetFName(Path : Lstr; Name : Mstr) : Lstr;
   Var L : Lstr;
   Begin
@@ -86,23 +94,27 @@ Uses Dos, Crt, MNET, ConfigRT, GenSubs, StatRet, Windows, Subs1, Subs2;
     GetFName:=l
   End;
 
+  { Split a file specification into its path and name. }
   Procedure Getpathname(FName : Lstr; Var Path : Lstr; Var Name : Sstr);
-  Var _Name: NameStr;
-      _Ext : ExtStr ;
+  Var _Name: NameStr;  { Name for Getpathname }
+      _Ext : ExtStr ;  { Extension for Getpathname }
   Begin
     FSplit(fname,path,_name,_ext);
     Name := _name + _ext ;
   End;
 
+  { Clear batchdown and update FilesInBatch. }
   Procedure Clear_Batchdown;
   Begin
     FilesInBatch := 0;
     FillChar(BatchDown^,SizeOf(BatchDown^),0);
   End;
 
+  { Update BeginWithSpacesOk during DoDescrip. }
   Procedure DoDescrip(VAR Descrip : BigDescrip; FileName : SStr);
   Var K : Char;
 
+    { Write output for DoDescrip. }
     Procedure Clr;
     Begin
       Write(#27+'[K');
@@ -136,8 +148,9 @@ Uses Dos, Crt, MNET, ConfigRT, GenSubs, StatRet, Windows, Subs1, Subs2;
     Until (K = 'Q') or (HungUpOn);
   End;
 
+  { Add file and update UD.IndexPtr. }
   Procedure AddFile(ud:udrec);
-  Var Lock : Boolean;
+  Var Lock : Boolean;  { Lock from LockFile }
   Begin
     UD.IndexPtr := FileSize(UDIndex);
     Lock := LockFile(UDFile,MNLock);

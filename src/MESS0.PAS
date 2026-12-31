@@ -8,11 +8,11 @@ Uses GenTypes;
 
 Const FidoSig = '--- ViSiON/2 FidoLink v2.1á';
 
-Var B : BulRec;
-    Q, CurBul, LastReadNum : Integer;
-    QuitNewScan : Boolean;
-    CurBFile1, CurBFile2 : SStr;
-    NScan : NewScanRec;
+Var B : BulRec;  { Working BulRec record }
+    Q, CurBul, LastReadNum : Integer;  { Q, current bul and last read number }
+    QuitNewScan : Boolean;  { Quit new scan flag }
+    CurBFile1, CurBFile2 : SStr;  { Current b file1 and current b file2 }
+    NScan : NewScanRec;  { Working NewScanRec record }
 
 function sponsoron : Boolean;
 procedure clearorder (var bo:boardorder);
@@ -36,24 +36,28 @@ Implementation
 Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
      Mainr2, OverRet1;
 
+  { Evaluate sponsoron using match and curboard. }
   function sponsoron:boolean;
   begin
     sponsoron := (match(curboard.sponsor,unam)) OR tempsysop;
   end;
 
+  { Clear order. }
   procedure clearorder (var bo:boardorder);
   var cnt:integer;
   begin
     for cnt:=0 to 255 do bo[cnt]:=cnt
   end;
 
+  { Call nread from carryout. }
   procedure carryout (var bo:boardorder);
-  var u:userrec;
-      cnt,un:integer;
+  var u:userrec;  { Working userrec record }
+      cnt,un:integer;  { Count and un for carryout }
 
+    { Update nscan.newscanconfig and nscan.access1 for carryout. }
     procedure doone;
-    var cnt,q:integer;
-        ns,a1,a2:set of byte;
+    var cnt,q:integer;  { Count and q for doone }
+        ns,a1,a2:set of byte;  { Ns, a1 and a2 for doone }
     begin
       fillchar (ns,32,0);
       fillchar (a1,32,0);
@@ -80,11 +84,13 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
     end
   end;
 
+  { Use seek for seekbfile. }
   procedure seekbfile (n:integer);
   begin
     seek (bfile,n-1); che
   end;
 
+  { Count bulletin entries. }
   function numbuls : integer;
   var temp : integer;
   begin
@@ -94,9 +100,10 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
       else numbuls:=0;
   end;
 
+  { Retrieve lastreadnum using seekbfile. }
   procedure getlastreadnum;
-  var oldb:boolean;
-      b:bulrec;
+  var oldb:boolean;  { Oldb flag for getlastreadnum }
+      b:bulrec;  { Working bulrec record }
       lr:word;
   begin
     lastreadnum:=numbuls;
@@ -113,6 +120,7 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
         end
   end;
 
+  { Update CurBFile1 and CurBFile2 during assignbfile. }
   procedure assignbfile;
   begin
     if isopen(bfile) then close(bfile);
@@ -123,6 +131,7 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
     Quoting.MailFile := CurBFile2;
   end;
 
+  { Format bfile and update curboardnum. }
   procedure formatbfile;
   begin
     assignbfile;
@@ -135,11 +144,13 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
     end
   end;
 
+  { Build board and update shortname. }
   Procedure MakeBoard;
 
+    { Retrieve a path and update Buflen. }
     Function GetAPath : Lstr;
     Var q,r:Integer;
-      f:File;
+      f:File;  { File opened using p }
       b:Boolean;
       p:lstr;
     Begin
@@ -256,8 +267,9 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
     end
   end;
 
+  { Open bfile and update curboardnum. }
   procedure openbfile;
-  var b:bulrec;
+  var b:bulrec;  { Working bulrec record }
       i:integer;
   begin
     curboardnum:=searchboard (curboardname);
@@ -277,13 +289,15 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
     getlastreadnum;
   end;
 
+  { Evaluate boardexist using searchboard. }
   function boardexist(n:sstr):boolean;
   begin
     boardexist:=not (searchboard(n)=-1)
   end;
 
+  { Add bul and update b.id. }
   procedure addbul (var b:bulrec);
-  var b2:bulrec;
+  var b2:bulrec;  { Working bulrec record }
   begin
     if numbuls=0 then b.id:=1 else begin
       seekbfile (numbuls);
@@ -297,6 +311,7 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
     nwrite (bfile,b)
   end;
 
+  { Check curbul. }
   function checkcurbul:boolean;
   begin
     if (curbul<1) or (curbul>numbuls) then begin
@@ -305,6 +320,7 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
     end else checkcurbul:=true
   end;
 
+  { Retrieve brec using seekbfile. }
   procedure getbrec;
   begin
     if checkcurbul then begin
@@ -313,8 +329,9 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
     end
   end;
 
+  { Update curboardnum during haveaccess. }
   function haveaccess (n:integer):boolean;
-  var a:accesstype;
+  var a:accesstype;  { A for haveaccess }
       w:Boolean;
   begin
     curboardnum:=n;
@@ -331,6 +348,7 @@ Uses Dos, MNet, GenSubs, ConfigRT, Windows, Flags, Subs1, Subs2, Mainr1,
     Haveaccess := W;
   end;
 
+  { Evaluate validbname using upcase. }
   function validbname (n:sstr):boolean;
   var cnt:integer;
   begin

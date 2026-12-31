@@ -1,3 +1,4 @@
+{ Area directory utility. }
 {$R-,S-,I-,D-,F+,V-,B-,N-,L+}
 {$M 65520,0,65520}
 
@@ -5,9 +6,9 @@ Program Alot;
 
 Uses Dos, Gentypes, General;
 
-Var X : Byte;
-    AFile : File Of AreaRec;
-    A : AreaRec;
+Var X : Byte;  { X in ALOT }
+    AFile : File Of AreaRec;  { File of AreaRec records }
+    A : AreaRec;  { Working AreaRec record }
 
 Begin
   Assign(AFile,'AREADIR.1');

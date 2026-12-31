@@ -1,3 +1,4 @@
+{ Build switches for protocol support. }
 
 {$undef DEBUGGING}      {define to enable test code}
 {$define OVERLAY}       {DEFINE to enable overlay code}

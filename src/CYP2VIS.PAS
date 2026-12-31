@@ -1,3 +1,4 @@
+{ User import into Vision. }
 z{$R-,S-,I-,D-,F-,V-,B-,N-}
 
 Program Cyper_2_ViSiON;
@@ -11,40 +12,41 @@ Type
      LastArry  = Array [0..40,1..40] of Word;
 
      Cypher_UserRec = Record
-       Handle,MailTo,Note,State,City:Mstr;
-       RealName:Lstr;
-       Password:Sstr;
-       VoiceNum,DataNum:String[14];
-       Expiration,Birth:String[8];
-       Flags:String[26];
-       Level,HiLevel,HiUdr,Calls,Posts,EMail,TimeToday,UdLevel,UdPoints,
-       Uploads,Downloads,HackAttempts,LastMessages,LastUps:Integer;
-       Downk,Upk,Laston,LastNow:Longint;
-       TotalTime:Real;
-       Voted:VoteArry;
-       RegularColor,PromptColor,StatColor,InputColor,Prompt2Color,
-       WindwBordColor,WindwStatColor,WindwMenuColor,SLength:Byte;
-       Newuser:Boolean;
+       Handle,MailTo,Note,State,City:Mstr;  { +0x00 Handle, mail to, note, state and city in Cypher_UserRec }
+       RealName:Lstr;  { Account holder's real name }
+       Password:Sstr;  { Password in Cypher_UserRec }
+       VoiceNum,DataNum:String[14];  { Voice number and data number in Cypher_UserRec }
+       Expiration,Birth:String[8];  { Expiration and birth in Cypher_UserRec }
+       Flags:String[26];  { Flags in Cypher_UserRec }
+       Level,HiLevel,HiUdr,Calls,Posts,EMail,TimeToday,UdLevel,UdPoints,  { Level, hi level, hi udr, calls, posts, e mail, time today, ud level and ud points in Cypher_UserRec }
+       Uploads,Downloads,HackAttempts,LastMessages,LastUps:Integer;  { Uploads, downloads, hack attempts, last messages and last ups in Cypher_UserRec }
+       Downk,Upk,Laston,LastNow:Longint;  { Downk, upk, laston and last now in Cypher_UserRec }
+       TotalTime:Real;  { Total time in Cypher_UserRec }
+       Voted:VoteArry;  { Voted in Cypher_UserRec }
+       RegularColor,PromptColor,StatColor,InputColor,Prompt2Color,  { Regular color, prompt color, stat color, input color and prompt2 color in Cypher_UserRec }
+       WindwBordColor,WindwStatColor,WindwMenuColor,SLength:Byte;  { Windw bord color, windw stat color, windw menu color and s length in Cypher_UserRec }
+       Newuser:Boolean;  { Newuser flag in Cypher_UserRec }
        Ansi:Byte;     { 0 = None, 1 = ANSI, 2 = Avatar }
-       Clear,FSEditor,MailBox,Expert,HotKey,Block,Cent,Shadow,Lowered,
-       UsePlaque,OwnPrompt,Full_Newscan,DeleteAble:Boolean;
-       InfoForm:InfoArry;
-       LastRead:LastArry;
-       YourPrompt:Lstr;
+       Clear,FSEditor,MailBox,Expert,HotKey,Block,Cent,Shadow,Lowered,  { Clear, fs editor, mail box, expert, hot key, block, cent, shadow and lowered in Cypher_UserRec }
+       UsePlaque,OwnPrompt,Full_Newscan,DeleteAble:Boolean;  { Use plaque, own prompt, full newscan and delete able flag in Cypher_UserRec }
+       InfoForm:InfoArry;  { Info form in Cypher_UserRec }
+       LastRead:LastArry;  { Last read in Cypher_UserRec }
+       YourPrompt:Lstr;  { Your prompt in Cypher_UserRec }
        File_Config_Bits:Byte;  { Bits: 01 = Filename, 02 = Cost,  04 = Size,
                                        08 = Uploader, 16 = Group, 32 = When,
                                        64 = Description }
-       CypherVersion:Sstr;
+       CypherVersion:Sstr;  { Cypher version in Cypher_UserRec }
      End;
 
-Var User:UserRec;
-    UserFile:File Of UserRec;
-    C_User:Cypher_UserRec;
-    C_UserFile:File Of Cypher_UserRec;
-    X,Temp:Byte;
-    K:Char;
-    F:File Of Mstr;
+Var User:UserRec;  { Working UserRec record }
+    UserFile:File Of UserRec;  { File of UserRec records }
+    C_User:Cypher_UserRec;  { Working Cypher_UserRec record }
+    C_UserFile:File Of Cypher_UserRec;  { File of Cypher_UserRec records }
+    X,Temp:Byte;  { X and temporary }
+    K:Char;  { K in CYP2VIS }
+    F:File Of Mstr;  { File of Mstr records }
 
+    { Add name. }
     Procedure AddName;
     Begin
       Assign(F,Cfg.DataDir+'USERINDX.');

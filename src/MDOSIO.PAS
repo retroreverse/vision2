@@ -28,8 +28,8 @@ interface
       dos_handle   = word;
 
       long_integer = record
-         lsw: word;
-         msw: word;
+         lsw: word;  { +0x00 Lsw in long_integer }
+         msw: word;  { Msw in long_integer }
       end;
 
       seek_modes = (seek_start {0},
@@ -47,9 +47,9 @@ interface
       dos_error    = $FFFF; {file handle after an error}
 
    var
-      dos_regs:         registers;
-      dos_name:         dos_filename;
-      dos_write_err:    boolean;
+      dos_regs:         registers;  { DOS regs in MDOSIO }
+      dos_name:         dos_filename;  { DOS name in MDOSIO }
+      dos_write_err:    boolean;  { DOS write error flag }
 
    type
       dos_functions = (_open,  _creat,
@@ -125,9 +125,10 @@ interface
 implementation
 
 (* -------------------------------------------------------- *)
+{ Update msg and dos_regs.ax during dos_check_error. }
 procedure dos_check_error(fun: dos_functions);
 var
-   msg:  string;
+   msg:  string;  { Message for dos_check_error }
 begin
    if (dos_regs.flags and Fcarry) <> 0 then
    begin
@@ -147,6 +148,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Invoke the DOS service. }
 procedure dos_call(fun: dos_functions);
 begin
    msdos(dos_regs);
@@ -155,6 +157,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Prepare DOS name. }
 procedure prepare_dos_name(name: dos_filename);
 begin
    while (name <> '') and (name[length(name)] <= ' ') do
@@ -171,6 +174,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update try and dos_regs.ax during dos_open. }
 function dos_open(name:    dos_filename;
                   mode:    open_modes):  dos_handle;
 var
@@ -212,6 +216,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Return dos_regs.ax after calling prepare_dos_name. }
 function dos_create(name:    dos_filename): dos_handle;
 begin
    dos_regs.ax := $3c00;
@@ -223,6 +228,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Return dos_regs.ax after calling dos_call. }
 function dos_read( handle:  dos_handle;
                    var      buffer;
                    bytes:   word): word;
@@ -238,6 +244,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update dos_regs.ax and dos_regs.bx during dos_write. }
 procedure dos_write(handle:  dos_handle;
                     var      buffer;
                     bytes:   word);
@@ -254,11 +261,12 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update dos_regs.ax and dos_regs.bx during dos_lseek. }
 procedure dos_lseek(handle:  dos_handle;
                     offset:  longint;
                     method:  seek_modes);
 var
-   pos:  long_integer absolute offset;
+   pos:  long_integer absolute offset;  { Position for dos_lseek }
 
 begin
    dos_regs.ax := $4200 + ord(method);
@@ -270,13 +278,14 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update offset and dos_regs.ax during dos_rseek. }
 procedure dos_rseek(handle:  dos_handle;
                     recnum:  word;
                     recsiz:  word;
                     method:  seek_modes);
 var
-   offset: longint;
-   pos:    long_integer absolute offset;
+   offset: longint;  { Offset for dos_rseek }
+   pos:    long_integer absolute offset;  { Position for dos_rseek }
 
 begin
    offset := longint(recnum) * longint(recsiz);
@@ -289,11 +298,12 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update pos.lsw and pos.msw during dos_tell. }
 function dos_tell: longint;
   {call immediately after dos_lseek or dos_rseek}
 var
-   pos:  long_integer;
-   li:   longint absolute pos;
+   pos:  long_integer;  { Position for dos_tell }
+   li:   longint absolute pos;  { Li for dos_tell }
 begin
    pos.lsw := dos_regs.ax;
    pos.msw := dos_regs.dx;
@@ -302,11 +312,12 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Locate the end of the DOS file. }
 procedure dos_find_eof(fd: dos_handle);
    {find end of file, skip backward over ^Z eof markers}
 var
    b: char;
-   n: word;
+   n: word;  { Result of dos_read }
    i: word;
    p: longint;
    temp: array[1..128] of char;
@@ -335,6 +346,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update dos_regs.ax and dos_regs.bx during dos_close. }
 procedure dos_close(handle:  dos_handle);
 begin
    dos_regs.ax := $3e00;
@@ -344,6 +356,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update dos_regs.ax during dos_unlink. }
 procedure dos_unlink(name:    dos_filename);
    {delete a file, no error message if file doesn't exist}
 begin
@@ -358,6 +371,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update dos_regs.ax and dos_regs.bx during dos_file_times. }
 procedure dos_file_times(fd:       dos_handle;
                          func:     dos_time_functions;
                          var time: word;
@@ -374,6 +388,7 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Evaluate dos_jdate using date and time. }
 function dos_jdate(time,date: word): longint;
 begin
 
@@ -393,9 +408,10 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Check for the file through DOS. }
 function dos_exists(name: dos_filename): boolean;
 var
-   DirInfo:     SearchRec;
+   DirInfo:     SearchRec;  { Working SearchRec record }
 
 begin
    prepare_dos_name(name);
@@ -405,11 +421,12 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update dos_regs.ax and dos_regs.bx during dos_lock. }
 function dos_lock(handle:  dos_handle;
                   offset:  longint;
                   bytes:   word): boolean;
 var
-   pos:    long_integer absolute offset;
+   pos:    long_integer absolute offset;  { Position for dos_lock }
 
 begin
    dos_regs.ax := $5c00;
@@ -436,11 +453,12 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Update dos_regs.ax and dos_regs.bx during dos_unlock. }
 procedure dos_unlock(handle:  dos_handle;
                      offset:  longint;
                      bytes:   word);
 var
-   pos:    long_integer absolute offset;
+   pos:    long_integer absolute offset;  { Position for dos_unlock }
 
 begin
    dos_regs.ax := $5c01;
@@ -465,9 +483,10 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Read the DOS clock. }
 procedure dos_time(var ms: longint);
 var
-   reg:  registers;
+   reg:  registers;  { Reg for dos_time }
 begin
    reg.ax := 0;
    intr($1a,reg);
@@ -476,9 +495,10 @@ end;
 
 
 (* -------------------------------------------------------- *)
+{ Wait for the requested interval. }
 procedure dos_delay(ms: longint);
 var
-   time,start:  longint;
+   time,start:  longint;  { Time and start for dos_delay }
 begin
    dos_time(start);
    repeat

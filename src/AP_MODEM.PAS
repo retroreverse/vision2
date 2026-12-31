@@ -1,3 +1,4 @@
+{ Serial port setup and character I/O. }
 Unit AP_Modem;
 
 Interface
@@ -21,12 +22,13 @@ Procedure NukeOutput;
 procedure IntOff;
 procedure IntOn;
 
-Var P : UartPortPtr;
+Var P : UartPortPtr;  { P in AP_MODEM }
 
 Implementation
 
-Var Current_Baud : Longint;
+Var Current_Baud : Longint;  { Current baud in AP_MODEM }
 
+{ Set param and update Current_Baud. }
 Procedure SetParam(ComPort:Byte; BaudRate:LongInt; Parity:Boolean);
 Const Par : Array[False..True] Of Char = ('N','E');
 Begin
@@ -38,6 +40,7 @@ Begin
     P^.ChangeParity(NoParity);
 End;
 
+{ Send one character to the output stream. }
 Procedure SendChar(K:char);
 Begin
   While (Current_Baud < 9600 ) And (Not P^.CheckCTS)
@@ -45,6 +48,7 @@ Begin
   P^.PutCharTimeOut (K,182);
 End;
 
+{ Read a character from the input stream. }
 Function GetChar : Char;
 Var K:Char;
 Begin
@@ -52,39 +56,48 @@ Begin
   GetChar := K;
 End;
 
+{ Check the modem carrier signal. }
 Function Carrier : Boolean;
 Begin
   Carrier := P^.CheckDcd;
 End;
 
+{ Evaluate Ring using CheckRi. }
 Function Ring : Boolean;
 Begin
   Ring := P^.CheckRi;
 End;
 
+{ Close port. }
 Procedure ClosePort;
 Begin
   Dispose(P,Done);
 End;
 
+{ Disable automatic call answering. }
 Procedure DontAnswer;
 Begin
   P^.SetDtr (False)
 End;
 
+{ Enable automatic call answering. }
 Procedure DoAnswer;
 Begin
   P^.SetDtr (True)
 End;
 
+{ Count waiting input characters. }
 Function NumChars : Word;
 Begin
   NumChars := P^.InBuffUsed;
 End;
 
+{ Save the processor flags and disable interrupts. }
 procedure IntOff; Begin inline($9C/$FA); End;
+{ Restore the saved processor flags. }
 procedure IntOn; Begin inline($9D/$FB); End;
 
+{ Open serial port and update Current_Baud. }
 Procedure OpenComPort;
 Const ComArray:Array [1..8] of ComNameType=
      (Com1,Com2,Com3,Com4,Com5,Com6,Com7,Com8);
@@ -101,9 +114,11 @@ New(P,InitCustom(
     defportoptions));
 End;
 
+{ Disconnect the modem. }
 Procedure HangUp;
+{ Update ptr for HangUp. }
 procedure elite(ss:mstr);
-var cnt,ptr:integer;
+var cnt,ptr:integer;  { Count and pointer for elite }
     k:char;
 begin
   ptr:=0;
@@ -143,11 +158,13 @@ begin
   End;
 End;
 
+{ Discard pending serial input. }
 Procedure NukeInput;
 Begin
   P^.FlushInBuffer;
 End;
 
+{ Clear the transmit buffer. }
 Procedure NukeOutput;
 Begin
   P^.FlushOutBuffer;

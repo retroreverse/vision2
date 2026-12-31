@@ -1,3 +1,4 @@
+{ String formatting and storage. }
 Program Strings;
 
 {$R-,S+,I-,D+,F-,V-,B-,N-,L+ }
@@ -15,11 +16,12 @@ Const Normalcolor = 8;
       Datacolor = 9;
 
 TYPE ScreenType = array [0..3999] of Byte;
-VAR ScreenAddr:ScreenType Absolute $B800:$0000;
-    prompt:promptset;
-    EraseLine:Boolean;
-    Strng : StringRec;
+VAR ScreenAddr:ScreenType Absolute $B800:$0000;  { Screen address in STRINGS }
+    prompt:promptset;  { Prompt in STRINGS }
+    EraseLine:Boolean;  { Erase line flag }
+    Strng : StringRec;  { Working StringRec record }
 
+{ Format strings and update ConnectionStr. }
 Procedure FormatStrings;
 Begin
   FillChar(Strng,SizeOF(Strng),0);
@@ -216,8 +218,9 @@ Begin
   End
 End;
 
+{ Write strings using STRINGS.DAT. }
 procedure WriteStrings;
-var q:File of StringRec;
+var q:File of StringRec;  { File of StringRec records }
 begin
   assign (q,'STRINGS.DAT');
   rewrite (q);
@@ -225,8 +228,9 @@ begin
   close (q)
 end;
 
+{ Call intr from Cursor. }
 procedure Cursor(A:Byte);
-  var regs:registers;
+  var regs:registers;  { Regs for Cursor }
       y,z:byte;
   BEGIN
   If a=0 then begin y:=32; z:=0; end;
@@ -249,11 +253,11 @@ type ttypetype=(TInteger,Tsstr,Tmstr,Tlstr,TBoolean,TChar,TBaudset,
          4:(baudsetptr:^baudset)
      end;
      thing=record
-       text:mstr;
-       descrip:lstr;
-       ttype:ttypetype;
-       p:pointer;
-       r1,r2:integer
+       text:mstr;  { +0x00 Text in thing }
+       descrip:lstr;  { Descrip in thing }
+       ttype:ttypetype;  { Ttype in thing }
+       p:pointer;  { P in thing }
+       r1,r2:integer  { R1 and r2 in thing }
      end;
 
 const ttypestr:array [ttypetype] of sstr=
@@ -263,29 +267,34 @@ const ttypestr:array [ttypetype] of sstr=
 const maxthings=200;
       dcol=30;
 
-var top,bot,page,numpages,numthings:integer;
-    things:array [1..maxthings] of thing;
+var top,bot,page,numpages,numthings:integer;  { Top, bot, page, numpages and numthings for Cursor }
+    things:array [1..maxthings] of thing;  { Things table for Cursor }
 
+{ Handle cb using setcolor and boldcolor. }
 procedure cb;
 begin
   setcolor (boldcolor)
 end;
 
+{ Handle c4 using setcolor. }
 procedure c4;
 begin
   setcolor (4)
 end;
 
+{ Handle cn using setcolor and normalcolor. }
 procedure cn;
 begin
   setcolor (normalcolor)
 end;
 
+{ Handle c7 using setcolor. }
 procedure c7;
 begin
   setcolor (7)
 end;
 
+{ Evaluate match using pred and upcase. }
 function match(a1,a2:anystr):boolean;
 var cnt:integer;
 begin
@@ -298,32 +307,38 @@ begin
   match:=true
 end;
 
+{ Evaluate whichpage for STRINGS. }
 function whichpage (n:integer):integer;
 begin
   whichpage:=((n-1) div 20)+1
 end;
 
+{ Evaluate whichline using whichpage. }
 function whichline (n:integer):integer;
 begin
   whichline:=n-20*(whichpage(n)-1)+2
 end;
 
+{ Evaluate varstr using things. }
 function varstr (n:integer):string;
-var pu:pointer;
-    p:ptrset absolute pu;
+var pu:pointer;  { Pointer to pu storage }
+    p:ptrset absolute pu;  { P for varstr }
 begin
   pu:=things[n].p;
   VarStr:=P.L^;
 end;
 
+{ Write var using WriteColor. }
 procedure writevar (n:integer);
-VAR short:string[50];
+VAR short:string[50];  { Short for writevar }
 
+  { Write color and update Fore. }
   Procedure WriteColor(S:AnyStr);
   VAR I:Byte;
-      A:String[2];
-      Fore, Back : Byte;
+      A:String[2];  { A for WriteColor }
+      Fore, Back : Byte;  { Fore and back for WriteColor }
 
+      { Update Fore and Back for WriteColor. }
       Procedure Set_C(F,B : Byte);
       Begin
         If F > 15
@@ -394,8 +409,9 @@ Begin
   writeln
 end;
 
+{ Update page and top during gotopage. }
 procedure gotopage (p:integer);
-var cnt,cy:integer;
+var cnt,cy:integer;  { Count and cy for gotopage }
 begin
   if p<1 then p:=1;
   if p>numpages then p:=numpages;
@@ -442,16 +458,19 @@ begin
   end
 end;
 
+{ Read data and update NumThings. }
 procedure readdata;
 var t:mstr;
     x:Byte;
 
+  { Write a line for readdata. }
   procedure dataerror (n:lstr);
   begin
     writeln ('Record ',numthings,': '+n);
     halt
   end;
 
+  { Call dataerror for readdata. }
   procedure illtype;
   begin
     dataerror ('Invalid type: '+t)
@@ -999,10 +1018,12 @@ Things[178].Text := 'File Area Password';
 
 End;
 
+{ Write a line for assignptrs. }
 procedure assignptrs;
 var cnt:integer;
     i:byte;
 
+  { Handle s using things. }
   procedure s (var q);
   begin
     cnt:=cnt+1;
@@ -1198,19 +1219,22 @@ begin
   end
 end;
 
+{ Retrieve input and update buflen. }
 procedure getinput (n:integer; editit:boolean);
 var y:integer;
-    inp:lstr;
+    inp:lstr;  { Inp for getinput }
     t:thing;
-    pu:pointer;
-    p:ptrset absolute pu;
+    pu:pointer;  { Pointer to pu storage }
+    p:ptrset absolute pu;  { P for getinput }
 
+  { Call writevar for getinput. }
   procedure reshow;
   begin
     gotoxy (dcol,y);
     writevar (n)
   end;
 
+  { Update inp for getinput. }
   procedure dostr;
   begin
     if (inp='N') or (inp='n') then inp:='';
@@ -1244,6 +1268,7 @@ begin
   things[n]:=t
 end;
 
+{ Change number using getinput. }
 procedure changenum (ns:integer; editit:boolean);
 var n:integer;
 begin
@@ -1252,8 +1277,9 @@ begin
   getinput (n,editit)
 end;
 
+{ Create strings using Strings.DAT and STRINGS.DAT. }
 Procedure CreateStrings;
-var f:File of StringRec;
+var f:File of StringRec;  { File of StringRec records }
     s,w:integer;
 Begin
   Writeln('Creating Strings.DAT');
@@ -1270,8 +1296,9 @@ Begin
   Close(F);
 end;
 
+{ Read strings using STRINGS.DAT. }
 Procedure ReadStrings;
-Var F:File Of StringRec;
+Var F:File Of StringRec;  { File of StringRec records }
 Begin
   Assign(F,'STRINGS.DAT');
   Reset(F);
@@ -1284,8 +1311,9 @@ Begin
   Close(F);
 End;
 
+{ Read config using CONFIG.BBS. }
 Procedure ReadConfig;
-Var F:File Of ConfigSetType;
+Var F:File Of ConfigSetType;  { File of ConfigSetType records }
 Begin
   Assign(F,'CONFIG.BBS');
   Reset(F);
@@ -1299,6 +1327,7 @@ Begin
   Close(F);
 End;
 
+{ Expand the compressed screen data. }
 Procedure UNCRUNCH (var Addr1,Addr2; BlkLen:Integer);
 BEGIN
   iNLiNE ($1E/$C5/$B6/Addr1/$C4/$BE/Addr2/$8B/$8E/BlkLen/$8B/$D7/
@@ -1313,6 +1342,7 @@ END;
 
 {$I LOGO.PAS}
 
+{ Call clearwindow and DrawLogo from byebye. }
 procedure byebye;
 begin
   setcolor(1);
@@ -1323,9 +1353,10 @@ begin
   halt
 end;
 
+{ Update yesn during abortyn. }
 procedure abortyn;
-var w3:window;
-    yesn:boolean;
+var w3:window;  { W3 for abortyn }
+    yesn:boolean;  { Yesn flag for abortyn }
     k:char;
 begin
   yesn:=true;
@@ -1347,11 +1378,11 @@ begin
   if yesn then byebye;
 end;
 
-var command:sstr;
+var command:sstr;  { Command being processed }
     i:integer;
-    check:boolean;
-    p:promptrecptr;
-    ps:promptset;
+    check:boolean;  { Check flag for abortyn }
+    p:promptrecptr;  { P for abortyn }
+    ps:promptset;  { Ps for abortyn }
 begin
   textmode (CO80);
   DrawLogo;
