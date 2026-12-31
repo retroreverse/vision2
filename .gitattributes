@@ -1,0 +1,5 @@
+# Preserve raw CP437 / 8-bit DOS source bytes verbatim
+*.pas -text
+*.PAS -text
+*.inc -text
+*.INC -text
