@@ -41,6 +41,12 @@ Both rebuilt binaries are 100% SHA-256 bit-identical to the original 1994-04-17 
 
 The original DOS distribution archive (`v284betb.zip` (490,727 B)) is attached to this repository's **GitHub Releases** so you have all default menus, data files, ANSI screens, and documentation needed to run the BBS. Extract the original archive into a DOS / DOSBox directory and replace the `.EXE` / `.OVR` files with the freshly compiled binaries from `BUILD\`.
 
+## Lineage & Source Provenance
+
+- **BBS Lineage:** Forum-PC lineage (`Forum-PC 2.1 / 2.5 -> ViSiON/2`)
+- **Surviving Original / Donor Source:** Earlier released ViSiON/2 source (`vis2orig`, `ViSiON/2 0.83`) plus ancestor source (`Forum 2.1`, `Forum 2.50`)
+- **Original vs. Reconstructed Coverage:** 61 / 84 units (**72.6%**) match surviving earlier ViSiON/2 / Forum-lineage source; the remaining 23 / 84 units (**27.4%**) were reconstructed directly from the v0.84 Beta B binary (see [`docs/LINEAGE_MAP.md`](docs/LINEAGE_MAP.md) for the full unit-by-unit breakdown).
+
 ## Preservation & Rights Disclaimer
 
 I claim **no ownership, copyright, or rights of any kind** over this software or this reconstructed source code. All rights remain with the original author(s) and rights holder(s).
